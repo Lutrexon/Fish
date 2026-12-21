@@ -85,9 +85,9 @@ public class Удочка : MonoBehaviour
     private Vector3 скоростьСглаживанияПоплавка;
     [Header("Плавность спокойного поплавка")]
     [Tooltip("Время мягкого следования поплавка за кончиком удочки.")]
-    public float времяСледованияПоплавка = 0.07f;
+    public float времяСледованияПоплавка = 0.14f;
     [Tooltip("Насколько плавно поплавок успокаивается при возврате.")]
-    public float плавностьВозвратаПоплавка = 0.045f;
+    public float плавностьВозвратаПоплавка = 0.11f;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
@@ -238,6 +238,7 @@ public class Удочка : MonoBehaviour
         возвратАктивен = false;
         заряжается = false;
         столкнулсяСЗемлей = false;
+        скоростьСглаживанияПоплавка = Vector3.zero;
         поплавокRb.detectCollisions = true;
         поплавокRb.isKinematic = false;
         поплавокRb.useGravity = true;
@@ -384,14 +385,20 @@ public class Удочка : MonoBehaviour
         if (!возвратАктивен && !заброшено)
         {
             Vector3 idleTarget = ВычислитьИсходнуюПозициюПоплавка();
+            float скоростьУдочки = (tipPoint.position - предыдущаяПозицияTip).magnitude / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+            предыдущаяПозицияTip = tipPoint.position;
+            float движение01 = Mathf.InverseLerp(0.05f, 0.8f, скоростьУдочки);
+
+            // Покачивание заметно на месте и почти исчезает во время ходьбы.
             float фаза = Time.time * Mathf.Max(0.01f, скоростьПокачивания);
             Vector3 покачивание =
                 tipPoint.right * (Mathf.Sin(фаза) * амплитудаПокачивания) +
                 tipPoint.up * (Mathf.Sin(фаза * 0.73f) * амплитудаПокачивания * 0.45f);
-            idleTarget += покачивание;
+            idleTarget += покачивание * (1f - движение01);
 
-            // Ограничиваем значение сверху: старые значения, сохранённые в Inspector, тоже не замедлят поплавок.
-            float smoothTime = Mathf.Clamp(времяСледованияПоплавка, 0.045f, 0.07f);
+            // Во время движения поплавок следует немного мягче, но не отстаёт надолго.
+            float smoothTime = Mathf.Lerp(0.10f, 0.15f, движение01);
+            smoothTime = Mathf.Clamp(smoothTime, 0.10f, 0.15f);
             Vector3 nextPosition = Vector3.SmoothDamp(
                 поплавокRb.position,
                 idleTarget,
@@ -414,7 +421,7 @@ public class Удочка : MonoBehaviour
         // может двигаться во время возврата без скачков траектории.
         времяВозврата += Time.fixedDeltaTime;
         // Возврат быстрее обычного следования; Clamp учитывает и старые значения из Inspector.
-        float smoothTimeВозврата = Mathf.Clamp(плавностьВозвратаПоплавка, 0.035f, 0.045f);
+        float smoothTimeВозврата = Mathf.Clamp(плавностьВозвратаПоплавка, 0.09f, 0.12f);
         Vector3 returnNextPosition = Vector3.SmoothDamp(
             поплавокRb.position,
             target,
@@ -426,11 +433,13 @@ public class Удочка : MonoBehaviour
 
         поплавокRb.MovePosition(returnNextPosition);
 
-        bool почтиНаМесте = (target - returnNextPosition).sqrMagnitude <= 0.0001f;
-        bool почтиОстановился = скоростьСглаживанияПоплавка.sqrMagnitude <= 0.0025f;
-        bool прошлоМинимальноеВремя = времяВозврата >= Mathf.Max(0.08f, времяВозвратаПоплавка * 0.5f);
+        // Завершаем возврат по расстоянию, а не по скорости сглаживания:
+        // иначе Rigidbody может бесконечно оставаться в режиме возврата и блокировать новый заброс.
+        bool почтиНаМесте = (target - returnNextPosition).sqrMagnitude <= 0.0025f;
+        bool прошлоМинимальноеВремя = времяВозврата >= 0.12f;
+        bool истёкАварийныйЛимит = времяВозврата >= 2f;
 
-        if (почтиНаМесте && почтиОстановился && прошлоМинимальноеВремя)
+        if ((почтиНаМесте && прошлоМинимальноеВремя) || истёкАварийныйЛимит)
         {
             поплавокRb.position = target;
             поплавокTransform.position = target;
@@ -438,6 +447,8 @@ public class Удочка : MonoBehaviour
             поплавокRb.angularVelocity = Vector3.zero;
             скоростьСглаживанияПоплавка = Vector3.zero;
             поплавокRb.detectCollisions = true;
+            поплавокRb.isKinematic = true;
+            поплавокRb.useGravity = false;
             возвратАктивен = false;
             времяВозврата = 0f;
         }
