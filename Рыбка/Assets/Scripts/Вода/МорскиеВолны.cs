@@ -36,6 +36,8 @@ public sealed class МорскиеВолны : MonoBehaviour
     private float[] высотаБерега;
     private bool[] естьТеррейн;
     private Vector3[] вершиныСеткиДляПены;
+    private readonly List<MeshCollider> коллайдерыСуши = new List<MeshCollider>();
+    private readonly List<MeshCollider> созданныеКоллайдерыСуши = new List<MeshCollider>();
     private float уровеньМоря;
     private float масштабY;
 
@@ -118,6 +120,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         высотаБерега = new float[исходнаяСеткаВершин.Length];
         естьТеррейн = new bool[исходнаяСеткаВершин.Length];
         Terrain[] террейны = Terrain.activeTerrains;
+        НайтиКоллайдерыОстровов();
         масштабY = transform.lossyScale.y;
         уровеньМоря = transform.TransformPoint(new Vector3(0f, yВерх, 0f)).y;
 
@@ -134,7 +137,7 @@ public sealed class МорскиеВолны : MonoBehaviour
                 исходнаяСеткаВершин[индекс] = локальная;
                 Vector3 мировая = transform.TransformPoint(локальная);
 
-                if (террейны != null && НайтиВысотуЗемли(террейны, мировая, out float высотаЗемли))
+                if (НайтиВысотуЗемли(террейны, коллайдерыСуши, мировая, out float высотаЗемли))
                 {
                     естьТеррейн[индекс] = true;
                     высотаБерега[индекс] = высотаЗемли;
@@ -494,25 +497,94 @@ public sealed class МорскиеВолны : MonoBehaviour
         }
     }
 
-    private static bool НайтиВысотуЗемли(Terrain[] террейны, Vector3 world, out float высота)
+    private void НайтиКоллайдерыОстровов()
     {
-        for (int i = 0; i < террейны.Length; i++)
+        коллайдерыСуши.Clear();
+        созданныеКоллайдерыСуши.Clear();
+
+        // В проекте есть суша, собранная в отдельный Combined Mesh
+        // (например, объект "ОстровМайн"). Terrain.SampleHeight такие объекты
+        // не видит, поэтому добавляем временные MeshCollider только островам.
+        MeshFilter[] фильтры = FindObjectsOfType<MeshFilter>();
+        for (int i = 0; i < фильтры.Length; i++)
         {
-            Terrain terrain = террейны[i];
-            if (terrain == null || terrain.terrainData == null)
+            MeshFilter filter = фильтры[i];
+            if (filter == null || filter.sharedMesh == null || filter.transform == transform)
                 continue;
 
-            Vector3 local = terrain.transform.InverseTransformPoint(world);
-            Vector3 size = terrain.terrainData.size;
-            if (local.x < 0f || local.z < 0f || local.x > size.x || local.z > size.z)
+            string имя = filter.gameObject.name.ToLowerInvariant();
+            if (!имя.Contains("остров") && !имя.Contains("island") &&
+                !имя.Contains("landmass") && !имя.Contains("суша"))
                 continue;
 
-            высота = terrain.SampleHeight(world);
-            return true;
+            MeshCollider meshCollider = filter.GetComponent<MeshCollider>();
+            if (meshCollider == null || !meshCollider.enabled)
+            {
+                meshCollider = filter.gameObject.AddComponent<MeshCollider>();
+                meshCollider.sharedMesh = filter.sharedMesh;
+                meshCollider.hideFlags = HideFlags.HideAndDontSave;
+                созданныеКоллайдерыСуши.Add(meshCollider);
+            }
+
+            if (meshCollider != null && meshCollider.sharedMesh != null)
+                коллайдерыСуши.Add(meshCollider);
         }
 
-        высота = 0f;
-        return false;
+        Debug.Log($"[МорскиеВолны] Для береговой обрезки найдено Mesh-островов: {коллайдерыСуши.Count}.", this);
+    }
+
+    private static bool НайтиВысотуЗемли(
+        Terrain[] террейны, List<MeshCollider> meshКоллайдеры, Vector3 world, out float высота)
+    {
+        bool найдено = false;
+        высота = float.NegativeInfinity;
+
+        // Сначала проверяем все Terrain.
+        if (террейны != null)
+        {
+            for (int i = 0; i < террейны.Length; i++)
+            {
+                Terrain terrain = террейны[i];
+                if (terrain == null || terrain.terrainData == null)
+                    continue;
+
+                Vector3 local = terrain.transform.InverseTransformPoint(world);
+                Vector3 size = terrain.terrainData.size;
+                if (local.x < 0f || local.z < 0f || local.x > size.x || local.z > size.z)
+                    continue;
+
+                float terrainHeight = terrain.SampleHeight(world);
+                if (!найдено || terrainHeight > высота)
+                    высота = terrainHeight;
+                найдено = true;
+            }
+        }
+
+        // Затем проверяем отдельные острова по их реальной Mesh-геометрии.
+        if (meshКоллайдеры != null && meshКоллайдеры.Count > 0)
+        {
+            Ray луч = new Ray(
+                new Vector3(world.x, Mathf.Max(world.y, 0f) + 1000f, world.z),
+                Vector3.down);
+            for (int i = 0; i < meshКоллайдеры.Count; i++)
+            {
+                MeshCollider meshCollider = meshКоллайдеры[i];
+                if (meshCollider == null || !meshCollider.enabled || meshCollider.sharedMesh == null)
+                    continue;
+
+                if (meshCollider.Raycast(луч, out RaycastHit hit, 3000f))
+                {
+                    if (!найдено || hit.point.y > высота)
+                        высота = hit.point.y;
+                    найдено = true;
+                }
+            }
+        }
+
+        if (!найдено)
+            высота = 0f;
+
+        return найдено;
     }
 
     private static Vector3[] СоздатьНормалиВверх(int количество)
@@ -563,6 +635,17 @@ public sealed class МорскиеВолны : MonoBehaviour
 
     private void УдалитьRuntimeОбъекты()
     {
+        for (int i = 0; i < созданныеКоллайдерыСуши.Count; i++)
+        {
+            if (созданныеКоллайдерыСуши[i] != null)
+            {
+                if (Application.isPlaying) Destroy(созданныеКоллайдерыСуши[i]);
+                else DestroyImmediate(созданныеКоллайдерыСуши[i]);
+            }
+        }
+        созданныеКоллайдерыСуши.Clear();
+        коллайдерыСуши.Clear();
+
         if (объектПены != null)
         {
             if (Application.isPlaying)
