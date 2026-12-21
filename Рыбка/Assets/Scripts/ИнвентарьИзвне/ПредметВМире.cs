@@ -53,9 +53,6 @@ public class ПредметВМире : MonoBehaviour
 
     private void Start()
     {
-        if (GetComponent<ПодсветкаПредметаСквозьПрепятствия>() == null)
-            gameObject.AddComponent<ПодсветкаПредметаСквозьПрепятствия>();
-
         slider.gameObject.SetActive(false);
 
         if (!загруженИзСохранения)

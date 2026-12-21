@@ -16513,7 +16513,7 @@ MonoBehaviour:
   "\u0442\u0435\u043A\u0441\u0442\u0412\u0440\u0435\u043C\u0435\u043D\u0438": {fileID: 305330065}
   "\u0442\u0435\u043A\u0441\u0442\u0414\u043D\u044F": {fileID: 1149233539}
   "\u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C\u0412\u0440\u0435\u043C\u0435\u043D\u0438": 2
-  "\u0442\u0435\u043A\u0443\u0449\u0435\u0435\u0412\u0440\u0435\u043C\u044F\u0412\u041C\u0438\u043D\u0443\u0442\u0430\u0445": 826
+  "\u0442\u0435\u043A\u0443\u0449\u0435\u0435\u0412\u0440\u0435\u043C\u044F\u0412\u041C\u0438\u043D\u0443\u0442\u0430\u0445": 120
   "\u0442\u0435\u043A\u0443\u0449\u0438\u0439\u0414\u0435\u043D\u044C": 1
   "\u0432\u0440\u0435\u043C\u044F\u0418\u0433\u0440\u044B": {fileID: 433903269}
 --- !u!114 &305330065
@@ -23018,7 +23018,6 @@ GameObject:
   - component: {fileID: 458818315}
   - component: {fileID: 458818314}
   - component: {fileID: 458818313}
-  - component: {fileID: 1987245163}
   m_Layer: 12
   m_Name: "\u041F\u043E\u043B"
   m_TagString: "\u041F\u043E\u043B"
@@ -23061,14 +23060,14 @@ Terrain:
   m_TreeCrossFadeLength: 0
   m_TreeMaximumFullLODCount: 50
   m_DetailObjectDistance: 32
-  m_DetailObjectDensity: 0.56
+  m_DetailObjectDensity: 0.39
   m_HeightmapPixelError: 5
   m_SplatMapDistance: 1000
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 0
   m_DrawHeightmap: 1
-  m_DrawInstanced: 1
+  m_DrawInstanced: 0
   m_DrawTreesAndFoliage: 1
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
@@ -45823,7 +45822,6 @@ GameObject:
   - component: {fileID: 941572787}
   - component: {fileID: 941572786}
   - component: {fileID: 941572790}
-  - component: {fileID: 941572791}
   m_Layer: 0
   m_Name: "\u0412\u043E\u0434\u0430"
   m_TagString: "\u041C\u043E\u0440\u0435"
@@ -45959,28 +45957,6 @@ MonoBehaviour:
     swimSpeed: 0.45
     swimAmplitude: -0.39
   gravity: 1
---- !u!114 &941572791
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 941572784}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b6da35803494f228fc952ae4f13e3a9, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  "\u0434\u0435\u043B\u0435\u043D\u0438\u044F": 96
-  "\u0432\u044B\u0441\u043E\u0442\u0430\u041F\u0435\u0440\u0432\u043E\u0439\u0412\u043E\u043B\u043D\u044B": 0.06
-  "\u0432\u044B\u0441\u043E\u0442\u0430\u0412\u0442\u043E\u0440\u043E\u0439\u0412\u043E\u043B\u043D\u044B": 0.03
-  "\u0434\u043B\u0438\u043D\u0430\u041F\u0435\u0440\u0432\u043E\u0439\u0412\u043E\u043B\u043D\u044B": 58
-  "\u0434\u043B\u0438\u043D\u0430\u0412\u0442\u043E\u0440\u043E\u0439\u0412\u043E\u043B\u043D\u044B": 37
-  "\u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C\u041F\u0435\u0440\u0432\u043E\u0439\u0412\u043E\u043B\u043D\u044B": 0.9
-  "\u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C\u0412\u0442\u043E\u0440\u043E\u0439\u0412\u043E\u043B\u043D\u044B": 1.3
-  "\u0448\u0438\u0440\u0438\u043D\u0430\u041F\u0435\u043D\u044B": 1.6
-  "\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C\u041F\u0435\u043D\u044B": 0.62
-  "\u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C\u041F\u0443\u043B\u044C\u0441\u0430\u041F\u0435\u043D\u044B": 1.7
 --- !u!1 &942576393
 GameObject:
   m_ObjectHideFlags: 0
@@ -79111,7 +79087,7 @@ MonoBehaviour:
   "\u0444\u043E\u0442\u043E\u041A\u0430\u043C\u0435\u0440\u0430": {fileID: 963194227}
   "\u0441\u043B\u043E\u0439\u0426\u0435\u043B\u0435\u0439":
     serializedVersion: 2
-    m_Bits: 2214594048
+    m_Bits: 0
   "\u0440\u0430\u0434\u0438\u0443\u0441\u041F\u043E\u0438\u0441\u043A\u0430": 900
   animator: {fileID: 1640993009}
   "\u0437\u0430\u0434\u0435\u0440\u0436\u043A\u0430\u0424\u043E\u0442\u043E": 0.2
@@ -92584,20 +92560,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1985624775}
   m_CullTransparentMesh: 1
---- !u!114 &1987245163
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 458818312}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f0d7b85f99846bda4a1f824e6dd67b1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  radius: 1.35
-  strength: 1.5
 --- !u!1 &1987869230
 GameObject:
   m_ObjectHideFlags: 0

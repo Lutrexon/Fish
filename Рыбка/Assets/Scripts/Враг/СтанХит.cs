@@ -89,38 +89,6 @@ public class СтанХит : MonoBehaviour
         }
     }
 
-    private void LateUpdate()
-    {
-        // Animator обновляет кости после старта корутины и затирает их изменённый
-        // масштаб. Повторяем сплющивание после Animator на каждом кадре стана.
-        if (!оглушить) return;
-
-        if (обычныеОбъекты != null)
-        {
-            foreach (Transform obj in обычныеОбъекты)
-            {
-                if (obj == null) continue;
-                Vector3 scale = obj.localScale;
-                scale.z = 1f;
-                obj.localScale = scale;
-            }
-        }
-
-        if (особыйОбъект != null)
-        {
-            Vector3 scale = особыйОбъект.localScale;
-            scale.z = 0.02f;
-            особыйОбъект.localScale = scale;
-        }
-
-        if (особыйОбъект2 != null)
-        {
-            Vector3 scale = особыйОбъект2.localScale;
-            scale.y = 0.02f;
-            особыйОбъект2.localScale = scale;
-        }
-    }
-
     void СохранитьПозы()
     {
         // Сохраняем как строку через запятую в PlayerPrefs
@@ -268,30 +236,13 @@ public class СтанХит : MonoBehaviour
 
             if (!ужеСфотографированныеАнимации.Contains(код))
             {
-                СистемаАчивок система = СистемаАчивок.Instance;
-                if (система == null)
-                    система = FindObjectOfType<СистемаАчивок>();
+                ужеСфотографированныеАнимации.Add(код);
 
-                if (система != null && фотоСкелета != null)
-                {
-                    try
-                    {
-                        // Сохраняем старую механику: +1 только за новую позу.
-                        система.ДобавитьПрогресс(фотоСкелета, 1);
-                        ужеСфотографированныеАнимации.Add(код);
-                        СохранитьПозы();
-                        Debug.Log("Новая поза засчитана: " + код);
-                    }
-                    catch (System.Exception exception)
-                    {
-                        // Ошибка сохранения награды не должна ломать стан.
-                        Debug.LogException(exception, this);
-                    }
-                }
-                else
-                {
-                    Debug.LogError("Не найдена система ачивок или ачивка фото скелета. Поза не засчитана.", this);
-                }
+                // Ачивка
+                СистемаАчивок.Instance.ДобавитьПрогресс(фотоСкелета, 1);
+
+                СохранитьПозы();
+                Debug.Log("Новая поза: " + код);
             }
         }
 
@@ -339,8 +290,7 @@ public class СтанХит : MonoBehaviour
 
         yield return StartCoroutine(ПлавноПоднятьМоба());
 
-        if (ЗвуковойЭфект.Instance != null)
-            ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Разфото", transform.position);
+        ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Разфото", transform.position);
         yield return new WaitForSeconds(0.1f);
 
         ПринудительноСброситьСтан();

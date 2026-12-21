@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public enum СостояниеВрага
@@ -8,33 +9,24 @@ public enum СостояниеВрага
     Ранен,
     Смерть
 }
-
 public enum ТипВрага
 {
-    НпсВраг,
-    Враг
+    НпсВраг,  // обычное поведение
+    Враг      // с появлением и плюхом
 }
-
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(Animator))]
 public class ДвижениеВрага : MonoBehaviour
 {
     [Header("Цель")]
     public Transform игрок;
-    [Min(1f)] public float дистанцияОбнаружения = 12f;
-    [Min(0.1f)] public float длительностьОбнаружения = 0.95f;
-    [SerializeField] private string анимацияОбнаружения = "Предупреждение";
 
-    [Header("Преследование")]
+    [Header("Скорость")]
     public float скорость = 2f;
-    public float минимальнаяДистанция = 1.08f;
-    public float дистанцияАтаки = 1.55f;
-    [SerializeField, Range(0f, 0.6f)] private float упреждениеИгрока = 0.22f;
-    [SerializeField, Min(0.5f)] private float дальностьФинта = 5f;
-    [SerializeField, Min(0.1f)] private float дистанцияОбхода = 2.2f;
-    [SerializeField, Range(0.1f, 0.8f)] private float радиусПроверкиОбхода = 0.32f;
-    [SerializeField, Min(0.3f)] private float длительностьКруга = 0.8f;
-    [SerializeField, Min(0.5f)] private float паузаМеждуКругами = 3.5f;
+
+    [Header("Дистанции")]
+    public float минимальнаяДистанция = 1.5f; // для движения
+    public float дистанцияАтаки = 1f; // зона входа в атаку
 
     [Header("Состояние")]
     public СостояниеВрага состояние = СостояниеВрага.Покой;
@@ -44,301 +36,161 @@ public class ДвижениеВрага : MonoBehaviour
     public Animator animator;
     private string текущаяАнимация = "";
 
+
     [Header("Тип врага")]
     public ТипВрага типВрага = ТипВрага.НпсВраг;
 
+
     [Header("Ссылки")]
     public ВрагПоявление появление;
-    public ВрагПолучениеУрона получениеУрона;
-    public АтакаВрага атака;
-    public СтанХит станХит;
 
-    private bool обнаружениеПроиграно;
-    private float таймерОбнаружения;
-    private Vector3 предыдущаяПозицияИгрока;
-    private Vector3 скоростьИгрока;
-    private bool естьПредыдущаяПозиция;
-    private readonly RaycastHit[] попаданияПрепятствий = new RaycastHit[12];
-    private float сторонаОбхода;
-    private float сторонаМанёвра;
-    private float таймерКруга;
-    private float таймерСледующегоКруга;
+    public ВрагПолучениеУрона получениеУрона;
+
+    public АтакаВрага атака;
+
+    public СтанХит станХит;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>();
-        получениеУрона = получениеУрона != null ? получениеУрона : GetComponent<ВрагПолучениеУрона>();
-        атака = атака != null ? атака : GetComponent<АтакаВрага>();
-        станХит = станХит != null ? станХит : GetComponent<СтанХит>();
-        появление = появление != null ? появление : GetComponent<ВрагПоявление>();
         rb.freezeRotation = true;
-        сторонаМанёвра = (GetInstanceID() & 1) == 0 ? 1f : -1f;
-        таймерСледующегоКруга = Random.Range(1.5f, паузаМеждуКругами);
     }
 
     void Start()
     {
-        if (типВрага == ТипВрага.Враг && появление != null && !появление.появился)
+        rb = GetComponent<Rigidbody>();
+        animator = GetComponent<Animator>();
+        rb.freezeRotation = true;
+
+
+        if (типВрага == ТипВрага.Враг && !появление.появился)
+        {
             появление.ЗапуститьПоявление();
+        }
+
+        GameObject playerGO = GameObject.Find("Player");
+       
+
+        игрок = playerGO.transform; 
     }
+    
 
     void FixedUpdate()
     {
-        if (получениеУрона != null && получениеУрона.таймерРанения > 0f)
+
+        if (получениеУрона.таймерРанения > 0f)
             получениеУрона.таймерРанения -= Time.fixedDeltaTime;
-        if (атака != null && атака.таймерКулдауна > 0f)
+        if (атака.таймерКулдауна > 0f)
             атака.таймерКулдауна -= Time.fixedDeltaTime;
-
-        bool неподвиженОтУдара = получениеУрона != null && получениеУрона.вСтане;
-        if ((станХит != null && станХит.оглушить) ||
-            неподвиженОтУдара ||
-            состояние == СостояниеВрага.Ранен ||
-            состояние == СостояниеВрага.Смерть ||
-            (получениеУрона != null && получениеУрона.смерть) ||
-            (появление != null && появление.вПроцессеПоявления))
-            return;
-
-        if (!обнаружениеПроиграно)
+        if (станХит.оглушить)
         {
-            Transform кандидат = НайтиИгрока();
-            if (кандидат != null && ГоризонтальнаяДистанцияДо(кандидат) <= дистанцияОбнаружения)
-                НачатьОбнаружение(кандидат);
-            else
-                ПлавноСменитьАнимацию("Айдл", 0.2f);
+            
             return;
         }
 
-        if (таймерОбнаружения > 0f)
+        if (получениеУрона.вСтане ||
+       состояние == СостояниеВрага.Ранен ||
+       состояние == СостояниеВрага.Смерть)
         {
-            таймерОбнаружения -= Time.fixedDeltaTime;
-            ПовернутьсяКИгроку();
+          
             return;
         }
-
-        // Если цель вышла из триггера или объект игрока пересоздался, подхватываем её снова.
-        if (игрок == null)
+        if (получениеУрона.смерть)
         {
-            Transform кандидат = НайтиИгрока();
-            if (кандидат != null && ГоризонтальнаяДистанцияДо(кандидат) <= дистанцияОбнаружения * 1.5f)
-                игрок = кандидат;
-        }
 
+            return;
+        }
+        if (появление.вПроцессеПоявления)
+        {
+           
+            return; // полностью блокируем AI
+        }
         if (игрок == null)
         {
             состояние = СостояниеВрага.Покой;
             ПлавноСменитьАнимацию("Айдл", 0.2f);
             return;
         }
+     
+      
+      
 
-        Vector3 кИгроку = игрок.position - rb.position;
-        кИгроку.y = 0f;
-        float дистанция = кИгроку.magnitude;
-        ОбновитьСкоростьИгрока();
+       
+     
+        // Если враг в процессе атаки — не делаем ничего
+        if (атака.атакует)
+            return;
 
-        if (атака != null && дистанция <= Mathf.Max(дистанцияАтаки, минимальнаяДистанция) &&
-            атака.таймерКулдауна <= 0f && !атака.атакует)
+        Vector3 toPlayer = игрок.position - rb.position;
+        toPlayer.y = 0f;
+        float distance = toPlayer.magnitude;
+
+        if (distance <= дистанцияАтаки && атака.таймерКулдауна <= 0f)
         {
             атака.АтаковатьИгрока();
             return;
         }
-
-        if (атака != null && атака.атакует)
-            return;
-
-        if (дистанция > минимальнаяДистанция)
+        switch (состояние)
         {
-            Vector3 направлениеПогони = кИгроку + скоростьИгрока * упреждениеИгрока;
+            case СостояниеВрага.Покой:
+                ПлавноСменитьАнимацию("Айдл", 0.2f);
+                if (distance > минимальнаяДистанция)
+                    состояние = СостояниеВрага.Движение;
+                break;
 
-            // Иногда скелет уходит по дуге, чтобы зайти сбоку, а затем резко сближается.
-            if (дистанция > дистанцияАтаки * 1.7f && дистанция < дальностьФинта)
-            {
-                таймерСледующегоКруга -= Time.fixedDeltaTime;
-                if (таймерКруга <= 0f && таймерСледующегоКруга <= 0f)
+            case СостояниеВрага.Движение:
+
+                // ДАЛЕКО — БЕЖИМ
+                if (distance > минимальнаяДистанция)
                 {
-                    таймерКруга = длительностьКруга;
-                    таймерСледующегоКруга = Random.Range(паузаМеждуКругами, паузаМеждуКругами * 1.8f);
+                    ДвигатьсяКИгроку(toPlayer);
+                    ПлавноСменитьАнимацию("Бег", 0.2f);
+                }
+                // БЛИЗКО — СТОИМ И ЖДЁМ
+                else
+                {
+                    ПлавноСменитьАнимацию("Айдл", 0.2f);
                 }
 
-                if (таймерКруга > 0f)
-                {
-                    таймерКруга -= Time.fixedDeltaTime;
-                    Vector3 касательная = Vector3.Cross(Vector3.up, кИгроку.normalized) * сторонаМанёвра;
-                    направлениеПогони = кИгроку * 0.35f + касательная * 1.35f;
-                }
-            }
+                break;
 
-            направлениеПогони = ОбойтиПрепятствие(направлениеПогони);
-            состояние = СостояниеВрага.Движение;
-            ДвигатьсяКИгроку(направлениеПогони);
-            ПлавноСменитьАнимацию("Бег", 0.15f);
-        }
-        else
-        {
-            состояние = СостояниеВрага.Покой;
-            ПовернутьсяКИгроку();
-            ПлавноСменитьАнимацию("Айдл", 0.15f);
+            case СостояниеВрага.Атака:
+                break; // управление атакой в корутине
         }
     }
+    
 
-    private Transform НайтиИгрока()
+    void ДвигатьсяКИгроку(Vector3 toPlayer)
     {
-        GameObject объект = GameObject.Find("Player");
-        if (объект != null) return объект.transform;
+        Vector3 move = toPlayer.normalized * скорость * Time.fixedDeltaTime;
+        rb.MovePosition(rb.position + move);
 
-        объект = GameObject.FindWithTag("Player");
-        if (объект != null) return объект.transform;
-
-        // В проекте встречается второй вариант тега игрока.
-        try
-        {
-            объект = GameObject.FindWithTag("НашИгрок");
-        }
-        catch (UnityException)
-        {
-            объект = null;
-        }
-        return объект != null ? объект.transform : null;
+        Quaternion targetRot = Quaternion.LookRotation(toPlayer);
+        rb.MoveRotation(Quaternion.Slerp(
+            rb.rotation,
+            targetRot,
+            8f * Time.fixedDeltaTime
+        ));
     }
 
-    private float ГоризонтальнаяДистанцияДо(Transform цель)
-    {
-        Vector3 направление = цель.position - rb.position;
-        направление.y = 0f;
-        return направление.magnitude;
-    }
-
-    private void НачатьОбнаружение(Transform цель)
-    {
-        игрок = цель;
-        обнаружениеПроиграно = true;
-        таймерОбнаружения = длительностьОбнаружения;
-        состояние = СостояниеВрага.Покой;
-        предыдущаяПозицияИгрока = цель.position;
-        естьПредыдущаяПозиция = true;
-        ПовернутьсяКИгроку();
-        ПлавноСменитьАнимацию(анимацияОбнаружения, 0.08f);
-    }
-
-    private void ОбновитьСкоростьИгрока()
-    {
-        if (игрок == null) return;
-        if (естьПредыдущаяПозиция)
-        {
-            Vector3 измеренная = (игрок.position - предыдущаяПозицияИгрока) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
-            измеренная.y = 0f;
-            скоростьИгрока = Vector3.ClampMagnitude(измеренная, 7f);
-        }
-        предыдущаяПозицияИгрока = игрок.position;
-        естьПредыдущаяПозиция = true;
-    }
-
-    private void ПовернутьсяКИгроку()
-    {
-        if (игрок == null) return;
-        Vector3 направление = игрок.position - rb.position;
-        направление.y = 0f;
-        if (направление.sqrMagnitude < 0.001f) return;
-        Quaternion цель = Quaternion.LookRotation(направление);
-        rb.MoveRotation(Quaternion.Slerp(rb.rotation, цель, 8f * Time.fixedDeltaTime));
-    }
-
-    private void ДвигатьсяКИгроку(Vector3 направление)
-    {
-        направление.y = 0f;
-        if (направление.sqrMagnitude < 0.001f) return;
-        Vector3 шаг = направление.normalized * скорость * Time.fixedDeltaTime;
-        rb.MovePosition(rb.position + шаг);
-
-        Quaternion цель = Quaternion.LookRotation(направление);
-        rb.MoveRotation(Quaternion.Slerp(rb.rotation, цель, 8f * Time.fixedDeltaTime));
-    }
-
-    private Vector3 ОбойтиПрепятствие(Vector3 направление)
-    {
-        направление.y = 0f;
-        if (направление.sqrMagnitude < 0.001f) return направление;
-        направление.Normalize();
-
-        Vector3 начало = rb.position + Vector3.up * 0.65f;
-        float длинаПроверки = Mathf.Max(дистанцияОбхода, скорость * 0.4f);
-        if (!ЕстьПрепятствие(начало, направление, длинаПроверки, out _))
-        {
-            сторонаОбхода = 0f;
-            return направление;
-        }
-
-        Vector3 вправо = Vector3.Cross(Vector3.up, направление).normalized;
-        bool справаЗакрыто = ЕстьПрепятствие(начало, (направление + вправо * 1.25f).normalized, длинаПроверки * 0.8f, out RaycastHit справа);
-        bool слеваЗакрыто = ЕстьПрепятствие(начало, (направление - вправо * 1.25f).normalized, длинаПроверки * 0.8f, out RaycastHit слева);
-
-        if (сторонаОбхода == 0f)
-        {
-            if (!справаЗакрыто && слеваЗакрыто) сторонаОбхода = 1f;
-            else if (справаЗакрыто && !слеваЗакрыто) сторонаОбхода = -1f;
-            else if (справаЗакрыто && слеваЗакрыто && Mathf.Abs(справа.distance - слева.distance) > 0.15f)
-                сторонаОбхода = справа.distance > слева.distance ? 1f : -1f;
-            else сторонаОбхода = сторонаМанёвра;
-        }
-
-        // Сохраняем выбранную сторону, пока домик или другой коллайдер не остался позади.
-        return (направление + вправо * сторонаОбхода * 1.5f).normalized;
-    }
-
-    private bool ЕстьПрепятствие(Vector3 начало, Vector3 направление, float длина, out RaycastHit ближайшее)
-    {
-        ближайшее = default;
-        int количество = Physics.SphereCastNonAlloc(
-            начало,
-            радиусПроверкиОбхода,
-            направление,
-            попаданияПрепятствий,
-            длина,
-            Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore);
-
-        float ближняяДистанция = float.PositiveInfinity;
-        bool найдено = false;
-        for (int i = 0; i < количество; i++)
-        {
-            Collider коллайдер = попаданияПрепятствий[i].collider;
-            if (коллайдер == null || коллайдер.attachedRigidbody == rb ||
-                коллайдер.transform == transform || коллайдер.transform.IsChildOf(transform))
-                continue;
-
-            if (игрок != null && (коллайдер.transform == игрок || коллайдер.transform.IsChildOf(игрок)))
-                continue;
-
-            if (попаданияПрепятствий[i].distance < ближняяДистанция)
-            {
-                ближняяДистанция = попаданияПрепятствий[i].distance;
-                ближайшее = попаданияПрепятствий[i];
-                найдено = true;
-            }
-        }
-        return найдено;
-    }
 
     public void ПлавноСменитьАнимацию(string новая, float duration)
     {
-        if (animator == null || string.IsNullOrEmpty(новая) || текущаяАнимация == новая) return;
+        if (текущаяАнимация == новая) return;
         animator.CrossFade(новая, duration);
         текущаяАнимация = новая;
     }
 
     public void УвиделИгрока(Transform цель)
     {
-        if (цель == null) return;
-        if (!обнаружениеПроиграно)
-            НачатьОбнаружение(цель);
-        else
-            игрок = цель;
+        игрок = цель;
+        состояние = СостояниеВрага.Движение;
     }
 
     public void ПотерялИгрока()
     {
-        // Коротко сохраняем цель: выход из края детекторного триггера не сбивает погоню.
-        if (игрок != null && ГоризонтальнаяДистанцияДо(игрок) > дистанцияОбнаружения * 1.5f)
-            игрок = null;
+        игрок = null;
+        состояние = СостояниеВрага.Покой;
     }
 }
