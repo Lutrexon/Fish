@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 499264544918429373}
   - component: {fileID: 2039641766228258467}
   - component: {fileID: 3089732001104164789}
-  m_Layer: 15
+  m_Layer: 6
   m_Name: "\u041A\u043D\u043E\u043F\u043A\u0430 (1)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
