@@ -85,9 +85,9 @@ public class Удочка : MonoBehaviour
     private Vector3 скоростьСглаживанияПоплавка;
     [Header("Плавность спокойного поплавка")]
     [Tooltip("Время мягкого следования поплавка за кончиком удочки.")]
-    public float времяСледованияПоплавка = 0.11f;
+    public float времяСледованияПоплавка = 0.07f;
     [Tooltip("Насколько плавно поплавок успокаивается при возврате.")]
-    public float плавностьВозвратаПоплавка = 0.12f;
+    public float плавностьВозвратаПоплавка = 0.045f;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
@@ -390,7 +390,8 @@ public class Удочка : MonoBehaviour
                 tipPoint.up * (Mathf.Sin(фаза * 0.73f) * амплитудаПокачивания * 0.45f);
             idleTarget += покачивание;
 
-            float smoothTime = Mathf.Max(0.04f, времяСледованияПоплавка);
+            // Ограничиваем значение сверху: старые значения, сохранённые в Inspector, тоже не замедлят поплавок.
+            float smoothTime = Mathf.Clamp(времяСледованияПоплавка, 0.045f, 0.07f);
             Vector3 nextPosition = Vector3.SmoothDamp(
                 поплавокRb.position,
                 idleTarget,
@@ -412,7 +413,8 @@ public class Удочка : MonoBehaviour
         // следование. Цель пересчитывается каждый FixedUpdate, поэтому удочка
         // может двигаться во время возврата без скачков траектории.
         времяВозврата += Time.fixedDeltaTime;
-        float smoothTimeВозврата = Mathf.Max(0.05f, плавностьВозвратаПоплавка);
+        // Возврат быстрее обычного следования; Clamp учитывает и старые значения из Inspector.
+        float smoothTimeВозврата = Mathf.Clamp(плавностьВозвратаПоплавка, 0.035f, 0.045f);
         Vector3 returnNextPosition = Vector3.SmoothDamp(
             поплавокRb.position,
             target,
