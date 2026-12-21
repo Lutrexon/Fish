@@ -413,7 +413,7 @@ public class Удочка : MonoBehaviour
         // может двигаться во время возврата без скачков траектории.
         времяВозврата += Time.fixedDeltaTime;
         float smoothTimeВозврата = Mathf.Max(0.08f, плавностьВозвратаПоплавка);
-        Vector3 nextPosition = Vector3.SmoothDamp(
+        Vector3 returnNextPosition = Vector3.SmoothDamp(
             поплавокRb.position,
             target,
             ref скоростьСглаживанияПоплавка,
@@ -422,9 +422,9 @@ public class Удочка : MonoBehaviour
             Time.fixedDeltaTime
         );
 
-        поплавокRb.MovePosition(nextPosition);
+        поплавокRb.MovePosition(returnNextPosition);
 
-        bool почтиНаМесте = (target - nextPosition).sqrMagnitude <= 0.0001f;
+        bool почтиНаМесте = (target - returnNextPosition).sqrMagnitude <= 0.0001f;
         bool почтиОстановился = скоростьСглаживанияПоплавка.sqrMagnitude <= 0.0025f;
         bool прошлоМинимальноеВремя = времяВозврата >= Mathf.Max(0.15f, времяВозвратаПоплавка * 0.5f);
 
