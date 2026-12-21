@@ -141,21 +141,29 @@ public sealed class МорскиеВолны : MonoBehaviour
                 исходнаяСеткаВершин[индекс] = локальная;
                 Vector3 мировая = transform.TransformPoint(локальная);
 
-                if (НайтиВысотуЗемли(террейны, коллайдерыСуши, мировая, out float высотаЗемли))
+                if (НайтиВысотуЗемли(террейны, коллайдерыСуши, мировая, уровеньМоря,
+                    out float высотаЗемли, out string источникЗемли))
                 {
+                    // Сушей считаем только поверхность, которая действительно выше моря.
                     естьТеррейн[индекс] = true;
                     высотаБерега[индекс] = высотаЗемли;
                     точекСуши++;
                     if (точекСуши <= 6)
-                        примерыСуши += $" ({мировая.x:F1}, {мировая.y:F1}, {мировая.z:F1}; верх земли {высотаЗемли:F1})";
+                        примерыСуши += $" ({мировая.x:F1}, {мировая.y:F1}, {мировая.z:F1}; " +
+                                       $"верх {высотаЗемли:F1}; объект: {источникЗемли})";
                 }
                 else
                 {
-                    // Если под точкой нет Terrain и MeshCollider, считаем её открытой водой.
+                    // Подводное дно и точки без поверхности считаются водой.
                     высотаБерега[индекс] = уровеньМоря - 1000f;
                     точекВоды++;
                     if (точекВоды <= 6)
-                        примерыВоды += $" ({мировая.x:F1}, {мировая.y:F1}, {мировая.z:F1})";
+                    {
+                        string поверхность = float.IsNegativeInfinity(высотаЗемли)
+                            ? "поверхность не найдена"
+                            : $"поверхность {высотаЗемли:F1}; объект: {источникЗемли}";
+                        примерыВоды += $" ({мировая.x:F1}, {мировая.y:F1}, {мировая.z:F1}; {поверхность})";
+                    }
                 }
 
                 исходныеUV[индекс] = new Vector2(u, v);
@@ -165,8 +173,8 @@ public sealed class МорскиеВолны : MonoBehaviour
         вершиныСеткиДляПены = исходнаяСеткаВершин;
 
         Debug.Log(
-            $"[МорскиеВолны] Диагностика берега: точек над/на суше найдено: {точекСуши}; " +
-            $"точек без найденной поверхности (считаются водой): {точекВоды}; " +
+            $"[МорскиеВолны] Диагностика берега: точек суши выше уровня моря: {точекСуши}; " +
+            $"точек воды (подводное дно или нет поверхности): {точекВоды}; " +
             $"уровень моря Y={уровеньМоря:F2}.\n" +
             $"Примеры суши:{(string.IsNullOrEmpty(примерыСуши) ? " нет" : примерыСуши)}\n" +
             $"Примеры воды:{(string.IsNullOrEmpty(примерыВоды) ? " нет" : примерыВоды)}",
@@ -567,12 +575,16 @@ public sealed class МорскиеВолны : MonoBehaviour
     }
 
     private static bool НайтиВысотуЗемли(
-        Terrain[] террейны, List<MeshCollider> meshКоллайдеры, Vector3 world, out float высота)
+        Terrain[] террейны, List<MeshCollider> meshКоллайдеры, Vector3 world,
+        float уровеньМоря, out float высота, out string источник)
     {
         bool найдено = false;
         высота = float.NegativeInfinity;
+        источник = "нет поверхности";
 
-        // Сначала проверяем все Terrain.
+        // Проверяем Terrain по реальной высоте heightmap, включая позицию и масштаб объекта.
+        // SampleHeight здесь не используем: явное преобразование координат делает
+        // сравнение с мировым уровнем моря однозначным.
         if (террейны != null)
         {
             for (int i = 0; i < террейны.Length; i++)
@@ -586,9 +598,17 @@ public sealed class МорскиеВолны : MonoBehaviour
                 if (local.x < 0f || local.z < 0f || local.x > size.x || local.z > size.z)
                     continue;
 
-                float terrainHeight = terrain.SampleHeight(world);
-                if (!найдено || terrainHeight > высота)
-                    высота = terrainHeight;
+                float normalizedX = Mathf.Clamp01(local.x / size.x);
+                float normalizedZ = Mathf.Clamp01(local.z / size.z);
+                float localHeight = terrain.terrainData.GetInterpolatedHeight(normalizedX, normalizedZ);
+                float worldHeight = terrain.transform.TransformPoint(
+                    new Vector3(local.x, localHeight, local.z)).y;
+
+                if (!найдено || worldHeight > высота)
+                {
+                    высота = worldHeight;
+                    источник = $"Terrain '{terrain.name}' (tag={terrain.tag}, layer={LayerMask.LayerToName(terrain.gameObject.layer)})";
+                }
                 найдено = true;
             }
         }
@@ -608,16 +628,22 @@ public sealed class МорскиеВолны : MonoBehaviour
                 if (meshCollider.Raycast(луч, out RaycastHit hit, 20000f))
                 {
                     if (!найдено || hit.point.y > высота)
+                    {
                         высота = hit.point.y;
+                        GameObject hitObject = hit.collider.gameObject;
+                        источник = $"MeshCollider '{hitObject.name}' (tag={hitObject.tag}, layer={LayerMask.LayerToName(hitObject.layer)})";
+                    }
                     найдено = true;
                 }
             }
         }
 
         if (!найдено)
-            высота = 0f;
+            return false;
 
-        return найдено;
+        // Ключевое исправление: поверхность ниже уровня моря — это подводное дно,
+        // а не суша. Только точки выше моря участвуют в береговой обрезке.
+        return высота > уровеньМоря + 0.001f;
     }
 
     private static Vector3[] СоздатьНормалиВверх(int количество)
