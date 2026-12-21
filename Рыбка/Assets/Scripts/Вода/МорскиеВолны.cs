@@ -17,6 +17,7 @@ public sealed class МорскиеВолны : MonoBehaviour
     [SerializeField, Min(2f)] private float длинаВторойВолны = 37f;
     [SerializeField, Min(0f)] private float скоростьПервойВолны = 0.9f;
     [SerializeField, Min(0f)] private float скоростьВторойВолны = 1.3f;
+    [SerializeField, Range(2f, 40f)] private float ширинаЗатуханияУБерега = 18f;
 
     [Header("Пена у берега")]
     [SerializeField, Range(0.25f, 4f)] private float ширинаПены = 1.6f;
@@ -33,6 +34,7 @@ public sealed class МорскиеВолны : MonoBehaviour
     private Vector3[] исходныеВершины;
     private float[] мировыеX;
     private float[] мировыеZ;
+    private float[] множительВолн;
     private float[] высотаБерега;
     private bool[] естьТеррейн;
     private Vector3[] вершиныСеткиДляПены;
@@ -89,7 +91,7 @@ public sealed class МорскиеВолны : MonoBehaviour
             float волна2 = Mathf.Sin((мировыеX[i] * 0.68f + мировыеZ[i] * 0.73f) * k2 - фаза2)
                            * высотаВторойВолны;
             Vector3 позиция = исходныеВершины[i];
-            позиция.y += (волна1 + волна2) / делениеY;
+            позиция.y += (волна1 + волна2) * множительВолн[i] / делениеY;
             вершины[i] = позиция;
         }
 
@@ -171,6 +173,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         }
 
         вершиныСеткиДляПены = исходнаяСеткаВершин;
+        float[] затуханиеВолнНаСетке = РассчитатьЗатуханиеВолн(исходнаяСеткаВершин, сторона, ячеек);
 
         Debug.Log(
             $"[МорскиеВолны] Диагностика берега: точек суши выше уровня моря: {точекСуши}; " +
@@ -182,6 +185,7 @@ public sealed class МорскиеВолны : MonoBehaviour
 
         List<Vector3> обрезанныеВершины = new List<Vector3>(сторона * сторона);
         List<Vector2> обрезанныеUV = new List<Vector2>(сторона * сторона);
+        List<float> обрезанныеМножителиВолн = new List<float>(сторона * сторона);
         List<int> треугольники = new List<int>(ячеек * ячеек * 6);
 
         for (int z = 0; z < ячеек; z++)
@@ -194,10 +198,10 @@ public sealed class МорскиеВолны : MonoBehaviour
                 int d = b + 1;
 
                 // Сохраняем исходную диагональ ячейки, чтобы не менять рисунок сетки.
-                ДобавитьОбрезанныйТреугольник(a, b, c, исходнаяСеткаВершин, исходныеUV,
-                    обрезанныеВершины, обрезанныеUV, треугольники);
-                ДобавитьОбрезанныйТреугольник(c, b, d, исходнаяСеткаВершин, исходныеUV,
-                    обрезанныеВершины, обрезанныеUV, треугольники);
+                ДобавитьОбрезанныйТреугольник(a, b, c, исходнаяСеткаВершин, исходныеUV, затуханиеВолнНаСетке,
+                    обрезанныеВершины, обрезанныеUV, обрезанныеМножителиВолн, треугольники);
+                ДобавитьОбрезанныйТреугольник(c, b, d, исходнаяСеткаВершин, исходныеUV, затуханиеВолнНаСетке,
+                    обрезанныеВершины, обрезанныеUV, обрезанныеМножителиВолн, треугольники);
             }
         }
 
@@ -214,6 +218,7 @@ public sealed class МорскиеВолны : MonoBehaviour
 
             обрезанныеВершины.Clear();
             обрезанныеUV.Clear();
+            обрезанныеМножителиВолн.Clear();
             треугольники.Clear();
 
             for (int z = 0; z < ячеек; z++)
@@ -234,6 +239,10 @@ public sealed class МорскиеВолны : MonoBehaviour
                     обрезанныеUV.Add(исходныеUV[b]);
                     обрезанныеUV.Add(исходныеUV[cc]);
                     обрезанныеUV.Add(исходныеUV[d]);
+                    обрезанныеМножителиВолн.Add(1f);
+                    обрезанныеМножителиВолн.Add(1f);
+                    обрезанныеМножителиВолн.Add(1f);
+                    обрезанныеМножителиВолн.Add(1f);
 
                     треугольники.Add(start);
                     треугольники.Add(start + 1);
@@ -247,6 +256,7 @@ public sealed class МорскиеВолны : MonoBehaviour
 
         вершины = обрезанныеВершины.ToArray();
         исходныеВершины = (Vector3[])вершины.Clone();
+        множительВолн = обрезанныеМножителиВолн.ToArray();
         мировыеX = new float[вершины.Length];
         мировыеZ = new float[вершины.Length];
         for (int i = 0; i < вершины.Length; i++)
@@ -276,29 +286,82 @@ public sealed class МорскиеВолны : MonoBehaviour
         return true;
     }
 
+
+    private float[] РассчитатьЗатуханиеВолн(Vector3[] точкиСетки, int сторона, int ячеек)
+    {
+        float[] результат = new float[точкиСетки.Length];
+        float шагX = Mathf.Abs(исходнаяСетка.bounds.size.x) / ячеек * Mathf.Abs(transform.lossyScale.x);
+        float шагZ = Mathf.Abs(исходнаяСетка.bounds.size.z) / ячеек * Mathf.Abs(transform.lossyScale.z);
+        float минимальныйШаг = Mathf.Max(0.001f, Mathf.Min(шагX, шагZ));
+        int радиусЯчеек = Mathf.CeilToInt(ширинаЗатуханияУБерега / минимальныйШаг) + 1;
+
+        for (int z = 0; z < сторона; z++)
+        {
+            for (int x = 0; x < сторона; x++)
+            {
+                int индекс = z * сторона + x;
+                if (естьТеррейн[индекс])
+                {
+                    результат[индекс] = 0f;
+                    continue;
+                }
+
+                float ближайшееРасстояние = float.PositiveInfinity;
+                int minZ = Mathf.Max(0, z - радиусЯчеек);
+                int maxZ = Mathf.Min(сторона - 1, z + радиусЯчеек);
+                int minX = Mathf.Max(0, x - радиусЯчеек);
+                int maxX = Mathf.Min(сторона - 1, x + радиусЯчеек);
+
+                for (int соседZ = minZ; соседZ <= maxZ; соседZ++)
+                {
+                    for (int соседX = minX; соседX <= maxX; соседX++)
+                    {
+                        int сосед = соседZ * сторона + соседX;
+                        if (!естьТеррейн[сосед])
+                            continue;
+
+                        Vector3 разница = точкиСетки[индекс] - точкиСетки[сосед];
+                        float расстояние = new Vector2(разница.x * transform.lossyScale.x,
+                            разница.z * transform.lossyScale.z).magnitude;
+                        if (расстояние < ближайшееРасстояние)
+                            ближайшееРасстояние = расстояние;
+                    }
+                }
+
+                результат[индекс] = float.IsPositiveInfinity(ближайшееРасстояние)
+                    ? 1f
+                    : Mathf.SmoothStep(0f, 1f, ближайшееРасстояние / ширинаЗатуханияУБерега);
+            }
+        }
+
+        return результат;
+    }
+
     private struct ВершинаОбрезки
     {
         public Vector3 позиция;
         public Vector2 uv;
         public float сторона;
+        public float затухание;
 
-        public ВершинаОбрезки(Vector3 позиция, Vector2 uv, float сторона)
+        public ВершинаОбрезки(Vector3 позиция, Vector2 uv, float сторона, float затухание)
         {
             this.позиция = позиция;
             this.uv = uv;
             this.сторона = сторона;
+            this.затухание = затухание;
         }
     }
 
     private void ДобавитьОбрезанныйТреугольник(
-        int ia, int ib, int ic, Vector3[] исходныеТочки, Vector2[] исходныеUV,
-        List<Vector3> вершиныРезультата, List<Vector2> uvРезультата, List<int> индексыРезультата)
+        int ia, int ib, int ic, Vector3[] исходныеТочки, Vector2[] исходныеUV, float[] затуханиеСетки,
+        List<Vector3> вершиныРезультата, List<Vector2> uvРезультата, List<float> множителиВолнРезультата, List<int> индексыРезультата)
     {
         List<ВершинаОбрезки> вход = new List<ВершинаОбрезки>(4)
         {
-            new ВершинаОбрезки(исходныеТочки[ia], исходныеUV[ia], уровеньМоря - высотаБерега[ia]),
-            new ВершинаОбрезки(исходныеТочки[ib], исходныеUV[ib], уровеньМоря - высотаБерега[ib]),
-            new ВершинаОбрезки(исходныеТочки[ic], исходныеUV[ic], уровеньМоря - высотаБерега[ic])
+            new ВершинаОбрезки(исходныеТочки[ia], исходныеUV[ia], уровеньМоря - высотаБерега[ia], затуханиеСетки[ia]),
+            new ВершинаОбрезки(исходныеТочки[ib], исходныеUV[ib], уровеньМоря - высотаБерега[ib], затуханиеСетки[ib]),
+            new ВершинаОбрезки(исходныеТочки[ic], исходныеUV[ic], уровеньМоря - высотаБерега[ic], затуханиеСетки[ic])
         };
         List<ВершинаОбрезки> выход = new List<ВершинаОбрезки>(4);
 
@@ -317,7 +380,7 @@ public sealed class МорскиеВолны : MonoBehaviour
                 выход.Add(new ВершинаОбрезки(
                     Vector3.Lerp(предыдущая.позиция, текущая.позиция, t),
                     Vector2.Lerp(предыдущая.uv, текущая.uv, t),
-                    0f));
+                    0f, 0f));
             }
 
             if (текущаяВВоде)
@@ -335,6 +398,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         {
             вершиныРезультата.Add(выход[i].позиция);
             uvРезультата.Add(выход[i].uv);
+            множителиВолнРезультата.Add(выход[i].затухание);
         }
 
         for (int i = 1; i < выход.Count - 1; i++)
