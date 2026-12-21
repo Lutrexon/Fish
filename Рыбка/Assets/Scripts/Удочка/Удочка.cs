@@ -144,9 +144,6 @@ public class Удочка : MonoBehaviour
             показатьОкноОбновления = !показатьОкноОбновления;
 #endif
 
-        if (joint != null)
-            joint.connectedAnchor = tipPoint.position;
-
         if (инвентарь != null && инвентарь.Стоп)
             return;
 
@@ -178,7 +175,7 @@ public class Удочка : MonoBehaviour
                 StartCoroutine(анимация.ЗабросСЗадержкой());
             }
         }
-        else
+        else if (заброшено)
         {
             // Возвращаем удочку, если нажали снова
             if (Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
@@ -294,7 +291,9 @@ public class Удочка : MonoBehaviour
             joint.autoConfigureConnectedAnchor = false;
             joint.connectedAnchor = tipPoint.position;
             joint.spring = жесткость;
-            joint.damper = демпфирование;
+            // Достаточное демпфирование уменьшает раскачивание лески при натяжении.
+            joint.damper = Mathf.Max(демпфирование, 2f * Mathf.Sqrt(жесткость * поплавокRb.mass));
+            joint.enablePreprocessing = false;
             // Короткая мёртвая зона не даёт пружине выстрелить поплавок от удочки.
             joint.minDistance = Mathf.Min(0.3f, Mathf.Max(0.05f, длинаЛески * 0.5f));
             joint.maxDistance = Mathf.Max(joint.minDistance + 0.1f, длинаЛески);
@@ -364,6 +363,9 @@ public class Удочка : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (joint != null && tipPoint != null)
+            joint.connectedAnchor = tipPoint.position;
+
         if (!возвратАктивен || поплавокRb == null || tipPoint == null)
             return;
 
