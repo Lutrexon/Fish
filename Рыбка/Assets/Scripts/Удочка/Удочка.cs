@@ -80,7 +80,8 @@ public class Удочка : MonoBehaviour
     private bool возвратАктивен = false;
     private Vector3 скоростьВозврата;
     [Tooltip("Скорость плавного возврата поплавка к удочке")]
-    public float скоростьВозвратаПоплавка = 12f;
+    public float скоростьВозвратаПоплавка = 30f;
+    private float времяВозврата;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
@@ -336,6 +337,7 @@ public class Удочка : MonoBehaviour
         заряжается = false;
         возвратАктивен = true;
         скоростьВозврата = Vector3.zero;
+        времяВозврата = 0f;
         УбратьПоплавокИзВоды();
 
         if (joint != null)
@@ -380,19 +382,22 @@ public class Удочка : MonoBehaviour
                   + Vector3.up * смещениеВверх
                   + tipPoint.forward * смещениеВперед;
 
-        // Двигаем kinematic Rigidbody в FixedUpdate: физика воды и Transform
-        // больше не конкурируют за позицию поплавка во время возврата.
-        // Постоянная скорость без затухающего "хвоста": поплавок не дёргается
-        // при смене положения кончика удочки и гарантированно доходит до цели.
-        float скорость = Mathf.Max(0.1f, скоростьВозвратаПоплавка);
-        Vector3 nextPosition = Vector3.MoveTowards(
-            поплавокRb.position, target, скорость * Time.fixedDeltaTime);
+        // Быстрый плавный возврат: сглаживаем начало и конец движения.
+        времяВозврата += Time.fixedDeltaTime;
+        float скорость = Mathf.Max(1f, скоростьВозвратаПоплавка);
+        float времяСглаживания = Mathf.Clamp(2.5f / скорость, 0.07f, 0.16f);
+        Vector3 nextPosition = Vector3.SmoothDamp(
+            поплавокRb.position, target, ref скоростьВозврата,
+            времяСглаживания, скорость, Time.fixedDeltaTime);
 
-        if ((nextPosition - target).sqrMagnitude < 0.0004f)
+        // Не ждём идеального совпадения с движущейся удочкой бесконечно.
+        // Через 1.25 секунды фиксируем поплавок в исходной точке и разрешаем новый заброс.
+        if ((nextPosition - target).sqrMagnitude < 0.0025f || времяВозврата >= 1.25f)
         {
             nextPosition = target;
             возвратАктивен = false;
             скоростьВозврата = Vector3.zero;
+            времяВозврата = 0f;
         }
 
         поплавокRb.MovePosition(nextPosition);
