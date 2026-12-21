@@ -512,22 +512,37 @@ public sealed class МорскиеВолны : MonoBehaviour
             if (filter == null || filter.sharedMesh == null || filter.transform == transform)
                 continue;
 
+            // В этой сцене острова помечены не только именем:
+            // на скриншотах у них Tag "Пол" и/или Layer "Сталь".
+            // После объединения геометрии имя MeshFilter становится "Combined Mesh",
+            // поэтому ориентируемся также на тег и слой самого GameObject.
             string имя = filter.gameObject.name.ToLowerInvariant();
-            if (!имя.Contains("остров") && !имя.Contains("island") &&
-                !имя.Contains("landmass") && !имя.Contains("суша"))
+            bool имяПохожеНаСушу = имя.Contains("остров") || имя.Contains("island") ||
+                                  имя.Contains("landmass") || имя.Contains("суша");
+            bool тегПола = filter.gameObject.CompareTag("Пол");
+            int слойСтали = LayerMask.NameToLayer("Сталь");
+            bool слойСуши = слойСтали >= 0 && filter.gameObject.layer == слойСтали;
+            if (!имяПохожеНаСушу && !тегПола && !слойСуши)
                 continue;
 
             MeshCollider meshCollider = filter.GetComponent<MeshCollider>();
-            if (meshCollider == null || !meshCollider.enabled)
+            if (meshCollider == null)
             {
                 meshCollider = filter.gameObject.AddComponent<MeshCollider>();
-                meshCollider.sharedMesh = filter.sharedMesh;
                 meshCollider.hideFlags = HideFlags.HideAndDontSave;
                 созданныеКоллайдерыСуши.Add(meshCollider);
             }
 
-            if (meshCollider != null && meshCollider.sharedMesh != null)
+            // MeshCollider должен использовать именно объединённую геометрию MeshFilter.
+            if (meshCollider.sharedMesh != filter.sharedMesh)
+                meshCollider.sharedMesh = filter.sharedMesh;
+            meshCollider.enabled = true;
+
+            if (meshCollider.sharedMesh != null)
+            {
                 коллайдерыСуши.Add(meshCollider);
+                Debug.Log($"[МорскиеВолны] Суша для обрезки: {filter.gameObject.name}, tag={filter.gameObject.tag}, layer={LayerMask.LayerToName(filter.gameObject.layer)}", filter.gameObject);
+            }
         }
 
         Debug.Log($"[МорскиеВолны] Для береговой обрезки найдено Mesh-островов: {коллайдерыСуши.Count}.", this);
@@ -564,7 +579,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         if (meshКоллайдеры != null && meshКоллайдеры.Count > 0)
         {
             Ray луч = new Ray(
-                new Vector3(world.x, Mathf.Max(world.y, 0f) + 1000f, world.z),
+                new Vector3(world.x, world.y + 10000f, world.z),
                 Vector3.down);
             for (int i = 0; i < meshКоллайдеры.Count; i++)
             {
@@ -572,7 +587,7 @@ public sealed class МорскиеВолны : MonoBehaviour
                 if (meshCollider == null || !meshCollider.enabled || meshCollider.sharedMesh == null)
                     continue;
 
-                if (meshCollider.Raycast(луч, out RaycastHit hit, 3000f))
+                if (meshCollider.Raycast(луч, out RaycastHit hit, 20000f))
                 {
                     if (!найдено || hit.point.y > высота)
                         высота = hit.point.y;
