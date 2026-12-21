@@ -62,7 +62,7 @@ public class WaterGravity : MonoBehaviour
 
                 Rigidbody rb = hit.GetComponent<Rigidbody>();
 
-                if (rb != null)
+                if (rb != null && !rb.isKinematic)
                 {
                     setting.objectsInWater.Add(rb);
 
@@ -94,6 +94,11 @@ public class WaterGravity : MonoBehaviour
                     toRemove.Add(rb);
                     continue;
                 }
+
+                // Kinematic objects are controlled by their own gameplay logic
+                // (for example, the fishing float). Do not fight that movement.
+                if (rb.isKinematic)
+                    continue;
 
                 float baseY = transform.position.y - setting.глубинаВес;
 
@@ -156,7 +161,7 @@ public class WaterGravity : MonoBehaviour
 
                 // --- 2. Добавляем в воду ---
                 Rigidbody rb = other.GetComponent<Rigidbody>();
-                if (rb != null)
+                if (rb != null && !rb.isKinematic)
                 {
                     setting.objectsInWater.Add(rb);
 
