@@ -548,6 +548,21 @@ public sealed class МорскиеВолны : MonoBehaviour
         if (точки.Count == 0)
             return;
 
+        // Поднимаем только ту часть береговой полосы, которая действительно
+        // находится над сушей. Иначе плоский меш на уровне моря оказывается
+        // внутри склона острова и полностью перекрывается Terrain/MeshRenderer.
+        Terrain[] террейныПены = Terrain.activeTerrains;
+        for (int i = 0; i < точки.Count; i++)
+        {
+            Vector3 мироваяТочка = transform.TransformPoint(точки[i]);
+            if (НайтиВысотуЗемли(террейныПены, коллайдерыСуши, мироваяТочка,
+                уровеньМоря, out float высотаСуши, out string источник))
+            {
+                мироваяТочка.y = высотаСуши + 0.04f;
+                точки[i] = transform.InverseTransformPoint(мироваяТочка);
+            }
+        }
+
         объектПены = new GameObject("Пена прибоя");
         объектПены.transform.SetParent(transform, false);
         объектПены.hideFlags = HideFlags.DontSave;
@@ -556,7 +571,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         filter.sharedMesh = сеткаПены;
         сеткаПены.SetVertices(точки);
         сеткаПены.SetTriangles(индексы, 0);
-        сеткаПены.bounds = сеткаВолн.bounds;
+        сеткаПены.RecalculateBounds();
         исходныеВершиныПены = точки.ToArray();
         вершиныПены = new Vector3[исходныеВершиныПены.Length];
         мировыеXPены = new float[исходныеВершиныПены.Length];
