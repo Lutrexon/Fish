@@ -131,13 +131,9 @@ public class Удочка : MonoBehaviour
         поплавокRb.isKinematic = true;
         поплавокRb.useGravity = false;
         поплавокRb.interpolation = RigidbodyInterpolation.Interpolate;
-        Vector3 target = tipPoint.position
-                  - tipPoint.forward * минимальнаяДлинаЛески
-                  - tipPoint.right * смещениеВлево
-                  + tipPoint.right * смещениеВправо
-                  + Vector3.up * смещениеВверх
-                  + tipPoint.forward * смещениеВперед;
-
+        Vector3 target = ВычислитьИсходнуюПозициюПоплавка();
+        поплавокRb.position = target;
+        поплавокTransform.position = target;
         предыдущаяПозицияTip = tipPoint.position;
     }
 
@@ -204,10 +200,6 @@ public class Удочка : MonoBehaviour
         {
             поплавокRb.AddForce(Vector3.down * усилениеГравитации, ForceMode.Acceleration);
         }
-        // Плавное возвращение поплавка
-        if (!заброшено && !возвратАктивен)
-            СледоватьЗаУдочкой();
-
         // Регулировка длины лески колёсиком
         if (заброшено && joint != null)
         {
@@ -375,7 +367,19 @@ public class Удочка : MonoBehaviour
         if (joint != null && tipPoint != null)
             joint.connectedAnchor = tipPoint.position;
 
-        if (!возвратАктивен || поплавокRb == null || tipPoint == null)
+        if (поплавокRb == null || tipPoint == null)
+            return;
+
+        // В спокойном состоянии поплавок жёстко следует за исходной точкой
+        // без покачивания и инерционного отставания при ходьбе.
+        if (!возвратАктивен && !заброшено)
+        {
+            Vector3 idleTarget = ВычислитьИсходнуюПозициюПоплавка();
+            поплавокRb.MovePosition(idleTarget);
+            return;
+        }
+
+        if (!возвратАктивен)
             return;
 
         Vector3 target = tipPoint.position
@@ -407,6 +411,16 @@ public class Удочка : MonoBehaviour
         }
     }
 
+    private Vector3 ВычислитьИсходнуюПозициюПоплавка()
+    {
+        return tipPoint.position
+             - tipPoint.forward * минимальнаяДлинаЛески
+             - tipPoint.right * смещениеВлево
+             + tipPoint.right * смещениеВправо
+             + Vector3.up * минимальнаяВысотаБроска
+             + tipPoint.forward * смещениеВперед;
+    }
+
     private void УбратьПоплавокИзВоды()
     {
         if (поплавокRb == null)
@@ -422,27 +436,6 @@ public class Удочка : MonoBehaviour
                 if (настройки != null)
                     настройки.objectsInWater.Remove(поплавокRb);
         }
-    }
-
-    void СледоватьЗаУдочкой()
-    {
-        Vector3 target = tipPoint.position
-                  - tipPoint.forward * минимальнаяДлинаЛески
-                  - tipPoint.right * смещениеВлево
-                  + tipPoint.right * смещениеВправо
-                  + Vector3.up * смещениеВверх
-                  + tipPoint.forward * смещениеВперед;
-
-        Vector3 скоростьTip = (Time.deltaTime > 0f) ? (tipPoint.position - предыдущаяПозицияTip) / Time.deltaTime : Vector3.zero;
-        предыдущаяПозицияTip = tipPoint.position;
-
-        float t = Time.time * скоростьПокачивания;
-        Vector3 покач = (tipPoint.right * Mathf.Sin(t) + tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f) * амплитудаПокачивания;
-        Vector3 влияние = -скоростьTip * чувствительностьКДвижению * 0.1f;
-        Vector3 финальная = target + покач + влияние;
-
-        поплавокTransform.position = Vector3.Lerp(поплавокTransform.position, финальная, Time.deltaTime * плавноеСледование);
-        поплавокRb.velocity *= 0.9f;
     }
 
     void ОбновитьЛеску()
