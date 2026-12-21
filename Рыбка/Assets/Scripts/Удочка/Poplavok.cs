@@ -1,0 +1,295 @@
+﻿using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Poplavok : MonoBehaviour
+{
+    public Удочка удочкаСсылка;
+    public МоделлерЛовли моделлер;
+    public Rigidbody rb;
+ 
+    public GameObject стрелка;
+    public GameObject Слайдер;
+    public Slider слайдер;
+    public Slider Предслайдер;
+    public GameObject Интерфейс;
+    public GameObject Слайд;
+    public bool Клев= false;
+    public bool КлевоеМесто = false;
+
+
+
+    void Awake()
+    {
+        // ---- поиск удочки ----
+        удочкаСсылка = GetComponentInParent<Удочка>();
+        if (удочкаСсылка == null)
+        {
+            GameObject палка = GameObject.Find("Удачка");
+            if (палка != null)
+                удочкаСсылка = палка.GetComponent<Удочка>();
+        }
+
+        // ---- поиск наблюдателя ----
+        моделлер = FindObjectOfType<МоделлерЛовли>();
+
+        // ---- автоматический поиск интерфейсов ----
+        if (Интерфейс == null)
+        {
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go.name == "ИнтерфейсСтрелок")
+                {
+                    Интерфейс = go;
+                    break;
+                }
+            }
+
+            if (Интерфейс == null)
+                Debug.LogWarning("Не найден объект 'ИнтерфейсСтрелок' даже среди неактивных!");
+        }
+
+        if (Слайд == null)
+        {
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go.name == "ОбщийСлайд")
+                {
+                    Слайд = go;
+                    break;
+                }
+            }
+
+            if (Слайд == null)
+                Debug.LogWarning("Не найден объект 'ОбщийСлайд' даже среди неактивных!");
+        }
+
+
+    }
+
+    void Update()
+    {
+       
+
+
+        
+
+        if(удочкаСсылка.заброшено == false)
+        {
+            стрелка.SetActive(false);
+            Слайдер.SetActive(false);
+            Интерфейс.SetActive(false);
+            Слайд.SetActive(false);
+            Клев = false;
+            КлевоеМесто = false;
+
+        }
+        // Запоминаем текущее состояние
+      
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (КлевоеМесто)
+            return;
+
+        if (other.CompareTag("КлевоеМесто") && !КлевоеМесто)
+        {
+            КлевоеМесто = true;
+
+            стрелка.SetActive(true);
+            if (удочкаСсылка == null || !удочкаСсылка.заброшено)
+                return;
+            удочкаСсылка.поплавок = this;
+            моделлер.активнаяУдочка = удочкаСсылка;
+            // --- физика ---
+            Rigidbody rb = удочкаСсылка.поплавокRb;
+            if (rb != null)
+            {
+                if (Клев == false)
+                {
+                    
+
+                    rb.velocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+                    rb.useGravity = false;
+                    rb.isKinematic = true;
+                }
+
+                if (удочкаСсылка.joint != null)
+                {
+                    Destroy(удочкаСсылка.joint);
+                    удочкаСсылка.joint = null;
+                }
+
+                Vector3 pos = rb.position;
+                pos.y += 0.05f;
+                удочкаСсылка.поплавокTransform.position = pos;
+            }
+
+            удочкаСсылка.столкнулсяСЗемлей = true;
+
+
+
+            ПлавноУдалить плавноУдалить = other.GetComponent<ПлавноУдалить>();
+            if (плавноУдалить != null)
+            {
+                плавноУдалить.НачатьУдаление();
+            }
+
+            моделлер?.ОстановитьОжиданиеПоклевки();
+            // ---- старт ловли ----
+            моделлер?.моделлер.Подсекание();
+
+
+
+
+
+
+
+
+
+            return;
+        }
+
+
+        if (other.CompareTag("Пол"))
+        {
+         
+            
+            // --- физика ---
+            Rigidbody rb = удочкаСсылка.поплавокRb;
+            if (rb != null)
+            {
+                if(Клев == false)
+                {
+                    rb.velocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+
+
+                    rb.useGravity = false;
+                    rb.isKinematic = true;
+                }
+             
+
+                if (удочкаСсылка.joint != null)
+                {
+                    Destroy(удочкаСсылка.joint);
+                    удочкаСсылка.joint = null;
+                }
+
+                Vector3 pos = rb.position;
+                pos.y += 0.05f;
+                удочкаСсылка.поплавокTransform.position = pos;
+            }
+            return;
+
+
+        }
+
+        if (other.CompareTag("Вода") && !КлевоеМесто && удочкаСсылка.заброшено)
+        {
+            удочкаСсылка.поплавок = this;
+            моделлер.активнаяУдочка = удочкаСсылка;
+            print("Блин");
+            ОбработатьВходВВоду();
+
+        }
+    }
+
+
+
+    private void ОбработатьВходВВоду()
+    {
+        стрелка.SetActive(true);
+        if (удочкаСсылка == null || !удочкаСсылка.заброшено)
+            return;
+
+        // --- физика ---
+        Rigidbody rb = удочкаСсылка.поплавокRb;
+        if (rb != null)
+        {
+            if (Клев == false)
+            {
+                ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Бульк", transform.position);
+
+                rb.velocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.useGravity = false;
+                rb.isKinematic = true;
+            }
+
+            if (удочкаСсылка.joint != null)
+            {
+                Destroy(удочкаСсылка.joint);
+                удочкаСсылка.joint = null;
+            }
+
+            Vector3 pos = rb.position;
+            pos.y += 0.05f;
+            удочкаСсылка.поплавокTransform.position = pos;
+        }
+      
+        удочкаСсылка.столкнулсяСЗемлей = true;
+      
+        // ---- старт ловли ----
+        моделлер?.НачатьЛовлю();
+    }
+
+    public void ДергнутьВнизВверх(float сила = 0.2f, int колВверхВниз = 3, float интервал = 0.2f, System.Action поЗавершении = null)
+    {
+        if (rb == null) return;
+        StartCoroutine(КлевCoroutine(сила, колВверхВниз, интервал, поЗавершении));
+    }
+
+    private IEnumerator КлевCoroutine(float сила, int колВверхВниз, float интервал, System.Action поЗавершении)
+    {
+      
+        rb.isKinematic = false;
+        Vector3 стартPos = rb.position;
+
+        for (int i = 0; i < колВверхВниз; i++)
+        {
+            // плавно вниз
+            float время = 0f;
+            while (время < интервал)
+            {
+                rb.position = Vector3.Lerp(стартPos, стартPos - Vector3.up * сила, время / интервал);
+                время += Time.deltaTime;
+                yield return null;
+            }
+
+            // плавно вверх
+            время = 0f;
+            while (время < интервал)
+            {
+                rb.position = Vector3.Lerp(стартPos - Vector3.up * сила, стартPos, время / интервал);
+                время += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        rb.position = стартPos;
+       
+      
+        // вызываем callback после окончания дерганий
+        поЗавершении?.Invoke();
+    }
+    public void OnDisable()
+    {
+        Слайдер.SetActive(false);
+        стрелка.SetActive(false);
+        Интерфейс.SetActive(false);
+        Слайд.SetActive(false);
+        Клев = false;
+
+       
+            // Убираем этот объект из всех водных списков
+            foreach (var water in FindObjectsOfType<WaterGravity>())
+            {
+                foreach (var s in water.tagSettings)
+                    s.objectsInWater.Remove(GetComponent<Rigidbody>());
+            }
+        
+    }
+}

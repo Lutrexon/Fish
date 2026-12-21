@@ -1,0 +1,376 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class ИнвентарьУлова : MonoBehaviour
+{
+    [Header("UI")]
+    public GameObject панельУлова;
+    public Animator панельAnimator;
+    public Image иконкаUI;
+    public TMP_Text названиеUI;
+    public TMP_Text описаниеUI;
+    public TMP_Text редкость;
+    public TMP_Text вид;
+    public TMP_Text стоимость;
+    public TMP_Text вес;
+
+    [Header("Список предметов")]
+    public List<Предмет> пойманныеПредметы = new List<Предмет>();
+
+    [Header("Ссылки")]
+    public УправлениеПоплавком управление;
+    public СтопДляИнвентаря стоп;
+    public ВизуалДляПролистывания визуал;
+    public ХранениеТекстаЦвет цвет;
+    public ХранениеТекстаЦвет описание;
+    public ХранениеТекстаЦвет весомость;
+
+
+    [Header("Полученные данные по поимке")]
+    public List<float> полученныеВесы;
+    public List<float> полученныеЦены;
+    private int текущийИндекс = 0;
+
+
+    [Header("График")]
+    public Transform графикParent; // пустой объект на панели для линий
+    public GameObject префабТочки; // маленькая UI Image или Sprite для точек
+    public int количествоТочек = 20; // сколько точек строим
+    [Header("Система рекордов")]
+    public ЗаписьРекордов записьРекордов;
+
+    public Color красный;
+    public Color золотой;
+    public Color зелёный;
+    public GameObject весобъект;
+    public GameObject график;
+    public Transform игрок;
+    public bool звук;
+
+    private void Update()
+    {
+        if (панельУлова.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        {
+                StartCoroutine(ЗакрытьСАнимацией());
+        }
+
+        if (Input.GetKeyDown(KeyCode.D)) ПоказатьСледующий();
+        if (Input.GetKeyDown(KeyCode.A)) ПоказатьПредыдущий();
+    }
+
+    public void ПоказатьУлов()
+    {
+        if (!звук)
+        {
+            звук = true;
+            ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ПоймалиРыбу", игрок.position);
+        }
+ 
+
+
+        if (ЯзыкСистемы.инстанс != null)
+            ЯзыкСистемы.ЯзыкСменён += ОбновитьТекущийЯзык;
+
+
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+        стоп.Стоп = true;
+
+        пойманныеПредметы = управление.пойманныеПредметы;
+        визуал.пойманныеПредметы = пойманныеПредметы;
+
+        if (пойманныеПредметы == null || пойманныеПредметы.Count == 0)
+        {
+            Debug.Log("Нет пойманных предметов");
+            return;
+        }
+
+        текущийИндекс = 0;
+        панельУлова.SetActive(true);
+
+        if (панельAnimator != null) панельAnimator.Play("Открыта");
+
+        StartCoroutine(ТормозимЧерезПаузы());
+
+        if (записьРекордов != null)
+        {
+            for (int i = 0; i < пойманныеПредметы.Count; i++)
+            {
+                Предмет item = пойманныеПредметы[i];
+                float весПредмета = (i < полученныеВесы.Count) ? полученныеВесы[i] : 0f;
+                float ценаПредмета = (i < полученныеЦены.Count) ? полученныеЦены[i] : 0f;
+
+                записьРекордов.ДобавитьИлиОбновитьРекорд(item, весПредмета, ценаПредмета);
+            }
+        }
+
+
+
+        ОбновитьUI();
+     
+    }
+    private void ОбновитьТекущийЯзык()
+    {
+        if (пойманныеПредметы == null || пойманныеПредметы.Count == 0) return;
+
+        Предмет item = пойманныеПредметы[текущийИндекс];
+
+        // Название и описание
+        if (ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.Русский)
+        {
+            названиеUI.text = item.названиеРУ;
+            описаниеUI.text = item.описаниеРУ;
+
+            // ЛОКАЛИЗАЦИЯ РЕДКОСТИ И ВИДА
+            редкость.text = item.редкость.ToString();
+            вид.text = item.вид.ToString();
+        }
+        else
+        {
+            названиеUI.text = item.названиеEN;
+            описаниеUI.text = item.описаниеEN;
+
+            // ЛОКАЛИЗАЦИЯ РЕДКОСТИ И ВИДА
+            редкость.text = item.редкостьen.ToString();
+            вид.text = item.видEn.ToString();
+        }
+    }
+    public void ЦенаИВес(List<float> веса, List<float> цены)
+    {
+        полученныеВесы = веса;
+        полученныеЦены = цены;
+    }
+
+    private IEnumerator ТормозимЧерезПаузы()
+    {
+        yield return new WaitForSecondsRealtime(0.6f);
+        Time.timeScale = 0f;
+        Debug.Log("Время остановлено");
+    }
+
+    private void ОбновитьUI()
+    {
+        визуал.ОбновитьКнопки(текущийИндекс);
+
+        if (пойманныеПредметы == null || пойманныеПредметы.Count == 0) return;
+
+        Предмет item = пойманныеПредметы[текущийИндекс];
+
+        // Обновляем UI
+        иконкаUI.sprite = item.иконка;
+
+        ОбновитьТекущийЯзык();
+
+
+
+
+       
+
+        float весПредмета = 0f;
+        float ценаПредмета = 0f;
+
+        if (item.вид == Вид.Рыба || item.Рыба)
+        {
+            if (текущийИндекс < полученныеВесы.Count)
+                весПредмета = полученныеВесы[текущийИндекс];
+
+            string единица = ВесЛокализация.GetLocalized(item.Вес, ЯзыкСистемы.инстанс.текущийЯзык);
+            вес.text = $"{весПредмета:F2} {единица}";
+            весобъект.SetActive(true);
+        }
+        else
+        {
+            вес.text = " ";
+            весобъект.SetActive(false);
+        }
+
+        if (текущийИндекс < полученныеЦены.Count)
+            ценаПредмета = полученныеЦены[текущийИндекс];
+
+        стоимость.text = $"{ценаПредмета:F2} $";
+
+        // Цвета
+        цвет.ПрименитьЦвета();
+        описание.ПрименитьЦвета();
+        весомость.ПрименитьЦветЕслиЕстьСлово();
+
+        // ЧИСТИМ старый график
+        foreach (Transform child in графикParent)
+            Destroy(child.gameObject);
+
+        // РИСУЕМ новый
+        if (item.вид == Вид.Рыба || item.Рыба)
+        {
+            НарисоватьЛиниюМинСтоимость();
+            НарисоватьЛиниюМаксСтоимость();
+            if (текущийИндекс < полученныеЦены.Count)
+                НарисоватьЛиниюЦенаПредмета(полученныеЦены[текущийИндекс], item);
+            график.SetActive(true);
+        }
+        else
+        {
+            график.SetActive(false);
+        }
+    }
+
+
+
+    public static class ВесЛокализация
+    {
+        public static string GetLocalized(Вес вес, ЯзыкСистемы.Язык язык)
+        {
+            switch (язык)
+            {
+                case ЯзыкСистемы.Язык.Русский:
+                    switch (вес)
+                    {
+                        case Вес.Гр: return "Гр";
+                        case Вес.Кг: return "Кг";
+                        case Вес.Цн: return "Цн";
+                        case Вес.Тн: return "т";
+                    }
+                    break;
+
+                case ЯзыкСистемы.Язык.English:
+                    switch (вес)
+                    {
+                        case Вес.Гр: return "g";
+                        case Вес.Кг: return "kg";
+                        case Вес.Цн: return "cwt";
+                        case Вес.Тн: return "t";
+                    }
+                    break;
+            }
+
+            return вес.ToString(); // на всякий случай
+        }
+    }
+
+    private void НарисоватьЛиниюМинСтоимость()
+    {
+        float startX = 0f;
+        float startY = 0f;
+
+        float endX = 510f;
+        float endY = 0f;
+
+        int count = количествоТочек;
+
+        for (int i = 0; i <= count; i++)
+        {
+            float t = (float)i / count;
+            float x = Mathf.Lerp(startX, endX, t);
+            float y = Mathf.Lerp(startY, endY, t);
+            СоздатьТочку(x, y, зелёный);
+        }
+    }
+
+    private void НарисоватьЛиниюМаксСтоимость()
+    {
+        float startX = 0f;
+        float startY = 0f;
+
+        float endX = 510f;
+        float endY = 400f;
+
+        int count = количествоТочек;
+
+        for (int i = 0; i <= count; i++)
+        {
+            float t = (float)i / count;
+            float x = Mathf.Lerp(startX, endX, t);
+            float y = Mathf.Lerp(startY, endY, t);
+            СоздатьТочку(x, y, красный);
+        }
+    }
+
+    private void НарисоватьЛиниюЦенаПредмета(float цена, Предмет item)
+    {
+        float startX = 0f;
+        float startY = 0f;
+
+        float yMin = 2f;
+        float yMax = 400f;
+
+        // Превращаем цену в нормализованную долю между мин и макс
+        float tЦена = Mathf.InverseLerp(item.МинСтоимость, item.МаксСтоимость, цена);
+
+        // Пропорциональная высота на графике
+        float endX = 510f;
+        float endY = Mathf.Lerp(yMin, yMax, tЦена);
+
+        int count = количествоТочек;
+
+        for (int i = 0; i <= count; i++)
+        {
+            float t = (float)i / count;
+            float x = Mathf.Lerp(startX, endX, t);
+            float y = Mathf.Lerp(startY, endY, t);
+            СоздатьТочку(x, y, золотой);
+        }
+    }
+
+    private void СоздатьТочку(float x, float y, Color color)
+    {
+        GameObject точка = Instantiate(префабТочки, графикParent);
+        RectTransform rt = точка.GetComponent<RectTransform>();
+        rt.anchoredPosition = new Vector2(x, y);
+
+        Image img = точка.GetComponent<Image>();
+        if (img != null) img.color = color;
+    }
+
+    public void ПоказатьСледующий()
+    {
+        if (пойманныеПредметы.Count == 0) return;
+        if (текущийИндекс >= пойманныеПредметы.Count - 1) return;
+
+        текущийИндекс++;
+        ОбновитьUI();
+    }
+
+    public void ПоказатьПредыдущий()
+    {
+        if (пойманныеПредметы.Count == 0) return;
+        if (текущийИндекс <= 0) return;
+
+        текущийИндекс--;
+        ОбновитьUI();
+    }
+
+    public void ЗакрытьУлов()
+    {
+        
+
+    
+        StartCoroutine(ЗакрытьСАнимацией());
+       
+    }
+
+    private void ОчиститьГрафик()
+    {
+        foreach (Transform child in графикParent)
+            Destroy(child.gameObject);
+    }
+
+    private IEnumerator ЗакрытьСАнимацией()
+    {
+        if (панельAnimator != null) панельAnimator.Play("Закрыта");
+        звук = false;
+        float длительность = 0.5f;
+        yield return new WaitForSecondsRealtime(длительность);
+
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+
+        стоп.Стоп = false;
+        панельУлова.SetActive(false);
+
+        Time.timeScale = 1f;
+
+        управление.Победа();
+    }
+}

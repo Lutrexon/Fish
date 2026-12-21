@@ -1,0 +1,493 @@
+using System.Collections;
+using UnityEngine;
+
+public class Удочка : MonoBehaviour
+{
+    [Header("Ссылки")]
+    public Transform tipPoint;
+    public GameObject поплавокPrefab;
+    public LineRenderer нитка;
+    public Camera playerCamera;
+    public Poplavok поплавок;
+    public GameObject сам;
+    public УдочкаАнимация анимация;
+    public СтопДляИнвентаря инвентарь;
+    public СкриптДляНажатияНаКлавиши скрипт;
+    [Header("Дочерний объект поплавка")]
+    public Transform поплавская;
+
+    [Header("Настройки броска")]
+    public float минимальнаяСилаБроска = 5f;
+    public float максимальнаяСилаБроска = 25f;
+    public float скоростьНарастанияСилы = 10f;
+    
+
+
+
+    [Header("Высота броска по силе")]
+    public float минимальнаяВысотаБроска = 1f; // при минимальной силе
+    public float максимальнаяВысотаБроска = 5f; // при максимальной силе
+    private float целевоеСмещениеВверх; // высота, вычисленная по силе броска
+    public float скоростьПодъемаПоплавка = 5f; // насколько быстро поплавок поднимается при броске
+
+    [Header("Длина лески")]
+    public float длинаЛески = 5f;
+    public float минимальнаяДлинаЛески = 1.5f;
+    public float скоростьСматывания = 2f;
+
+    [Header("Физика лески")]
+    public float жесткость = 40f;
+    public float демпфирование = 6f;
+    public float плавноеСледование = 10f;
+
+    [Header("Поплавок")]
+    public Rigidbody поплавокRb;
+    public Transform поплавокTransform;
+    public SpringJoint joint;
+    public bool заброшено;
+
+
+
+    [Header("Задержка броска")]
+    public float задержкаБроска = 0.5f;
+
+    [Header("Параметры лески")]
+    public int количествоТочекЛески = 10;
+    public float прогибЛески = 0.2f;
+
+    [Header("Физика покачивания")]
+    public float амплитудаПокачивания = 0.1f;
+    public float скоростьПокачивания = 2f;
+    public float чувствительностьКДвижению = 0.5f;
+    private Vector3 предыдущаяПозицияTip;
+
+    [Header("Доп. смещения")]
+    public float смещениеВлево = 0.3f;       // по X влево
+    public float смещениеВправо = 0f;        // по X вправо
+    public float смещениеВверх = 0f;         // по Y
+    public float смещениеВперед = 0f;
+    public float высотаБроска = 5f;
+
+    public float текущаяСила;
+    private bool заряжается = false;
+    public bool столкнулсяСЗемлей = false;
+
+    [Header("UI")]
+    public СлайдерМощности слайдерМощности;
+
+    [Header("Доп. гравитация при полёте")]
+    public float усилениеГравитации = 10f; // сила вниз, подбираешь под нужное падение
+    private bool возвратАктивен = false;
+    [Header("Поплавок")]
+    public Transform hookPoint;
+    public Vector3 hookOffset;
+
+    public Пульс пульс;
+
+
+
+
+    void Start()
+    {
+        смещениеВверх = минимальнаяВысотаБроска;
+        прогибЛески = 0f;
+
+        var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
+        поплавокTransform = obj.transform;
+        поплавокRb = obj.GetComponent<Rigidbody>();
+
+        // Если хочешь, можно создать пустой хукпоинт вручную, если нет в префабе
+        if (hookPoint == null)
+        {
+            hookPoint = new GameObject("HookPoint").transform;
+            hookPoint.parent = поплавокTransform;
+        }
+
+        // Применяем смещение из инспектора
+        hookPoint.localPosition = hookOffset;
+
+        поплавская = поплавокTransform.Find("Поплавская");
+
+      
+
+
+
+
+
+
+        // ЛОВИМ Poplavok С ПРЕФАБА
+
+
+        поплавокRb.isKinematic = true;
+        поплавокRb.useGravity = false;
+        Vector3 target = tipPoint.position
+                  - tipPoint.forward * минимальнаяДлинаЛески
+                  - tipPoint.right * смещениеВлево
+                  + tipPoint.right * смещениеВправо
+                  + Vector3.up * смещениеВверх
+                  + tipPoint.forward * смещениеВперед;
+
+        предыдущаяПозицияTip = tipPoint.position;
+    }
+
+    void Update()
+    {
+      
+
+        if (joint != null)
+            joint.connectedAnchor = tipPoint.position;
+
+        if (инвентарь.Стоп)
+        {
+
+            return;
+        }
+
+
+        if (возвратАктивен && поплавокTransform != null)
+        {
+            Vector3 target = tipPoint.position
+                      - tipPoint.forward * минимальнаяДлинаЛески
+                      - tipPoint.right * смещениеВлево
+                      + tipPoint.right * смещениеВправо
+                      + Vector3.up * смещениеВверх
+                      + tipPoint.forward * смещениеВперед;
+
+            поплавокTransform.position = Vector3.Lerp(поплавокTransform.position, target, Time.deltaTime * плавноеСледование);
+
+            // Если почти дошёл — выключаем плавный возврат
+            if (Vector3.Distance(поплавокTransform.position, target) < 0.01f)
+                возвратАктивен = false;
+        }
+      
+        // ========== СИСТЕМА ЗАРЯДА ==========
+        if (!заброшено)
+        {
+
+            if (Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
+            {
+                заряжается = true;
+                текущаяСила = минимальнаяСилаБроска;
+            }
+
+            if (заряжается && Input.GetKey(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
+            {
+                текущаяСила += скоростьНарастанияСилы * Time.deltaTime;
+                текущаяСила = Mathf.Clamp(текущаяСила, минимальнаяСилаБроска, максимальнаяСилаБроска);
+
+                // Вычисляем целевую высоту
+                float t = (текущаяСила - минимальнаяСилаБроска) / (максимальнаяСилаБроска - минимальнаяСилаБроска);
+                целевоеСмещениеВверх = Mathf.Lerp(минимальнаяВысотаБроска, максимальнаяВысотаБроска, t);
+            }
+
+            if (заряжается && Input.GetKeyUp(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
+            {
+                заряжается = false;
+                StartCoroutine(анимация.ЗабросСЗадержкой());
+            }
+        }
+        else
+        {
+            // Возвращаем удочку, если нажали снова
+            if (Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
+            {
+                анимация.Стойка();
+
+
+
+                Вернуть();
+            }
+        }
+
+        // Визуализация лески
+        ОбновитьЛеску();
+
+        if (столкнулсяСЗемлей)
+        {
+            ОбновитьПростуюЛеску();
+            return;
+        }
+        if (заброшено && поплавокRb != null && !поплавокRb.isKinematic)
+        {
+            поплавокRb.AddForce(Vector3.down * усилениеГравитации, ForceMode.Acceleration);
+        }
+        // Плавное возвращение поплавка
+        if (!заброшено)
+            СледоватьЗаУдочкой();
+
+        // Регулировка длины лески колёсиком
+        if (заброшено && joint != null)
+        {
+            float scroll = Input.GetAxis("Mouse ScrollWheel");
+            if (Mathf.Abs(scroll) > 0.01f)
+            {
+                длинаЛески -= scroll * скоростьСматывания;
+                длинаЛески = Mathf.Clamp(длинаЛески, минимальнаяДлинаЛески, 10f);
+                joint.maxDistance = длинаЛески;
+            }
+        }
+        if (заброшено && поплавокRb.isKinematic)
+        {
+            поплавокRb.isKinematic = false;
+            поплавокRb.useGravity = true;
+        }
+    }
+
+ 
+
+    public void Заброс()
+    {
+
+        возвратАктивен = false;
+        поплавокRb.isKinematic = false;
+        поплавокRb.useGravity = true;
+
+        ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗабросилиУдочку", transform.position);
+        прогибЛески = 0.2f;
+       
+        if (поплавокRb == null)
+        {
+            var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
+            поплавокTransform = obj.transform;
+            поплавокRb = obj.GetComponent<Rigidbody>();
+        }
+
+        поплавокRb.isKinematic = false;
+        поплавокRb.useGravity = true;
+
+        // Начальная позиция поплавка
+        Vector3 старт = tipPoint.position + Vector3.up * (высотаБроска + смещениеВверх);
+
+        // Направление броска (камера или tipPoint)
+        Vector3 направление = (playerCamera != null ? playerCamera.transform.forward : tipPoint.forward).normalized;
+
+        // Проекция на XZ для ориентации в горизонтальной плоскости
+        Vector3 направлениеXZ = new Vector3(направление.x, 0f, направление.z).normalized;
+
+
+
+        Vector3 rightOffset = tipPoint.right * (смещениеВправо - смещениеВлево);
+        Vector3 forwardOffset = tipPoint.forward * смещениеВперед;
+        Vector3 upOffset = Vector3.up * смещениеВверх;
+
+
+
+
+        // --- НОВОЕ: понижаем силу броска нелинейно ---
+        float норм = Mathf.InverseLerp(минимальнаяСилаБроска, максимальнаяСилаБроска, текущаяСила);
+
+        // Игровая магия: квадратичная зависимость
+        float пониженнаяНорма = Mathf.Pow(норм, 1.8f);
+
+        // Итоговая пониженная сила
+        float финальнаяСила = Mathf.Lerp(минимальнаяСилаБроска, максимальнаяСилаБроска, пониженнаяНорма);
+
+        // Подменяем силу только тут, остальной код не ломаем
+        текущаяСила = финальнаяСила;
+
+
+        Vector3 цель = старт + направление * текущаяСила + rightOffset + forwardOffset + upOffset;
+
+        float вертикальныйБуст = Mathf.Lerp(1f, 3f, (текущаяСила - минимальнаяСилаБроска) / (максимальнаяСилаБроска - минимальнаяСилаБроска));
+
+        Vector3 force = playerCamera.transform.forward * текущаяСила
+                      + Vector3.up * вертикальныйБуст;
+
+        поплавокRb.AddForce(force, ForceMode.Impulse);
+
+
+        // Финальная цель с учётом вертикального смещения
+
+
+        // Вычисляем скорость для параболы
+        Vector3 скорость = ВычислитьСкоростьДляПараболы(старт, цель, 1f);
+
+        // Плавное увеличение вертикальной скорости
+        скорость.y = Mathf.Lerp(скорость.y, скорость.y + (целевоеСмещениеВверх - смещениеВверх) * скоростьПодъемаПоплавка, 0.5f);
+
+        // Применяем скорость к Rigidbody
+        поплавокRb.velocity = скорость;
+
+        // Настраиваем SpringJoint
+        if (joint == null)
+        {
+            joint = поплавокRb.gameObject.AddComponent<SpringJoint>();
+            joint.autoConfigureConnectedAnchor = false;
+            joint.connectedAnchor = tipPoint.position;
+            joint.spring = жесткость;
+            joint.damper = демпфирование;
+            joint.maxDistance = длинаЛески;
+            joint.minDistance = 0.3f;
+
+        }
+
+        смещениеВверх = целевоеСмещениеВверх;
+
+      
+        заброшено = true;
+        прогибЛески = 0.2f;
+    }
+
+    Vector3 ВычислитьСкоростьДляПараболы(Vector3 start, Vector3 target, float время)
+    {
+        Vector3 g = Physics.gravity;
+        return (target - start - 0.5f * g * (время * время)) / время;
+    }
+
+    public void Вернуть()
+    {
+        пульс.Заглушка = false;
+        прогибЛески = 0f;
+
+        if (joint != null)
+        {
+            Destroy(joint);
+            joint = null;
+        }
+
+        if (поплавокRb != null)
+        {
+            поплавокRb.velocity = Vector3.zero;
+            поплавокRb.angularVelocity = Vector3.zero;
+            поплавокRb.useGravity = false;
+            поплавокRb.isKinematic = true;
+        }
+
+        смещениеВверх = минимальнаяВысотаБроска;
+        столкнулсяСЗемлей = false;
+        заброшено = false;
+
+        // Обнуляем текущую силу
+        текущаяСила = минимальнаяСилаБроска;
+
+        // Обнуляем слайдер
+        if (слайдерМощности != null && слайдерМощности.слайдер != null)
+            слайдерМощности.слайдер.value = минимальнаяСилаБроска;
+    }
+
+    void СледоватьЗаУдочкой()
+    {
+        Vector3 target = tipPoint.position
+                  - tipPoint.forward * минимальнаяДлинаЛески
+                  - tipPoint.right * смещениеВлево
+                  + tipPoint.right * смещениеВправо
+                  + Vector3.up * смещениеВверх
+                  + tipPoint.forward * смещениеВперед;
+
+        Vector3 скоростьTip = (Time.deltaTime > 0f) ? (tipPoint.position - предыдущаяПозицияTip) / Time.deltaTime : Vector3.zero;
+        предыдущаяПозицияTip = tipPoint.position;
+
+        float t = Time.time * скоростьПокачивания;
+        Vector3 покач = (tipPoint.right * Mathf.Sin(t) + tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f) * амплитудаПокачивания;
+        Vector3 влияние = -скоростьTip * чувствительностьКДвижению * 0.1f;
+        Vector3 финальная = target + покач + влияние;
+
+        поплавокTransform.position = Vector3.Lerp(поплавокTransform.position, финальная, Time.deltaTime * плавноеСледование);
+        поплавокRb.velocity *= 0.9f;
+    }
+
+    void ОбновитьЛеску()
+    {
+        if (поплавокTransform == null || нитка == null) return;
+
+        нитка.positionCount = количествоТочекЛески;
+
+        Vector3 start = tipPoint.position;
+        Vector3 end = hookPoint != null ? hookPoint.position : поплавокTransform.position;
+
+        for (int i = 0; i < количествоТочекЛески; i++)
+        {
+            float t = i / (float)(количествоТочекЛески - 1);
+
+            // Линейная позиция
+            Vector3 point = Vector3.Lerp(start, end, t);
+
+            // Прогиб лески
+            float sag = Mathf.Sin(t * Mathf.PI) * прогибЛески;
+
+            // Прогиб происходит вниз (по -Y)
+            point.y -= sag;
+
+            нитка.SetPosition(i, point);
+        }
+    }
+
+    void ОбновитьПростуюЛеску()
+    {
+        нитка.positionCount = 2;
+        нитка.SetPosition(0, tipPoint.position);
+        нитка.SetPosition(1, hookPoint != null ? hookPoint.position : поплавокTransform.position);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Ground"))
+            столкнулсяСЗемлей = true;
+    }
+
+    void OnBecameVisible()
+{
+    СброситьДоДефолтных();
+}
+    void OnEnable()
+    {прогибЛески = 0f;
+        анимация.animator.Play(анимация.имяАнимацииСтойки);
+        // Активируем поплавок
+        if (поплавокTransform != null)
+        {
+            поплавокTransform.gameObject.SetActive(true);
+           
+        }
+    }
+    void OnDisable()
+    {
+        // Деактивируем поплавок, если он есть
+        if (поплавокTransform != null)
+        {
+            поплавокTransform.gameObject.SetActive(false);
+        }
+
+    }
+
+    void СброситьДоДефолтных()
+    {
+        // Сбрасываем параметры броска
+        текущаяСила = минимальнаяСилаБроска;
+        заброшено = false;
+        заряжается = false;
+        столкнулсяСЗемлей = false;
+        смещениеВверх = минимальнаяВысотаБроска;
+        
+
+        // Сброс SpringJoint
+        if (joint != null)
+        {
+            Destroy(joint);
+            joint = null;
+        }
+
+        // Сброс поплавка
+        if (поплавокRb != null)
+        {
+            поплавокRb.velocity = Vector3.zero;
+            поплавокRb.angularVelocity = Vector3.zero;
+            поплавокRb.useGravity = false;
+            поплавокRb.isKinematic = true;
+
+            // Вернуть на позицию tipPoint
+            поплавокTransform.position = tipPoint.position
+                                         - tipPoint.forward * минимальнаяДлинаЛески
+                                         - tipPoint.right * смещениеВлево
+                                         + tipPoint.right * смещениеВправо
+                                         + Vector3.up * смещениеВверх
+                                         + tipPoint.forward * смещениеВперед;
+        }
+
+        // Сброс UI
+        if (слайдерМощности != null && слайдерМощности.слайдер != null)
+            слайдерМощности.слайдер.value = минимальнаяСилаБроска;
+
+        // Анимация стоянки
+
+    }
+}
