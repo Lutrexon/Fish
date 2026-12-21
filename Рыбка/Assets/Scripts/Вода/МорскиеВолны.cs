@@ -10,7 +10,7 @@ using UnityEngine.Rendering;
 public sealed class МорскиеВолны : MonoBehaviour
 {
     [Header("Волны")]
-    [SerializeField, Range(48, 144)] private int деления = 96;
+    [SerializeField, Range(192, 384)] private int деления = 192;
     [SerializeField, Min(0f)] private float высотаПервойВолны = 0.06f;
     [SerializeField, Min(0f)] private float высотаВторойВолны = 0.03f;
     [SerializeField, Min(2f)] private float длинаПервойВолны = 58f;
@@ -108,7 +108,7 @@ public sealed class МорскиеВолны : MonoBehaviour
 
     private bool СоздатьСеткуВолн()
     {
-        int ячеек = Mathf.Clamp(деления, 48, 144);
+        int ячеек = Mathf.Clamp(деления, 192, 384);
         int сторона = ячеек + 1;
         Bounds границы = исходнаяСетка.bounds;
         float yВерх = границы.max.y + 0.0005f;
@@ -350,7 +350,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         if (естьТеррейн == null || естьТеррейн.Length == 0)
             return;
 
-        int ячеек = Mathf.Clamp(деления, 48, 144);
+        int ячеек = Mathf.Clamp(деления, 192, 384);
         int сторона = ячеек + 1;
         float[] разницаВысот = new float[сторона * сторона];
         for (int z = 0; z < сторона; z++)
