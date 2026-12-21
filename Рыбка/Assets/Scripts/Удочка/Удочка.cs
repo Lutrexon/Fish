@@ -350,8 +350,6 @@ public class Удочка : MonoBehaviour
         {
             поплавокRb.velocity = Vector3.zero;
             поплавокRb.angularVelocity = Vector3.zero;
-            поплавокRb.velocity = Vector3.zero;
-            поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
             // На время возврата отключаем столкновения и триггеры, включая воду.
