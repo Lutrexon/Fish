@@ -78,6 +78,7 @@ public class Удочка : MonoBehaviour
     [Header("Доп. гравитация при полёте")]
     public float усилениеГравитации = 10f; // сила вниз, подбираешь под нужное падение
     private bool возвратАктивен = false;
+    private Vector3 скоростьВозврата;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
@@ -150,24 +151,9 @@ public class Удочка : MonoBehaviour
             return;
 
 
-        if (возвратАктивен && поплавокTransform != null)
-        {
-            Vector3 target = tipPoint.position
-                      - tipPoint.forward * минимальнаяДлинаЛески
-                      - tipPoint.right * смещениеВлево
-                      + tipPoint.right * смещениеВправо
-                      + Vector3.up * смещениеВверх
-                      + tipPoint.forward * смещениеВперед;
-
-            поплавокTransform.position = Vector3.Lerp(поплавокTransform.position, target, Time.deltaTime * плавноеСледование);
-
-            // Если почти дошёл — выключаем плавный возврат
-            if (Vector3.Distance(поплавокTransform.position, target) < 0.01f)
-                возвратАктивен = false;
-        }
       
         // ========== СИСТЕМА ЗАРЯДА ==========
-        if (!заброшено)
+        if (!заброшено && !возвратАктивен)
         {
 
             if (Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
@@ -218,7 +204,7 @@ public class Удочка : MonoBehaviour
             поплавокRb.AddForce(Vector3.down * усилениеГравитации, ForceMode.Acceleration);
         }
         // Плавное возвращение поплавка
-        if (!заброшено)
+        if (!заброшено && !возвратАктивен)
             СледоватьЗаУдочкой();
 
         // Регулировка длины лески колёсиком
@@ -342,8 +328,13 @@ public class Удочка : MonoBehaviour
 
     public void Вернуть()
     {
-        пульс.Заглушка = false;
+        if (пульс != null)
+            пульс.Заглушка = false;
         прогибЛески = 0f;
+        заряжается = false;
+        возвратАктивен = true;
+        скоростьВозврата = Vector3.zero;
+        УбратьПоплавокИзВоды();
 
         if (joint != null)
         {
@@ -369,6 +360,50 @@ public class Удочка : MonoBehaviour
         // Обнуляем слайдер
         if (слайдерМощности != null && слайдерМощности.слайдер != null)
             слайдерМощности.слайдер.value = минимальнаяСилаБроска;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!возвратАктивен || поплавокRb == null || tipPoint == null)
+            return;
+
+        Vector3 target = tipPoint.position
+                  - tipPoint.forward * минимальнаяДлинаЛески
+                  - tipPoint.right * смещениеВлево
+                  + tipPoint.right * смещениеВправо
+                  + Vector3.up * смещениеВверх
+                  + tipPoint.forward * смещениеВперед;
+
+        // Двигаем kinematic Rigidbody в FixedUpdate: физика воды и Transform
+        // больше не конкурируют за позицию поплавка во время возврата.
+        Vector3 nextPosition = Vector3.SmoothDamp(
+            поплавокRb.position, target, ref скоростьВозврата,
+            1f / Mathf.Max(0.1f, плавноеСледование), Mathf.Infinity, Time.fixedDeltaTime);
+        поплавокRb.MovePosition(nextPosition);
+
+        if ((nextPosition - target).sqrMagnitude < 0.0004f)
+        {
+            поплавокRb.MovePosition(target);
+            возвратАктивен = false;
+            скоростьВозврата = Vector3.zero;
+        }
+    }
+
+    private void УбратьПоплавокИзВоды()
+    {
+        if (поплавокRb == null)
+            return;
+
+        WaterGravity[] воды = FindObjectsOfType<WaterGravity>();
+        foreach (WaterGravity вода in воды)
+        {
+            if (вода == null || вода.tagSettings == null)
+                continue;
+
+            foreach (FloatTagSettings настройки in вода.tagSettings)
+                if (настройки != null)
+                    настройки.objectsInWater.Remove(поплавокRb);
+        }
     }
 
     void СледоватьЗаУдочкой()
