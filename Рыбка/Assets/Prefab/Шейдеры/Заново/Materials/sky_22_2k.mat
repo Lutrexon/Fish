@@ -29,8 +29,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Exposure: 0.40456194
+    - _Exposure: 1.1968632
     - _Rotation: 0
     m_Colors:
-    - _Tint: {r: 0.2246028, g: 0.2246028, b: 0.57813084, a: 1}
+    - _Tint: {r: 0.41102663, g: 0.41102663, b: 0.41242078, a: 1}
   m_BuildTextureStacks: []
