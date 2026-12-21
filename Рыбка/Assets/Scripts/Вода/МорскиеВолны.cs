@@ -21,7 +21,8 @@ public sealed class МорскиеВолны : MonoBehaviour
     [SerializeField, Range(0.5f, 8f)] private float заходВодыПодБерег = 3.5f;
 
     [Header("Пена у берега")]
-    [SerializeField, Range(0.25f, 4f)] private float ширинаПены = 1.6f;
+    [SerializeField, Range(0.25f, 4f)] private float ширинаПены = 2.4f;
+    [SerializeField, Range(0.05f, 1.5f)] private float заходПеныНаСушу = 0.45f;
     [SerializeField, Range(0f, 1f)] private float прозрачностьПены = 0.62f;
     [SerializeField, Min(0.1f)] private float скоростьПульсаПены = 1.7f;
 
@@ -533,13 +534,13 @@ public sealed class МорскиеВолны : MonoBehaviour
                 float средняяВысота = (разницаВысот[a] + разницаВысот[b] + разницаВысот[c] + разницаВысот[d]) * 0.25f;
                 if (пересечения.Count == 2)
                     ДобавитьПолосуПены(пересечения[0], пересечения[1], pa, pb, pc, pd,
-                        средняяВысота, yПены, ширинаПены, точки, индексы);
+                        средняяВысота, yПены, ширинаПены, заходПеныНаСушу, точки, индексы);
                 else if (пересечения.Count == 4)
                 {
                     ДобавитьПолосуПены(пересечения[0], пересечения[1], pa, pb, pc, pd,
-                        средняяВысота, yПены, ширинаПены, точки, индексы);
+                        средняяВысота, yПены, ширинаПены, заходПеныНаСушу, точки, индексы);
                     ДобавитьПолосуПены(пересечения[2], пересечения[3], pa, pb, pc, pd,
-                        средняяВысота, yПены, ширинаПены, точки, индексы);
+                        средняяВысота, yПены, ширинаПены, заходПеныНаСушу, точки, индексы);
                 }
             }
         }
@@ -616,7 +617,7 @@ public sealed class МорскиеВолны : MonoBehaviour
 
     private static void ДобавитьПолосуПены(
         Vector3 a, Vector3 b, Vector3 pa, Vector3 pb, Vector3 pc, Vector3 pd,
-        float средняяВысота, float y, float width, List<Vector3> vertices, List<int> triangles)
+        float средняяВысота, float y, float width, float landOverlap, List<Vector3> vertices, List<int> triangles)
     {
         Vector3 direction = b - a;
         direction.y = 0f;
@@ -634,14 +635,17 @@ public sealed class МорскиеВолны : MonoBehaviour
         if (waterSide.sqrMagnitude < 0.0001f)
             waterSide = new Vector3(-direction.z, 0f, direction.x);
         waterSide.Normalize();
-        Vector3 offset = waterSide * width;
+        // Береговая полоса немного перекрывает сушу и продолжается в сторону воды.
+        Vector3 landOffset = -waterSide * landOverlap;
+        Vector3 waterOffset = waterSide * width;
         a.y = y;
         b.y = y;
         int start = vertices.Count;
-        vertices.Add(a);
-        vertices.Add(a + offset);
-        vertices.Add(b);
-        vertices.Add(b + offset);
+        vertices.Add(a + landOffset);
+        vertices.Add(a + waterOffset);
+        vertices.Add(b + landOffset);
+        vertices.Add(b + waterOffset);
+        Vector3 offset = waterOffset - landOffset;
         if (Vector3.Cross(offset, direction).y >= 0f)
         {
             triangles.Add(start);
