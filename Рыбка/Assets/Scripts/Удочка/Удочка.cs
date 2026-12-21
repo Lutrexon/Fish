@@ -140,7 +140,7 @@ public class Удочка : MonoBehaviour
         Vector3 target = ВычислитьИсходнуюПозициюПоплавка();
         поплавокRb.position = target;
         поплавокTransform.position = target;
-        предыдущаяПозицияTip = tipPoint.position;
+        предыдущаяПозицияTip = ВычислитьИсходнуюПозициюПоплавка();
         скоростьСглаживанияПоплавка = Vector3.zero;
     }
 
@@ -385,9 +385,13 @@ public class Удочка : MonoBehaviour
         if (!возвратАктивен && !заброшено)
         {
             Vector3 idleTarget = ВычислитьИсходнуюПозициюПоплавка();
-            float скоростьУдочки = (tipPoint.position - предыдущаяПозицияTip).magnitude / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
-            предыдущаяПозицияTip = tipPoint.position;
-            float движение01 = Mathf.InverseLerp(0.05f, 0.8f, скоростьУдочки);
+
+            // Оцениваем движение всей целевой точки, а не только позиции кончика:
+            // при поворотах удочки цель тоже перемещается из-за её ориентации.
+            float скоростьЦели = (idleTarget - предыдущаяПозицияTip).magnitude /
+                                  Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+            предыдущаяПозицияTip = idleTarget;
+            float движение01 = Mathf.InverseLerp(0.05f, 0.8f, скоростьЦели);
 
             // Покачивание заметно на месте и почти исчезает во время ходьбы.
             float фаза = Time.time * Mathf.Max(0.01f, скоростьПокачивания);
@@ -396,9 +400,9 @@ public class Удочка : MonoBehaviour
                 tipPoint.up * (Mathf.Sin(фаза * 0.73f) * амплитудаПокачивания * 0.45f);
             idleTarget += покачивание * (1f - движение01);
 
-            // Во время движения поплавок следует немного мягче, но не отстаёт надолго.
-            float smoothTime = Mathf.Lerp(0.10f, 0.15f, движение01);
-            smoothTime = Mathf.Clamp(smoothTime, 0.10f, 0.15f);
+            // При ходьбе поплавок быстрее догоняет постоянно обновляемую цель,
+            // а на месте двигается мягче и сохраняет лёгкое покачивание.
+            float smoothTime = Mathf.Lerp(0.12f, 0.055f, движение01);
             Vector3 nextPosition = Vector3.SmoothDamp(
                 поплавокRb.position,
                 idleTarget,
