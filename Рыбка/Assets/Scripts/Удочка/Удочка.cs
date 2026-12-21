@@ -79,6 +79,8 @@ public class Удочка : MonoBehaviour
     public float усилениеГравитации = 10f; // сила вниз, подбираешь под нужное падение
     private bool возвратАктивен = false;
     private Vector3 скоростьВозврата;
+    [Tooltip("Скорость плавного возврата поплавка к удочке")]
+    public float скоростьВозвратаПоплавка = 12f;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
@@ -127,6 +129,7 @@ public class Удочка : MonoBehaviour
 
         поплавокRb.isKinematic = true;
         поплавокRb.useGravity = false;
+        поплавокRb.interpolation = RigidbodyInterpolation.Interpolate;
         Vector3 target = tipPoint.position
                   - tipPoint.forward * минимальнаяДлинаЛески
                   - tipPoint.right * смещениеВлево
@@ -347,6 +350,7 @@ public class Удочка : MonoBehaviour
             поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
+            поплавокRb.interpolation = RigidbodyInterpolation.Interpolate;
         }
 
         смещениеВверх = минимальнаяВысотаБроска;
@@ -378,17 +382,20 @@ public class Удочка : MonoBehaviour
 
         // Двигаем kinematic Rigidbody в FixedUpdate: физика воды и Transform
         // больше не конкурируют за позицию поплавка во время возврата.
-        Vector3 nextPosition = Vector3.SmoothDamp(
-            поплавокRb.position, target, ref скоростьВозврата,
-            1f / Mathf.Max(0.1f, плавноеСледование), Mathf.Infinity, Time.fixedDeltaTime);
-        поплавокRb.MovePosition(nextPosition);
+        // Постоянная скорость без затухающего "хвоста": поплавок не дёргается
+        // при смене положения кончика удочки и гарантированно доходит до цели.
+        float скорость = Mathf.Max(0.1f, скоростьВозвратаПоплавка);
+        Vector3 nextPosition = Vector3.MoveTowards(
+            поплавокRb.position, target, скорость * Time.fixedDeltaTime);
 
         if ((nextPosition - target).sqrMagnitude < 0.0004f)
         {
-            поплавокRb.MovePosition(target);
+            nextPosition = target;
             возвратАктивен = false;
             скоростьВозврата = Vector3.zero;
         }
+
+        поплавокRb.MovePosition(nextPosition);
     }
 
     private void УбратьПоплавокИзВоды()
