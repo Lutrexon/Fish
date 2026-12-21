@@ -926,14 +926,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         созданныеКоллайдерыСуши.Clear();
         коллайдерыСуши.Clear();
 
-        if (объектПены != null)
-        {
-            if (Application.isPlaying)
-                Destroy(объектПены);
-            else
-                DestroyImmediate(объектПены);
-            объектПены = null;
-        }
+        УдалитьПенуУБерега();
 
         if (сеткаВолн != null)
         {
