@@ -85,9 +85,9 @@ public class Удочка : MonoBehaviour
     private Vector3 скоростьСглаживанияПоплавка;
     [Header("Плавность спокойного поплавка")]
     [Tooltip("Время мягкого следования поплавка за кончиком удочки.")]
-    public float времяСледованияПоплавка = 0.24f;
+    public float времяСледованияПоплавка = 0.11f;
     [Tooltip("Насколько плавно поплавок успокаивается при возврате.")]
-    public float плавностьВозвратаПоплавка = 0.22f;
+    public float плавностьВозвратаПоплавка = 0.12f;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
@@ -390,7 +390,7 @@ public class Удочка : MonoBehaviour
                 tipPoint.up * (Mathf.Sin(фаза * 0.73f) * амплитудаПокачивания * 0.45f);
             idleTarget += покачивание;
 
-            float smoothTime = Mathf.Max(0.05f, времяСледованияПоплавка);
+            float smoothTime = Mathf.Max(0.04f, времяСледованияПоплавка);
             Vector3 nextPosition = Vector3.SmoothDamp(
                 поплавокRb.position,
                 idleTarget,
@@ -412,7 +412,7 @@ public class Удочка : MonoBehaviour
         // следование. Цель пересчитывается каждый FixedUpdate, поэтому удочка
         // может двигаться во время возврата без скачков траектории.
         времяВозврата += Time.fixedDeltaTime;
-        float smoothTimeВозврата = Mathf.Max(0.08f, плавностьВозвратаПоплавка);
+        float smoothTimeВозврата = Mathf.Max(0.05f, плавностьВозвратаПоплавка);
         Vector3 returnNextPosition = Vector3.SmoothDamp(
             поплавокRb.position,
             target,
@@ -426,7 +426,7 @@ public class Удочка : MonoBehaviour
 
         bool почтиНаМесте = (target - returnNextPosition).sqrMagnitude <= 0.0001f;
         bool почтиОстановился = скоростьСглаживанияПоплавка.sqrMagnitude <= 0.0025f;
-        bool прошлоМинимальноеВремя = времяВозврата >= Mathf.Max(0.15f, времяВозвратаПоплавка * 0.5f);
+        bool прошлоМинимальноеВремя = времяВозврата >= Mathf.Max(0.08f, времяВозвратаПоплавка * 0.5f);
 
         if (почтиНаМесте && почтиОстановился && прошлоМинимальноеВремя)
         {
