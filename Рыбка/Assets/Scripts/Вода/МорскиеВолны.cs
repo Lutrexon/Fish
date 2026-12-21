@@ -56,6 +56,8 @@ public sealed class МорскиеВолны : MonoBehaviour
     private float[] мировыеXPены;
     private float[] мировыеZПены;
     private bool готово;
+    private float последняяШиринаПены = float.NaN;
+    private float последнийЗаходПеныНаСушу = float.NaN;
 
     private void OnEnable()
     {
@@ -78,6 +80,12 @@ public sealed class МорскиеВолны : MonoBehaviour
     {
         if (!готово || сеткаВолн == null)
             return;
+
+        if (!Mathf.Approximately(ширинаПены, последняяШиринаПены) ||
+            !Mathf.Approximately(заходПеныНаСушу, последнийЗаходПеныНаСушу))
+        {
+            ПерестроитьПенуУБерега();
+        }
 
         float время = Time.time;
 
@@ -105,6 +113,11 @@ public sealed class МорскиеВолны : MonoBehaviour
         {
             float пульс = 0.58f + 0.42f * (0.5f + 0.5f * Mathf.Sin(время * скоростьПульсаПены));
             Color цветПены = new Color(0.69f, 0.96f, 1f, прозрачностьПены * пульс);
+            if (блокПены == null)
+                блокПены = new MaterialPropertyBlock();
+            материалПены.SetColor(BaseColorId, цветПены);
+            if (материалПены.HasProperty(ColorId))
+                материалПены.SetColor(ColorId, цветПены);
             блокПены.SetColor(BaseColorId, цветПены);
             блокПены.SetColor(ColorId, цветПены);
             рендерПены.SetPropertyBlock(блокПены);
@@ -488,7 +501,10 @@ public sealed class МорскиеВолны : MonoBehaviour
     private void СоздатьПенуУБерега()
     {
         if (естьТеррейн == null || естьТеррейн.Length == 0)
+        {
+            Debug.LogWarning("[МорскиеВолны] Пена не создана: данные берега отсутствуют. Проверьте, что сетка воды успешно построена.", this);
             return;
+        }
 
         int ячеек = Mathf.Clamp(деления, 192, 384);
         int сторона = ячеек + 1;
@@ -546,7 +562,10 @@ public sealed class МорскиеВолны : MonoBehaviour
         }
 
         if (точки.Count == 0)
+        {
+            Debug.LogWarning("[МорскиеВолны] Пена не создана: на сетке не найдено пересечений уровня моря с сушей. Проверьте Terrain/коллайдеры острова и уровень воды.", this);
             return;
+        }
 
         // Поднимаем только ту часть береговой полосы, которая действительно
         // находится над сушей. Иначе плоский меш на уровне моря оказывается
@@ -597,6 +616,47 @@ public sealed class МорскиеВолны : MonoBehaviour
 
         рендерПены.sharedMaterial = материалПены;
         блокПены = new MaterialPropertyBlock();
+        последняяШиринаПены = ширинаПены;
+        последнийЗаходПеныНаСушу = заходПеныНаСушу;
+        Debug.Log($"[МорскиеВолны] Береговая пена создана: вершин {исходныеВершиныПены.Length}, ширина {ширинаПены:F2}, заход на сушу {заходПеныНаСушу:F2}.", this);
+    }
+
+    private void ПерестроитьПенуУБерега()
+    {
+        УдалитьПенуУБерега();
+        СоздатьПенуУБерега();
+        // Сохраняем значения даже при отсутствии подходящей береговой линии,
+        // чтобы не пытаться перестраивать меш каждый кадр.
+        последняяШиринаПены = ширинаПены;
+        последнийЗаходПеныНаСушу = заходПеныНаСушу;
+    }
+
+    private void УдалитьПенуУБерега()
+    {
+        if (объектПены != null)
+        {
+            if (Application.isPlaying) Destroy(объектПены);
+            else DestroyImmediate(объектПены);
+            объектПены = null;
+        }
+        if (сеткаПены != null)
+        {
+            if (Application.isPlaying) Destroy(сеткаПены);
+            else DestroyImmediate(сеткаПены);
+            сеткаПены = null;
+        }
+        if (материалПены != null)
+        {
+            if (Application.isPlaying) Destroy(материалПены);
+            else DestroyImmediate(материалПены);
+            материалПены = null;
+        }
+        рендерПены = null;
+        блокПены = null;
+        исходныеВершиныПены = null;
+        вершиныПены = null;
+        мировыеXPены = null;
+        мировыеZПены = null;
     }
 
     private void ОбновитьВысотуПены(float время, float k1, float k2, float фаза1, float фаза2, float делениеY)
@@ -830,7 +890,10 @@ public sealed class МорскиеВолны : MonoBehaviour
             material.SetFloat("_ZWrite", 0f);
         material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
         material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        if (material.HasProperty("_AlphaClip"))
+            material.SetFloat("_AlphaClip", 0f);
         material.SetOverrideTag("RenderType", "Transparent");
+        material.DisableKeyword("_ALPHATEST_ON");
         material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         material.SetColor(BaseColorId, new Color(0.69f, 0.96f, 1f, 0.62f));
         return material;
@@ -863,14 +926,7 @@ public sealed class МорскиеВолны : MonoBehaviour
         созданныеКоллайдерыСуши.Clear();
         коллайдерыСуши.Clear();
 
-        if (объектПены != null)
-        {
-            if (Application.isPlaying)
-                Destroy(объектПены);
-            else
-                DestroyImmediate(объектПены);
-            объектПены = null;
-        }
+        УдалитьПенуУБерега();
 
         if (сеткаВолн != null)
         {
