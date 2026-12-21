@@ -35,6 +35,7 @@ public sealed class МорскиеВолны : MonoBehaviour
     private float[] мировыеZ;
     private float[] высотаБерега;
     private bool[] естьТеррейн;
+    private Vector3[] вершиныСеткиДляПены;
     private float уровеньМоря;
     private float масштабY;
 
@@ -147,6 +148,8 @@ public sealed class МорскиеВолны : MonoBehaviour
                 исходныеUV[индекс] = new Vector2(u, v);
             }
         }
+
+        вершиныСеткиДляПены = исходнаяСеткаВершин;
 
         List<Vector3> обрезанныеВершины = new List<Vector3>(сторона * сторона);
         List<Vector2> обрезанныеUV = new List<Vector2>(сторона * сторона);
@@ -303,10 +306,10 @@ public sealed class МорскиеВолны : MonoBehaviour
                 int b = a + 1;
                 int c = a + сторона;
                 int d = c + 1;
-                Vector3 pa = исходныеВершины[a];
-                Vector3 pb = исходныеВершины[b];
-                Vector3 pc = исходныеВершины[c];
-                Vector3 pd = исходныеВершины[d];
+                Vector3 pa = вершиныСеткиДляПены[a];
+                Vector3 pb = вершиныСеткиДляПены[b];
+                Vector3 pc = вершиныСеткиДляПены[c];
+                Vector3 pd = вершиныСеткиДляПены[d];
                 List<Vector3> пересечения = null;
                 ДобавитьПересечение(pa, pb, разницаВысот[a], разницаВысот[b], ref пересечения);
                 ДобавитьПересечение(pb, pd, разницаВысот[b], разницаВысот[d], ref пересечения);
