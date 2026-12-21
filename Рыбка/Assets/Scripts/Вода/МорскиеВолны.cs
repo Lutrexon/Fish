@@ -18,6 +18,7 @@ public sealed class МорскиеВолны : MonoBehaviour
     [SerializeField, Min(0f)] private float скоростьПервойВолны = 0.9f;
     [SerializeField, Min(0f)] private float скоростьВторойВолны = 1.3f;
     [SerializeField, Range(2f, 40f)] private float ширинаЗатуханияУБерега = 18f;
+    [SerializeField, Range(0.5f, 8f)] private float заходВодыПодБерег = 3.5f;
 
     [Header("Пена у берега")]
     [SerializeField, Range(0.25f, 4f)] private float ширинаПены = 1.6f;
@@ -36,6 +37,7 @@ public sealed class МорскиеВолны : MonoBehaviour
     private float[] мировыеZ;
     private float[] множительВолн;
     private float[] высотаБерега;
+    private float[] высотаДляОбрезки;
     private bool[] естьТеррейн;
     private Vector3[] вершиныСеткиДляПены;
     private readonly List<MeshCollider> коллайдерыСуши = new List<MeshCollider>();
@@ -173,7 +175,9 @@ public sealed class МорскиеВолны : MonoBehaviour
         }
 
         вершиныСеткиДляПены = исходнаяСеткаВершин;
+        высотаДляОбрезки = (float[])высотаБерега.Clone();
         float[] затуханиеВолнНаСетке = РассчитатьЗатуханиеВолн(исходнаяСеткаВершин, сторона, ячеек);
+        РасширитьВодуПодБерег(исходнаяСеткаВершин, сторона, ячеек);
 
         Debug.Log(
             $"[МорскиеВолны] Диагностика берега: точек суши выше уровня моря: {точекСуши}; " +
@@ -337,6 +341,56 @@ public sealed class МорскиеВолны : MonoBehaviour
         return результат;
     }
 
+
+    private void РасширитьВодуПодБерег(Vector3[] точкиСетки, int сторона, int ячеек)
+    {
+        // Продлеваем водную сетку немного внутрь суши. Геометрия острова
+        // перекрывает этот участок сверху, поэтому край воды не виден.
+        float шагX = Mathf.Abs(исходнаяСетка.bounds.size.x) / ячеек * Mathf.Abs(transform.lossyScale.x);
+        float шагZ = Mathf.Abs(исходнаяСетка.bounds.size.z) / ячеек * Mathf.Abs(transform.lossyScale.z);
+        int радиусX = Mathf.CeilToInt(заходВодыПодБерег / Mathf.Max(0.001f, шагX)) + 1;
+        int радиусZ = Mathf.CeilToInt(заходВодыПодБерег / Mathf.Max(0.001f, шагZ)) + 1;
+        float квадратЗахода = заходВодыПодБерег * заходВодыПодБерег;
+
+        for (int z = 0; z < сторона; z++)
+        {
+            for (int x = 0; x < сторона; x++)
+            {
+                int индекс = z * сторона + x;
+                if (!естьТеррейн[индекс])
+                    continue;
+
+                int minZ = Mathf.Max(0, z - радиусZ);
+                int maxZ = Mathf.Min(сторона - 1, z + радиусZ);
+                int minX = Mathf.Max(0, x - радиусX);
+                int maxX = Mathf.Min(сторона - 1, x + радиусX);
+                bool рядомСВодой = false;
+
+                for (int соседZ = minZ; соседZ <= maxZ && !рядомСВодой; соседZ++)
+                {
+                    for (int соседX = minX; соседX <= maxX; соседX++)
+                    {
+                        int сосед = соседZ * сторона + соседX;
+                        if (естьТеррейн[сосед])
+                            continue;
+
+                        Vector3 разница = точкиСетки[индекс] - точкиСетки[сосед];
+                        float dx = разница.x * transform.lossyScale.x;
+                        float dz = разница.z * transform.lossyScale.z;
+                        if (dx * dx + dz * dz <= квадратЗахода)
+                        {
+                            рядомСВодой = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (рядомСВодой)
+                    высотаДляОбрезки[индекс] = уровеньМоря - 0.001f;
+            }
+        }
+    }
+
     private struct ВершинаОбрезки
     {
         public Vector3 позиция;
@@ -359,9 +413,9 @@ public sealed class МорскиеВолны : MonoBehaviour
     {
         List<ВершинаОбрезки> вход = new List<ВершинаОбрезки>(4)
         {
-            new ВершинаОбрезки(исходныеТочки[ia], исходныеUV[ia], уровеньМоря - высотаБерега[ia], затуханиеСетки[ia]),
-            new ВершинаОбрезки(исходныеТочки[ib], исходныеUV[ib], уровеньМоря - высотаБерега[ib], затуханиеСетки[ib]),
-            new ВершинаОбрезки(исходныеТочки[ic], исходныеUV[ic], уровеньМоря - высотаБерега[ic], затуханиеСетки[ic])
+            new ВершинаОбрезки(исходныеТочки[ia], исходныеUV[ia], уровеньМоря - высотаДляОбрезки[ia], затуханиеСетки[ia]),
+            new ВершинаОбрезки(исходныеТочки[ib], исходныеUV[ib], уровеньМоря - высотаДляОбрезки[ib], затуханиеСетки[ib]),
+            new ВершинаОбрезки(исходныеТочки[ic], исходныеUV[ic], уровеньМоря - высотаДляОбрезки[ic], затуханиеСетки[ic])
         };
         List<ВершинаОбрезки> выход = new List<ВершинаОбрезки>(4);
 
