@@ -83,6 +83,9 @@ public class Удочка : MonoBehaviour
     public Vector3 hookOffset;
 
     public Пульс пульс;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private bool показатьОкноОбновления;
+#endif
 
 
 
@@ -92,9 +95,12 @@ public class Удочка : MonoBehaviour
         смещениеВверх = минимальнаяВысотаБроска;
         прогибЛески = 0f;
 
-        var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
-        поплавокTransform = obj.transform;
-        поплавокRb = obj.GetComponent<Rigidbody>();
+        if (tipPoint == null || !СоздатьИлиНайтиПоплавок())
+        {
+            Debug.LogError("Удочка: не назначен tipPoint, prefab поплавка или Rigidbody на поплавке.", this);
+            enabled = false;
+            return;
+        }
 
         // Если хочешь, можно создать пустой хукпоинт вручную, если нет в префабе
         if (hookPoint == null)
@@ -132,16 +138,16 @@ public class Удочка : MonoBehaviour
 
     void Update()
     {
-      
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Input.GetKeyDown(KeyCode.M))
+            показатьОкноОбновления = !показатьОкноОбновления;
+#endif
 
         if (joint != null)
             joint.connectedAnchor = tipPoint.position;
 
-        if (инвентарь.Стоп)
-        {
-
+        if (инвентарь != null && инвентарь.Стоп)
             return;
-        }
 
 
         if (возвратАктивен && поплавокTransform != null)
@@ -237,76 +243,63 @@ public class Удочка : MonoBehaviour
 
     public void Заброс()
     {
-
-        возвратАктивен = false;
-        поплавокRb.isKinematic = false;
-        поплавокRb.useGravity = true;
-
-        ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗабросилиУдочку", transform.position);
-        прогибЛески = 0.2f;
-       
-        if (поплавокRb == null)
+        if (tipPoint == null || !СоздатьИлиНайтиПоплавок())
         {
-            var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
-            поплавокTransform = obj.transform;
-            поплавокRb = obj.GetComponent<Rigidbody>();
+            Debug.LogError("Удочка: заброс отменён — не найден поплавок или Rigidbody.", this);
+            return;
         }
 
+        возвратАктивен = false;
+        заряжается = false;
+        столкнулсяСЗемлей = false;
         поплавокRb.isKinematic = false;
         поплавокRb.useGravity = true;
+        поплавокRb.velocity = Vector3.zero;
+        поплавокRb.angularVelocity = Vector3.zero;
+        поплавокRb.interpolation = RigidbodyInterpolation.Interpolate;
+        поплавокRb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        прогибЛески = 0.2f;
 
-        // Начальная позиция поплавка
-        Vector3 старт = tipPoint.position + Vector3.up * (высотаБроска + смещениеВверх);
+        if (joint != null)
+        {
+            Destroy(joint);
+            joint = null;
+        }
 
-        // Направление броска (камера или tipPoint)
-        Vector3 направление = (playerCamera != null ? playerCamera.transform.forward : tipPoint.forward).normalized;
+        // Не даём поплавку зацепиться за коллайдеры удочки в момент броска.
+        Collider[] поплавокColliders = поплавокTransform.GetComponentsInChildren<Collider>(true);
+        Collider[] удочкаColliders = GetComponentsInChildren<Collider>(true);
+        foreach (Collider поплавокCollider in поплавокColliders)
+        {
+            if (поплавокCollider == null) continue;
+            foreach (Collider удочкаCollider in удочкаColliders)
+                if (удочкаCollider != null) Physics.IgnoreCollision(поплавокCollider, удочкаCollider, true);
+        }
 
-        // Проекция на XZ для ориентации в горизонтальной плоскости
-        Vector3 направлениеXZ = new Vector3(направление.x, 0f, направление.z).normalized;
+        Vector3 смещения = tipPoint.right * (смещениеВправо - смещениеВлево)
+                         + tipPoint.forward * смещениеВперед + Vector3.up * смещениеВверх;
+        Vector3 старт = tipPoint.position + смещения;
+        поплавокRb.position = старт;
+        поплавокTransform.position = старт;
 
-
-
-        Vector3 rightOffset = tipPoint.right * (смещениеВправо - смещениеВлево);
-        Vector3 forwardOffset = tipPoint.forward * смещениеВперед;
-        Vector3 upOffset = Vector3.up * смещениеВверх;
-
-
-
-
-        // --- НОВОЕ: понижаем силу броска нелинейно ---
-        float норм = Mathf.InverseLerp(минимальнаяСилаБроска, максимальнаяСилаБроска, текущаяСила);
-
-        // Игровая магия: квадратичная зависимость
-        float пониженнаяНорма = Mathf.Pow(норм, 1.8f);
-
-        // Итоговая пониженная сила
-        float финальнаяСила = Mathf.Lerp(минимальнаяСилаБроска, максимальнаяСилаБроска, пониженнаяНорма);
-
-        // Подменяем силу только тут, остальной код не ломаем
-        текущаяСила = финальнаяСила;
-
-
-        Vector3 цель = старт + направление * текущаяСила + rightOffset + forwardOffset + upOffset;
-
-        float вертикальныйБуст = Mathf.Lerp(1f, 3f, (текущаяСила - минимальнаяСилаБроска) / (максимальнаяСилаБроска - минимальнаяСилаБроска));
-
-        Vector3 force = playerCamera.transform.forward * текущаяСила
-                      + Vector3.up * вертикальныйБуст;
-
-        поплавокRb.AddForce(force, ForceMode.Impulse);
-
-
-        // Финальная цель с учётом вертикального смещения
-
-
-        // Вычисляем скорость для параболы
-        Vector3 скорость = ВычислитьСкоростьДляПараболы(старт, цель, 1f);
-
-        // Плавное увеличение вертикальной скорости
-        скорость.y = Mathf.Lerp(скорость.y, скорость.y + (целевоеСмещениеВверх - смещениеВверх) * скоростьПодъемаПоплавка, 0.5f);
-
-        // Применяем скорость к Rigidbody
-        поплавокRb.velocity = скорость;
+        float сила01 = Mathf.InverseLerp(минимальнаяСилаБроска, Mathf.Max(минимальнаяСилаБроска + 0.01f, максимальнаяСилаБроска), текущаяСила);
+        сила01 = Mathf.Clamp01(сила01);
+        текущаяСила = Mathf.Lerp(минимальнаяСилаБроска, максимальнаяСилаБроска, Mathf.Pow(сила01, 1.35f));
+        Vector3 взгляд = playerCamera != null ? playerCamera.transform.forward : tipPoint.forward;
+        Vector3 горизонталь = Vector3.ProjectOnPlane(взгляд, Vector3.up);
+        if (горизонталь.sqrMagnitude < 0.001f)
+            горизонталь = Vector3.ProjectOnPlane(tipPoint.forward, Vector3.up);
+        горизонталь.Normalize();
+        float уголВзгляда = Mathf.Clamp(взгляд.normalized.y, -0.15f, 0.55f);
+        float горизонтальнаяСкорость = Mathf.Lerp(8f, 20f, сила01);
+        float минимальнаяВысотаДуги = Mathf.Max(0.6f, минимальнаяВысотаБроска);
+        float максимальнаяВысотаДуги = Mathf.Max(минимальнаяВысотаДуги + 0.5f, максимальнаяВысотаБроска);
+        float высотаДуги = Mathf.Lerp(минимальнаяВысотаДуги, максимальнаяВысотаДуги, сила01);
+        float гравитацияПолёта = Mathf.Max(0.1f, Mathf.Abs(Physics.gravity.y) + Mathf.Max(0f, усилениеГравитации));
+        float скоростьВверх = Mathf.Sqrt(2f * гравитацияПолёта * высотаДуги);
+        скоростьВверх += уголВзгляда * горизонтальнаяСкорость * 0.25f;
+        поплавокRb.velocity = горизонталь * горизонтальнаяСкорость + Vector3.up * Mathf.Max(0.25f, скоростьВверх);
+        смещениеВверх = высотаДуги;
 
         // Настраиваем SpringJoint
         if (joint == null)
@@ -316,16 +309,29 @@ public class Удочка : MonoBehaviour
             joint.connectedAnchor = tipPoint.position;
             joint.spring = жесткость;
             joint.damper = демпфирование;
-            joint.maxDistance = длинаЛески;
-            joint.minDistance = 0.3f;
-
+            // Короткая мёртвая зона не даёт пружине выстрелить поплавок от удочки.
+            joint.minDistance = Mathf.Min(0.3f, Mathf.Max(0.05f, длинаЛески * 0.5f));
+            joint.maxDistance = Mathf.Max(joint.minDistance + 0.1f, длинаЛески);
+            joint.tolerance = 0.05f;
         }
 
-        смещениеВверх = целевоеСмещениеВверх;
-
-      
         заброшено = true;
         прогибЛески = 0.2f;
+        if (ЗвуковойЭфект.Instance != null)
+            ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗабросилиУдочку", transform.position);
+    }
+
+    private bool СоздатьИлиНайтиПоплавок()
+    {
+        if (поплавокTransform == null)
+        {
+            if (поплавокPrefab == null || tipPoint == null) return false;
+            GameObject obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
+            поплавокTransform = obj.transform;
+        }
+        if (поплавокRb == null && поплавокTransform != null)
+            поплавокRb = поплавокTransform.GetComponent<Rigidbody>();
+        return поплавокRb != null;
     }
 
     Vector3 ВычислитьСкоростьДляПараболы(Vector3 start, Vector3 target, float время)
@@ -419,16 +425,26 @@ public class Удочка : MonoBehaviour
         нитка.SetPosition(1, hookPoint != null ? hookPoint.position : поплавокTransform.position);
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private void OnGUI()
+    {
+        if (!показатьОкноОбновления) return;
+        Rect область = new Rect(Screen.width - 410f, 18f, 392f, 116f);
+        GUI.Box(область, GUIContent.none);
+        GUILayout.BeginArea(new Rect(область.x + 14f, область.y + 10f, область.width - 28f, область.height - 20f));
+        GUILayout.Label("ОБНОВЛЕНИЕ ДЛЯ РАЗРАБОТЧИКА");
+        GUILayout.Label("Заброс поплавка переработан: стабильная дуга,\nзащита от застревания на удочке и леска без рывков.");
+        GUILayout.Label("M — скрыть это сообщение");
+        GUILayout.EndArea();
+    }
+#endif
+
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Ground"))
             столкнулсяСЗемлей = true;
     }
 
-    void OnBecameVisible()
-{
-    СброситьДоДефолтных();
-}
     void OnEnable()
     {прогибЛески = 0f;
         анимация.animator.Play(анимация.имяАнимацииСтойки);

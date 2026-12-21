@@ -37,18 +37,7 @@ public class СистемаАчивок : MonoBehaviour
     void Awake()
     {
         Instance = this;
-
-        if (string.IsNullOrEmpty(СлотСохранения.текущийПутьСлота))
-        {
-           
-            return;
-        }
-
-        Directory.CreateDirectory(СлотСохранения.текущийПутьСлота);
-
-        путьКФайлу = Path.Combine(СлотСохранения.текущийПутьСлота, "achievements.json");
-
-        
+        ОбновитьПутьКФайлу();
     }
     void Update()
     {
@@ -60,6 +49,8 @@ public class СистемаАчивок : MonoBehaviour
     }
     void Start()
     {
+        // Путь слота может назначиться между Awake и Start при загрузке сцены.
+        ОбновитьПутьКФайлу();
         ЗагрузитьПрогресс();
 
         foreach (var ачивка in всеАчивки)
@@ -85,10 +76,22 @@ public class СистемаАчивок : MonoBehaviour
 
     public void ДобавитьПрогресс(Ачивка ачивка, int значение = 1)
     {
-        if (!состояния.ContainsKey(ачивка))
+        if (ачивка == null || значение <= 0)
             return;
 
-        var состояние = состояния[ачивка];
+        // Фото может прийти до создания UI слотов в Start. Создаём состояние
+        // сразу, чтобы событие не терялось из-за порядка запуска объектов.
+        if (!состояния.TryGetValue(ачивка, out СостояниеАчивки состояние))
+        {
+            состояние = new СостояниеАчивки()
+            {
+                данные = ачивка,
+                текущийПрогресс = 0,
+                получена = false
+            };
+            состояния.Add(ачивка, состояние);
+        }
+
         if (состояние.получена)
             return;
 
@@ -100,12 +103,41 @@ public class СистемаАчивок : MonoBehaviour
             FindObjectOfType<ВизуализаторПолей>()?.СоздатьКарточкуАчивки(ачивка);
         }
 
-        слоты[ачивка].Обновить();
+        if (слоты.TryGetValue(ачивка, out СлотАчивка слот))
+            слот.Обновить();
         СохранитьПрогресс();
+    }
+
+    private void ОбновитьПутьКФайлу()
+    {
+        string путьСлота = СлотСохранения.текущийПутьСлота;
+        if (string.IsNullOrWhiteSpace(путьСлота))
+        {
+            путьКФайлу = null;
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(путьСлота);
+            путьКФайлу = Path.Combine(путьСлота, "achievements.json");
+        }
+        catch (System.Exception exception)
+        {
+            путьКФайлу = null;
+            Debug.LogError("Не удалось подготовить файл ачивок: " + exception.Message);
+        }
     }
 
     private void СохранитьПрогресс()
     {
+        ОбновитьПутьКФайлу();
+        if (string.IsNullOrWhiteSpace(путьКФайлу))
+        {
+            Debug.LogWarning("Не задан слот сохранения: прогресс ачивок пока хранится только до конца сессии.");
+            return;
+        }
+
         СохранениеАчивок сохранение = new СохранениеАчивок();
 
         foreach (var пара in состояния)
@@ -122,16 +154,36 @@ public class СистемаАчивок : MonoBehaviour
         }
 
         string json = JsonUtility.ToJson(сохранение, true);
-        File.WriteAllText(путьКФайлу, json);
+        try
+        {
+            File.WriteAllText(путьКФайлу, json);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("Не удалось сохранить прогресс ачивок: " + exception.Message);
+        }
     }
 
     private void ЗагрузитьПрогресс()
     {
-        if (!File.Exists(путьКФайлу))
+        ОбновитьПутьКФайлу();
+        if (string.IsNullOrWhiteSpace(путьКФайлу) || !File.Exists(путьКФайлу))
             return;
 
-        string json = File.ReadAllText(путьКФайлу);
-        СохранениеАчивок сохранение = JsonUtility.FromJson<СохранениеАчивок>(json);
+        СохранениеАчивок сохранение;
+        try
+        {
+            string json = File.ReadAllText(путьКФайлу);
+            сохранение = JsonUtility.FromJson<СохранениеАчивок>(json);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogError("Не удалось загрузить прогресс ачивок: " + exception.Message);
+            return;
+        }
+
+        if (сохранение == null || сохранение.всеПрогрессы == null)
+            return;
 
         foreach (var прог in сохранение.всеПрогрессы)
         {
