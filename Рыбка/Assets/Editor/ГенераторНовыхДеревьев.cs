@@ -69,8 +69,11 @@ public static class ГенераторНовыхДеревьев
         ApplyIslandLighting();
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkAllScenesDirty();
-        Debug.Log("Островные деревья назначены. Обновлено экземпляров Terrain: " + replaced +
-                  ". Их позиции и окраска сохранены; для просмотра сохраните сцену.");
+        if (replaced == 0)
+            Debug.LogWarning("Не найдено деревьев Terrain с именами Tree_01 / Tree_02, broadleaf / pine. Проверьте имена Tree Prototypes на открытом Terrain.");
+        else
+            Debug.Log("Островные деревья назначены. Обновлено экземпляров Terrain: " + replaced +
+                      ". Позиции сохранены, ели уменьшены, варианты распределены автоматически; для просмотра сохраните сцену.");
     }
 
     private static void EnsureFolders()
