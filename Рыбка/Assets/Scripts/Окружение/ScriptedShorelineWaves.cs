@@ -314,6 +314,49 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Возвращает высоту уже рассчитанной поверхности волн в мировой точке XZ.
+    /// Использует те же вершины сетки, которые отображаются на экране.
+    /// </summary>
+    public bool TryGetSurfaceHeight(Vector3 worldPosition, out float surfaceHeight)
+    {
+        surfaceHeight = 0f;
+        if (!initialized || vertices == null || distanceToLand == null)
+            return false;
+
+        int resolution = Mathf.Clamp(детализацияСетки, 64, 256);
+        Vector3 local = transform.InverseTransformPoint(worldPosition);
+        float u = local.x + 0.5f;
+        float v = local.z + 0.5f;
+        if (u < 0f || u > 1f || v < 0f || v > 1f)
+            return false;
+
+        float gridX = u * (resolution - 1);
+        float gridZ = v * (resolution - 1);
+        int x0 = Mathf.Clamp(Mathf.FloorToInt(gridX), 0, resolution - 1);
+        int z0 = Mathf.Clamp(Mathf.FloorToInt(gridZ), 0, resolution - 1);
+        int x1 = Mathf.Min(x0 + 1, resolution - 1);
+        int z1 = Mathf.Min(z0 + 1, resolution - 1);
+
+        int i00 = z0 * resolution + x0;
+        int i10 = z0 * resolution + x1;
+        int i01 = z1 * resolution + x0;
+        int i11 = z1 * resolution + x1;
+        if (distanceToLand[i00] < смещениеВодыОтБерега ||
+            distanceToLand[i10] < смещениеВодыОтБерега ||
+            distanceToLand[i01] < смещениеВодыОтБерега ||
+            distanceToLand[i11] < смещениеВодыОтБерега)
+            return false;
+
+        float tx = gridX - x0;
+        float tz = gridZ - z0;
+        float y0 = Mathf.Lerp(vertices[i00].y, vertices[i10].y, tx);
+        float y1 = Mathf.Lerp(vertices[i01].y, vertices[i11].y, tx);
+        float localY = Mathf.Lerp(y0, y1, tz);
+        surfaceHeight = transform.TransformPoint(new Vector3(local.x, localY, local.z)).y;
+        return true;
+    }
+
     /// <summary>Включает или выключает штормовой режим, не изменяя базовый спектр волн.</summary>
     public void УстановитьШторм(bool активен)
     {
