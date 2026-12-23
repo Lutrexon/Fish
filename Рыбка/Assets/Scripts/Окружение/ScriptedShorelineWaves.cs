@@ -80,8 +80,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private float localZScale;
     private float nextWaveUpdate;
     private float времяВолн;
-    private float времяПоследнегоОбновленияСетки;
-    private float множительВысотыПоследнейСетки = 1f;
     private float builtGap = float.NaN;
     private float builtFade = float.NaN;
     private float builtClip = float.NaN;
@@ -344,33 +342,17 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         int i10 = z0 * resolution + x1;
         int i01 = z1 * resolution + x0;
         int i11 = z1 * resolution + x1;
+        if (distanceToLand[i00] < смещениеВодыОтБерега ||
+            distanceToLand[i10] < смещениеВодыОтБерега ||
+            distanceToLand[i01] < смещениеВодыОтБерега ||
+            distanceToLand[i11] < смещениеВодыОтБерега)
+            return false;
 
         float tx = gridX - x0;
         float tz = gridZ - z0;
-        float нижняяДистанция = Mathf.Lerp(distanceToLand[i00], distanceToLand[i10], tx);
-        float верхняяДистанция = Mathf.Lerp(distanceToLand[i01], distanceToLand[i11], tx);
-        float дистанцияДоБерега = Mathf.Lerp(нижняяДистанция, верхняяДистанция, tz);
-        if (дистанцияДоБерега < смещениеВодыОтБерега)
-            return false;
-
-        // Сэмплируем тот же спектр волн в точной позиции поплавка.
-        // Время фиксируется в момент обновления Mesh, поэтому высота совпадает
-        // с видимой поверхностью и не зависит от частоты FixedUpdate.
-        float высота = 0f;
-        for (int w = 0; w < слоиВолн.Length; w++)
-        {
-            WaveLayer layer = слоиВолн[w];
-            float фаза = waveNumbers[w] * Vector2.Dot(
-                new Vector2(worldPosition.x, worldPosition.z), waveDirections[w])
-                + layer.сдвигФазы
-                - layer.скоростьДвижения * времяПоследнегоОбновленияСетки;
-            высота += layer.высотаВолны * множительВысотыПоследнейСетки * Mathf.Sin(фаза);
-        }
-
-        float нижнийКоэффициент = Mathf.Lerp(shoreFactors[i00], shoreFactors[i10], tx);
-        float верхнийКоэффициент = Mathf.Lerp(shoreFactors[i01], shoreFactors[i11], tx);
-        float коэффициентБерега = Mathf.Lerp(нижнийКоэффициент, верхнийКоэффициент, tz);
-        float localY = baseLocalY + высота * коэффициентБерега * общаяВысотаВолн / localHeightScale;
+        float y0 = Mathf.Lerp(vertices[i00].y, vertices[i10].y, tx);
+        float y1 = Mathf.Lerp(vertices[i01].y, vertices[i11].y, tx);
+        float localY = Mathf.Lerp(y0, y1, tz);
         surfaceHeight = transform.TransformPoint(new Vector3(local.x, localY, local.z)).y;
         return true;
     }
@@ -445,8 +427,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
         waveMesh.vertices = vertices;
         waveMesh.normals = normals;
-        времяПоследнегоОбновленияСетки = времяВолн;
-        множительВысотыПоследнейСетки = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
     }
 
     private void OnDestroy()
