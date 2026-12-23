@@ -1,37 +1,38 @@
 using System.Collections.Generic;
 
 [System.Serializable]
-public class СохранениеИнвентаря
+public class РЎРѕС…СЂР°РЅРµРЅРёРµРРЅРІРµРЅС‚Р°СЂСЏ
 {
-    public List<СохраненныйЭлемент> элементы = new List<СохраненныйЭлемент>();
+    public List<РЎРѕС…СЂР°РЅРµРЅРЅС‹Р№Р­Р»РµРјРµРЅС‚> СЌР»РµРјРµРЅС‚С‹ = new List<РЎРѕС…СЂР°РЅРµРЅРЅС‹Р№Р­Р»РµРјРµРЅС‚>();
 }
 
 [System.Serializable]
-public class СохраненныйЭлемент
+public class РЎРѕС…СЂР°РЅРµРЅРЅС‹Р№Р­Р»РµРјРµРЅС‚
 {
-    public string название;
-    public string idПредмета;
-    public int количество;
+    public string РЅР°Р·РІР°РЅРёРµ;
+    public string idРџСЂРµРґРјРµС‚Р°;
+    public int РєРѕР»РёС‡РµСЃС‚РІРѕ;
 
-    public float цена;
-    public float вес;
-    public float прочность;
-    public float времяГниения;
-    public bool свежий;
-    public float применённаяСвежесть;
-    public float минРазмер;
-    public float максРазмер;
-    public float урон;
+    public float С†РµРЅР°;
+    public float РІРµСЃ;
+    public float РїСЂРѕС‡РЅРѕСЃС‚СЊ;
+    public float РІСЂРµРјСЏР“РЅРёРµРЅРёСЏ;
+    public bool СЃРІРµР¶РёР№;
+    public float РїСЂРёРјРµРЅС‘РЅРЅР°СЏРЎРІРµР¶РµСЃС‚СЊ;
+    public float РјРёРЅР Р°Р·РјРµСЂ;
+    public float РјР°РєСЃР Р°Р·РјРµСЂ;
+    public float СѓСЂРѕРЅ;
+    public bool РЅРµРџСЂРѕРґР°С‘С‚СЃСЏ;
 }
 [System.Serializable]
-public class СохранениеВсехИнвентарей
+public class РЎРѕС…СЂР°РЅРµРЅРёРµР’СЃРµС…РРЅРІРµРЅС‚Р°СЂРµР№
 {
-    public List<СохранениеИнвентаряСID> всеИнвентари = new List<СохранениеИнвентаряСID>();
+    public List<РЎРѕС…СЂР°РЅРµРЅРёРµРРЅРІРµРЅС‚Р°СЂСЏРЎID> РІСЃРµРРЅРІРµРЅС‚Р°СЂРё = new List<РЎРѕС…СЂР°РЅРµРЅРёРµРРЅРІРµРЅС‚Р°СЂСЏРЎID>();
 }
 
 [System.Serializable]
-public class СохранениеИнвентаряСID
+public class РЎРѕС…СЂР°РЅРµРЅРёРµРРЅРІРµРЅС‚Р°СЂСЏРЎID
 {
-    public string IDОрганизатора; // Можно через имя объекта или свой ID
-    public СохранениеИнвентаря сохранение = new СохранениеИнвентаря();
+    public string IDРћСЂРіР°РЅРёР·Р°С‚РѕСЂР°; // РњРѕР¶РЅРѕ С‡РµСЂРµР· РёРјСЏ РѕР±СЉРµРєС‚Р° РёР»Рё СЃРІРѕР№ ID
+    public РЎРѕС…СЂР°РЅРµРЅРёРµРРЅРІРµРЅС‚Р°СЂСЏ СЃРѕС…СЂР°РЅРµРЅРёРµ = new РЎРѕС…СЂР°РЅРµРЅРёРµРРЅРІРµРЅС‚Р°СЂСЏ();
 }
