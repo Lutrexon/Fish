@@ -57,6 +57,9 @@ public static class IslandTreeRootsPaletteInstaller
 
             ApplyToTarget(broadleaf, bark, foliage);
             ApplyToTarget(pine, bark, foliage);
+            // Save only after both prefab contents have passed validation and preparation.
+            PrefabUtility.SaveAsPrefabAsset(broadleaf.Contents, broadleaf.PrefabPath);
+            PrefabUtility.SaveAsPrefabAsset(pine.Contents, pine.PrefabPath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[IslandTrees] Добавлены отдельные корни и обновлены Vertex Colors. Исходная геометрия крон и ветвей не пересоздавалась; исходные Mesh assets не перезаписывались.");
@@ -137,8 +140,8 @@ public static class IslandTreeRootsPaletteInstaller
 
         target.TrunkFilter.sharedMesh = savedTrunk;
         target.CrownFilter.sharedMesh = savedCrown;
-        target.TrunkRenderer.sharedMaterial = bark;
-        target.CrownRenderer.sharedMaterial = foliage;
+        SetAllSubmeshMaterials(target.TrunkRenderer, savedTrunk.subMeshCount, bark);
+        SetAllSubmeshMaterials(target.CrownRenderer, savedCrown.subMeshCount, foliage);
 
         Transform roots = FindChild(target.Contents.transform, "Корни");
         if (roots == null)
@@ -159,7 +162,7 @@ public static class IslandTreeRootsPaletteInstaller
 
         Mesh rootMesh = BuildRoots(target);
         rootFilter.sharedMesh = SaveMeshCopy(target.Name + "_Roots_Palette.asset", rootMesh);
-        rootRenderer.sharedMaterial = bark;
+        SetAllSubmeshMaterials(rootRenderer, rootFilter.sharedMesh.subMeshCount, bark);
         rootRenderer.shadowCastingMode = ShadowCastingMode.On;
         rootRenderer.receiveShadows = true;
 
@@ -169,7 +172,14 @@ public static class IslandTreeRootsPaletteInstaller
         target.CrownRenderer.shadowCastingMode = ShadowCastingMode.On;
         target.CrownRenderer.receiveShadows = true;
 
-        PrefabUtility.SaveAsPrefabAsset(target.Contents, target.PrefabPath);
+    }
+
+    private static void SetAllSubmeshMaterials(MeshRenderer renderer, int submeshCount, Material material)
+    {
+        int count = Mathf.Max(1, submeshCount);
+        Material[] materials = new Material[count];
+        for (int i = 0; i < count; i++) materials[i] = material;
+        renderer.sharedMaterials = materials;
     }
 
     private static Mesh InstantiateReadableMesh(Mesh source, string name)
