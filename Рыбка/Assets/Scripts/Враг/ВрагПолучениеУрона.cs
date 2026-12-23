@@ -4,6 +4,20 @@ using UnityEngine;
 
 public class ВрагПолучениеУрона : MonoBehaviour
 {
+    [Header("Дополнительная реакция на удар")]
+    public bool краснаяВспышкаПриУдаре;
+
+    private sealed class СохранённыйБлокМатериала
+    {
+        public Renderer рендерер;
+        public int индексМатериала;
+        public MaterialPropertyBlock блок;
+    }
+
+    private readonly List<СохранённыйБлокМатериала> сохранённыеБлоки = new List<СохранённыйБлокМатериала>();
+    private static readonly int цветБазы = Shader.PropertyToID("_BaseColor");
+    private static readonly int цветLegacy = Shader.PropertyToID("_Color");
+
     [Header("Ссылки")]
     public ВрагПоявление враг;
     public ДвижениеВрага Дврага;
@@ -36,6 +50,7 @@ public class ВрагПолучениеУрона : MonoBehaviour
     IEnumerator ПродолжитьСтанПослеЗагрузки()
     {
         Дврага.состояние = СостояниеВрага.Ранен;
+        if (краснаяВспышкаПриУдаре) ПоказатьВспышкуУрона();
 
         int слойУронID = LayerMask.NameToLayer(слойУрона);
         УстановитьСлойРекурсивно(gameObject, слойУронID);
@@ -53,6 +68,7 @@ public class ВрагПолучениеУрона : MonoBehaviour
         УстановитьСлойРекурсивно(gameObject, слойВрагID);
 
         вСтане = false;
+        ВосстановитьЦветМодели();
 
         Дврага.состояние = Дврага.игрок != null
             ? СостояниеВрага.Движение
@@ -97,7 +113,8 @@ public class ВрагПолучениеУрона : MonoBehaviour
         атака.атакует = false;
         вСтане = true;
         Дврага.состояние = СостояниеВрага.Ранен;
-        таймерРанения = времяБезДвижения;
+        таймерРанения = Mathf.Max(0f, времяБезДвижения);
+        if (краснаяВспышкаПриУдаре) ПоказатьВспышкуУрона();
 
         здоровье.Урон(урон,false, true);
 
@@ -113,15 +130,14 @@ public class ВрагПолучениеУрона : MonoBehaviour
         // 🔥 ТОЛЬКО АНИМАЦИЯ РАНЕНИЯ
       
 
-        // 🔥 ФИЗИЧЕСКИЙ ИМПУЛЬС
+        // ИИ остановлен состоянием ранения, но физический импульс дубинки сохраняется.
         Vector3 импульс =
             направление.normalized * силаОтталкивания +
             Vector3.up * силаПодбрасывания;
-
         Дврага.rb.AddForce(импульс, ForceMode.Impulse);
 
         // ⏳ ЖЁСТКИЙ СТАН
-        yield return new WaitForSeconds(времяБезДвижения);
+        yield return new WaitForSeconds(таймерРанения);
 
         // возврат слоя
         int слойВрагID = LayerMask.NameToLayer(слойВрага);
@@ -129,6 +145,7 @@ public class ВрагПолучениеУрона : MonoBehaviour
 
         // ✅ ВЫХОД ИЗ СТАНА
         вСтане = false;
+        ВосстановитьЦветМодели();
 
         Дврага.состояние = Дврага.игрок != null
             ? СостояниеВрага.Движение
@@ -136,6 +153,58 @@ public class ВрагПолучениеУрона : MonoBehaviour
 
         корутинаРанения = null;
     }
+
+    private void ПоказатьВспышкуУрона()
+    {
+        ВосстановитьЦветМодели();
+        Color красный = new Color(1f, 0.12f, 0.12f, 1f);
+        Renderer[] рендереры = GetComponentsInChildren<Renderer>(true);
+
+        foreach (Renderer рендерер in рендереры)
+        {
+            if (рендерер == null) continue;
+            Material[] материалы = рендерер.sharedMaterials;
+            for (int i = 0; i < материалы.Length; i++)
+            {
+                Material материал = материалы[i];
+                if (материал == null) continue;
+                bool естьЦветБазы = материал.HasProperty(цветБазы);
+                bool естьЦветLegacy = материал.HasProperty(цветLegacy);
+                if (!естьЦветБазы && !естьЦветLegacy) continue;
+
+                MaterialPropertyBlock исходный = new MaterialPropertyBlock();
+                рендерер.GetPropertyBlock(исходный, i);
+                сохранённыеБлоки.Add(new СохранённыйБлокМатериала
+                {
+                    рендерер = рендерер,
+                    индексМатериала = i,
+                    блок = исходный
+                });
+
+                MaterialPropertyBlock временный = new MaterialPropertyBlock();
+                рендерер.GetPropertyBlock(временный, i);
+                if (естьЦветБазы) временный.SetColor(цветБазы, красный);
+                if (естьЦветLegacy) временный.SetColor(цветLegacy, красный);
+                рендерер.SetPropertyBlock(временный, i);
+            }
+        }
+    }
+
+    private void ВосстановитьЦветМодели()
+    {
+        foreach (СохранённыйБлокМатериала сохранённый in сохранённыеБлоки)
+        {
+            if (сохранённый.рендерер != null)
+                сохранённый.рендерер.SetPropertyBlock(сохранённый.блок, сохранённый.индексМатериала);
+        }
+        сохранённыеБлоки.Clear();
+    }
+
+    private void OnDisable()
+    {
+        ВосстановитьЦветМодели();
+    }
+
     void УстановитьСлойРекурсивно(GameObject obj, int слой)
     {
         obj.layer = слой;
