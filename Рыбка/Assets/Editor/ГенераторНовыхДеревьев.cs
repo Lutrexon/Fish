@@ -302,23 +302,24 @@ public static class ГенераторНовыхДеревьев
             {
                 TreeInstance instance = instances[i];
                 if (!remap.TryGetValue(instance.prototypeIndex, out int[] target)) continue;
-                int variant = Mathf.Clamp(Mathf.FloorToInt(Hash01(instance.position.x, instance.position.z, instance.prototypeIndex) * target[1]), 0, target[1] - 1);
-                instance.prototypeIndex = target[0] + variant;
+                int oldIndex = instance.prototypeIndex;
+                string sourceName = oldPrototypes[oldIndex].prefab != null
+                    ? oldPrototypes[oldIndex].prefab.name.ToLowerInvariant() : "";
+                int variant = Mathf.Clamp(Mathf.FloorToInt(Hash01(instance.position.x, instance.position.z, oldIndex) * target[1]), 0, target[1] - 1);
                 // Сохраняем исходную посадку, но делаем хвойные деревья компактнее.
-                string sourceName = oldPrototypes[instance.prototypeIndex].prefab != null
-                    ? oldPrototypes[instance.prototypeIndex].prefab.name.ToLowerInvariant() : "";
                 if (sourceName.Contains("tree_02") || sourceName.Contains("pine") || sourceName.Contains("conifer") || sourceName.Contains("ель"))
                 {
                     instance.widthScale *= 0.82f;
                     instance.heightScale *= 0.82f;
                 }
+                instance.prototypeIndex = target[0] + variant;
                 instances[i] = instance;
+                replacedCount++;
             }
 
             data.treePrototypes = newPrototypes.ToArray();
             data.SetTreeInstances(instances, false);
             EditorUtility.SetDirty(data);
-            replacedCount += instances.Length;
         }
         return replacedCount;
     }
