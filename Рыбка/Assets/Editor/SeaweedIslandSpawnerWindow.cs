@@ -184,8 +184,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
 
             if (saved == null)
             {
-                EditorUtility.DisplayDialog("Ошибка префаба", "Не удалось сохранить prefab:
-" + prefabPath, "OK");
+                EditorUtility.DisplayDialog("Ошибка префаба", "Не удалось сохранить prefab: " + prefabPath, "OK");
                 return null;
             }
 
