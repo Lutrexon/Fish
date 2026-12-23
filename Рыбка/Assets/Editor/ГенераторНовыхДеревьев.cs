@@ -454,7 +454,7 @@ public static class ГенераторНовыхДеревьев
                 int n = (i + 1) % segments;
                 Vector3 outward = new Vector3(Mathf.Cos((i + 0.5f) * Mathf.PI * 2f / segments + phase), 0.12f,
                     Mathf.Sin((i + 0.5f) * Mathf.PI * 2f / segments + phase));
-                Face(points[ring, i], points[ring + 1, i], points[ring, n], colors[ring, i], colors[ring + 1, i], colors[ring, n], center + outward * radius, wind);
+                Face(points[ring, i], points[ring + 1, i], points[ring, n], colors[ring, i], colors[ring + 1, i], colors[ring, n], center, wind);
                 Face(points[ring, n], points[ring + 1, i], points[ring + 1, n], colors[ring, n], colors[ring + 1, i], colors[ring + 1, n], center + outward * radius, wind);
             }
         }
