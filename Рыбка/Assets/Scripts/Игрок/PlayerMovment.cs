@@ -262,7 +262,6 @@ public class PlayerMovment : MonoBehaviour
         if ((Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.jumpKey) && isGrounded && !isCrouching))
         {
             move.y = jumpPower;
-            количествоПрыжков++;
             justJumped = true;
             ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Прыжок", transform.position);
             jumped = true;
