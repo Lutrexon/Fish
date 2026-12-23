@@ -81,6 +81,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private float nextWaveUpdate;
     private float времяВолн;
     private float времяПоследнегоОбновленияСетки;
+    private float множительВысотыПоследнейСетки = 1f;
     private float builtGap = float.NaN;
     private float builtFade = float.NaN;
     private float builtClip = float.NaN;
@@ -363,8 +364,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
                 new Vector2(worldPosition.x, worldPosition.z), waveDirections[w])
                 + layer.сдвигФазы
                 - layer.скоростьДвижения * времяПоследнегоОбновленияСетки;
-            float множительВысоты = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
-            высота += layer.высотаВолны * множительВысоты * Mathf.Sin(фаза);
+            высота += layer.высотаВолны * множительВысотыПоследнейСетки * Mathf.Sin(фаза);
         }
 
         float нижнийКоэффициент = Mathf.Lerp(shoreFactors[i00], shoreFactors[i10], tx);
@@ -446,6 +446,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         waveMesh.vertices = vertices;
         waveMesh.normals = normals;
         времяПоследнегоОбновленияСетки = времяВолн;
+        множительВысотыПоследнейСетки = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
     }
 
     private void OnDestroy()
