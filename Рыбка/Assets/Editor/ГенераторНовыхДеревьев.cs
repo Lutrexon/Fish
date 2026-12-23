@@ -349,6 +349,7 @@ public static class ГенераторНовыхДеревьев
                 replacedCount++;
             }
 
+            Undo.RecordObject(data, "Обновить островные деревья и расчистить траву");
             data.treePrototypes = newPrototypes.ToArray();
             data.SetTreeInstances(instances, false);
             ClearGrassAtTreeBases(data, grassClearZones);
