@@ -1,11 +1,21 @@
 fileFormatVersion: 2
+<<<<<<< HEAD
 guid: a169ffcc0400e614cade63ed1bf76b27
+=======
+guid: 3cdbf4a8d7f44d1f9c0a3b2e5f6a7c81
+>>>>>>> 3171ecb396c60fe306040e268bd9fb5a9d2259db
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
   defaultReferences: []
   executionOrder: 0
   icon: {instanceID: 0}
+<<<<<<< HEAD
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+=======
+  userData:
+  assetBundleName:
+  assetBundleVariant:
+>>>>>>> 3171ecb396c60fe306040e268bd9fb5a9d2259db
