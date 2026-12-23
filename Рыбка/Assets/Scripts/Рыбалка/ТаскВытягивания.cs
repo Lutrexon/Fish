@@ -1,202 +1,57 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ТаскВытягивания : MonoBehaviour
 {
-    [Header("Настройки задания")]
+    [Header("Камера")]
     public Camera playerCamera;
-    public float уголВверх = 30f;        // угол вверх
-    public float уголВниз = 30f;         // угол вниз
-    public float уголПоворота = 30f;     // угол для влево/вправо относительно стартового
-    public float скоростьПлавности = 1f; // макс скорость движения камеры за кадр
+    [Range(5f, 60f)] public float уголВверх = 18f;
+    [Range(5f, 60f)] public float уголВниз = 18f;
+    [Range(5f, 60f)] public float уголПоворота = 22f;
 
     private float стартовыйУголX;
     private float стартовыйУголY;
-    private float предыдущийУголX;
-    private float предыдущийУголY;
+    private bool выполненоВверх, выполненоВниз, выполненоВлево, выполненоВправо;
 
-    private bool выполненоВверх = false;
-    private bool выполненоВниз = false;
-    private bool выполненоВлево = false;
-    private bool выполненоВправо = false;
-
-
-
-    private float прогрессВверх = 0f;
-    private float прогрессВниз = 0f;
-    private float прогрессВлево = 0f;
-    private float прогрессВправо = 0f;
-
-    [Header("Настройки задания")]
-    public float минУголВлево = 50f;
-    public float максУголВлево = 70f;
-    public float минУголВправо = 50f;
-    public float максУголВправо = 70f;
-
-
-
-    void Start()
+    private void Awake()
     {
         if (playerCamera == null) playerCamera = Camera.main;
-
-        стартовыйУголX = playerCamera.transform.eulerAngles.x;
-        стартовыйУголY = playerCamera.transform.eulerAngles.y;
-
-        предыдущийУголX = стартовыйУголX;
-        предыдущийУголY = стартовыйУголY;
+        СброситьСтартовыеУглы();
     }
 
-    void Update()
+    private void Update()
     {
-        float текущийУголX = playerCamera.transform.eulerAngles.x;
-        float текущийУголY = playerCamera.transform.eulerAngles.y;
+        if (playerCamera == null) return;
+        float deltaX = Mathf.DeltaAngle(стартовыйУголX, playerCamera.transform.eulerAngles.x);
+        float deltaY = Mathf.DeltaAngle(стартовыйУголY, playerCamera.transform.eulerAngles.y);
 
-        // Переводим углы 0-360 в -180..180
-        if (текущийУголX > 180f) текущийУголX -= 360f;
-        if (текущийУголY > 180f) текущийУголY -= 360f;
-
-      
-
-        // Разница углов за кадр (скорость движения камеры)
-        float скоростьX = текущийУголX - предыдущийУголX;
-        float скоростьY = текущийУголY - предыдущийУголY;
-
-        // Проверка на плавность
-        bool плавноX = Mathf.Abs(скоростьX) <= скоростьПлавности;
-        bool плавноY = Mathf.Abs(скоростьY) <= скоростьПлавности;
-
-        // Вверх
-        if (!выполненоВверх)
-        {
-            float delta = стартовыйУголX - текущийУголX; // насколько поднялась камера
-            if (delta > уголВверх && плавноX)
-            {
-                выполненоВверх = true;
-                прогрессВверх = delta; // сохраняем достигнутый прогресс
-            }
-        }
-
-        // Вниз
-        if (!выполненоВниз)
-        {
-            float delta = текущийУголX - стартовыйУголX;
-            if (delta > уголПоворота && плавноX)
-            {
-                выполненоВниз = true;
-                прогрессВниз = delta; // сохраняем, чтобы потом использовать как старт для нового задания
-            }
-        }
-
-        // Влево
-        if (!выполненоВлево)
-        {
-            float разницаY = Mathf.DeltaAngle(стартовыйУголY, текущийУголY); // учитываем 0..360
-            float absРазница = Mathf.Abs(разницаY);
-            if (разницаY < 0 && absРазница >= минУголВлево && absРазница <= максУголВлево && плавноY)
-            {
-                выполненоВлево = true;
-                прогрессВлево = absРазница;
-            }
-        }
-
-        // Вправо
-        if (!выполненоВправо)
-        {
-            float разницаY = Mathf.DeltaAngle(стартовыйУголY, текущийУголY);
-            if (разницаY > 0 && разницаY >= минУголВправо && разницаY <= максУголВправо && плавноY)
-            {
-                выполненоВправо = true;
-                прогрессВправо = разницаY;
-            }
-        }
-
-
-        предыдущийУголX = текущийУголX;
-        предыдущийУголY = текущийУголY;
+        // Не отбрасываем быстрые движения и не ограничиваем максимальный угол.
+        if (!выполненоВверх && deltaX <= -уголВверх) выполненоВверх = true;
+        if (!выполненоВниз && deltaX >= уголВниз) выполненоВниз = true;
+        if (!выполненоВлево && deltaY <= -уголПоворота) выполненоВлево = true;
+        if (!выполненоВправо && deltaY >= уголПоворота) выполненоВправо = true;
     }
 
-    // Методы для системы мастера
-    public bool ВыполненоВверх()
+    public bool ВыполненоВверх() => ЗабратьРезультат(ref выполненоВверх, "вверх");
+    public bool ВыполненоВниз() => ЗабратьРезультат(ref выполненоВниз, "вниз");
+    public bool ВыполненоВлево() => ЗабратьРезультат(ref выполненоВлево, "влево");
+    public bool ВыполненоВправо() => ЗабратьРезультат(ref выполненоВправо, "вправо");
+
+    private bool ЗабратьРезультат(ref bool флаг, string направление)
     {
-        if (выполненоВверх)
-        {
-            выполненоВверх = false; // сброс после фиксации успеха
-            Debug.Log("Задание: камера вверх выполнено");
-            return true;
-        }
-        return false;
+        if (!флаг) return false;
+        флаг = false;
+        Debug.Log($"[Рыбалка] Поворот камеры {направление} засчитан.");
+        return true;
     }
 
-    public bool ВыполненоВниз()
-    {
-        if (выполненоВниз)
-        {
-            выполненоВниз = false;
-            Debug.Log("Задание: камера вниз выполнено");
-            return true;
-        }
-        return false;
-    }
-
-    public bool ВыполненоВлево()
-    {
-        if (выполненоВлево)
-        {
-            выполненоВлево = false;
-            Debug.Log("Задание: поворот налево выполнено");
-            return true;
-        }
-        return false;
-    }
-
-    public bool ВыполненоВправо()
-    {
-        if (выполненоВправо)
-        {
-            выполненоВправо = false;
-            Debug.Log("Задание: поворот направо выполнено");
-            return true;
-        }
-        return false;
-    }
-
-
-    public void НачатьНовоеЗадание()
-    {
-        // учитываем предыдущий прогресс по каждой оси
-      
-        стартовыйУголY = playerCamera.transform.eulerAngles.y - прогрессВлево + прогрессВправо;
-
-        if (стартовыйУголY > 180f) стартовыйУголY -= 360f;
-
-        предыдущийУголY = стартовыйУголY;
-
-        выполненоВверх = выполненоВниз = выполненоВлево = выполненоВправо = false;
-    }
+    public void НачатьНовоеЗадание() => СброситьСтартовыеУглы();
 
     public void СброситьСтартовыеУглы()
     {
-        float y = playerCamera.transform.eulerAngles.y;
-        if (y > 180f) y -= 360f;
-
-        // ❌ X не фиксируем вообще
-        стартовыйУголY = y;
-        предыдущийУголY = y;
-
-        // Обнуляем вертикаль, чтобы она не влияла
-        стартовыйУголX = 0f;
-        предыдущийУголX = 0f;
-
-        прогрессВверх = 0f;
-        прогрессВниз = 0f;
-        прогрессВлево = 0f;
-        прогрессВправо = 0f;
-
-        выполненоВверх = false;
-        выполненоВниз = false;
-        выполненоВлево = false;
-        выполненоВправо = false;
+        if (playerCamera == null) playerCamera = Camera.main;
+        if (playerCamera == null) return;
+        стартовыйУголX = playerCamera.transform.eulerAngles.x;
+        стартовыйУголY = playerCamera.transform.eulerAngles.y;
+        выполненоВверх = выполненоВниз = выполненоВлево = выполненоВправо = false;
     }
-
 }
