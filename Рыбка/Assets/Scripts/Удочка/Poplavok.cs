@@ -19,7 +19,7 @@ public class Poplavok : MonoBehaviour
 
     [Header("Следование за волнами")]
     [SerializeField, Range(0f, 0.4f), Tooltip("Насколько центр поплавка погружён ниже поверхности воды.")]
-    private float глубинаПогружения = 0.14f;
+    private float глубинаПогружения = 0.22f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
     private float плавностьСледованияЗаВолной = 0.2f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
