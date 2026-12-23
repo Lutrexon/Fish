@@ -18,8 +18,8 @@ public class Poplavok : MonoBehaviour
     public bool КлевоеМесто = false;
 
     [Header("Следование за волнами")]
-    [SerializeField, Min(0f), Tooltip("Небольшое смещение поплавка над поверхностью воды.")]
-    private float смещениеНадВодой = 0.05f;
+    [SerializeField, Range(-0.25f, 0.15f), Tooltip("Отрицательное значение погружает поплавок в воду; небольшая часть корпуса остаётся над поверхностью.")]
+    private float смещениеНадВодой = -0.08f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
     private float плавностьСледованияЗаВолной = 0.14f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
