@@ -1,0 +1,36 @@
+# Stylized painted low-poly materials
+newmtl Stone
+Ka 0.18 0.16 0.14
+Kd 0.34 0.31 0.27
+Ks 0.05 0.05 0.05
+Ns 12
+newmtl Stone_Shadow
+Ka 0.10 0.09 0.09
+Kd 0.22 0.20 0.19
+Ks 0.03 0.03 0.03
+Ns 8
+newmtl Stone_Light
+Ka 0.25 0.23 0.20
+Kd 0.48 0.43 0.36
+Ks 0.05 0.05 0.05
+Ns 10
+newmtl Coral_Red
+Ka 0.054 0.216 0.131
+Kd 0.12 0.48 0.29
+Ks 0.014 0.058 0.035
+Ns 16
+newmtl Coral_Orange
+Ka 0.126 0.324 0.194
+Kd 0.28 0.72 0.43
+Ks 0.034 0.086 0.052
+Ns 16
+newmtl Coral_Tips
+Ka 0.279 0.41 0.302
+Kd 0.62 0.91 0.67
+Ks 0.074 0.109 0.08
+Ns 18
+newmtl Algae
+Ka 0.036 0.113 0.059
+Kd 0.08 0.25 0.13
+Ks 0.01 0.03 0.016
+Ns 16
