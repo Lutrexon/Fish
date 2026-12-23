@@ -49,6 +49,12 @@ public class ПредметВМире : MonoBehaviour
     {
         _collider = GetComponent<Collider>();
         базовыйScale = transform.localScale;
+
+        // Автоматически включаем подсветку для каждого мирового предмета.
+        // Компонент сам создаёт белые накладки для всех MeshRenderer/SkinnedMeshRenderer
+        // в иерархии предмета и показывает только закрытые препятствиями фрагменты.
+        if (GetComponent<ПодсветкаПредметаСквозьПрепятствия>() == null)
+            gameObject.AddComponent<ПодсветкаПредметаСквозьПрепятствия>();
     }
 
     private void Start()
