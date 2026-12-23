@@ -300,6 +300,7 @@ public static class ГенераторНовыхДеревьев
             if (oldPrototypes == null || oldPrototypes.Length == 0) continue;
             var newPrototypes = new List<TreePrototype>();
             var remap = new Dictionary<int, int[]>();
+            var grassClearZones = new List<Vector3>();
 
             for (int i = 0; i < oldPrototypes.Length; i++)
             {
@@ -336,11 +337,13 @@ public static class ГенераторНовыхДеревьев
                     ? oldPrototypes[oldIndex].prefab.name.ToLowerInvariant() : "";
                 int variant = Mathf.Clamp(Mathf.FloorToInt(Hash01(instance.position.x, instance.position.z, oldIndex) * target[1]), 0, target[1] - 1);
                 // Сохраняем исходную посадку, но делаем хвойные деревья компактнее.
-                if (sourceName.Contains("tree_02") || sourceName.Contains("pine") || sourceName.Contains("conifer") || sourceName.Contains("ель"))
+                bool isPine = sourceName.Contains("tree_02") || sourceName.Contains("pine") || sourceName.Contains("conifer") || sourceName.Contains("ель");
+                if (isPine)
                 {
                     instance.widthScale *= 0.82f;
                     instance.heightScale *= 0.82f;
                 }
+                grassClearZones.Add(new Vector3(instance.position.x, instance.position.z, isPine ? 1.05f : 0.92f));
                 instance.prototypeIndex = target[0] + variant;
                 instances[i] = instance;
                 replacedCount++;
@@ -348,9 +351,51 @@ public static class ГенераторНовыхДеревьев
 
             data.treePrototypes = newPrototypes.ToArray();
             data.SetTreeInstances(instances, false);
+            ClearGrassAtTreeBases(data, grassClearZones);
             EditorUtility.SetDirty(data);
         }
         return replacedCount;
+    }
+
+    private static void ClearGrassAtTreeBases(TerrainData data, List<Vector3> zones)
+    {
+        if (zones == null || zones.Count == 0) return;
+        DetailPrototype[] details = data.detailPrototypes;
+        if (details == null || details.Length == 0) return;
+
+        int width = data.detailWidth;
+        int height = data.detailHeight;
+        for (int layer = 0; layer < details.Length; layer++)
+        {
+            DetailPrototype prototype = details[layer];
+            string detailName = prototype.prototype != null ? prototype.prototype.name :
+                (prototype.prototypeTexture != null ? prototype.prototypeTexture.name : "");
+            detailName = detailName.ToLowerInvariant();
+            if (!detailName.Contains("grass") && !detailName.Contains("трава") && !detailName.Contains("tuft"))
+                continue;
+
+            int[,] map = data.GetDetailLayer(0, 0, width, height, layer);
+            foreach (Vector3 zone in zones)
+            {
+                int centerX = Mathf.Clamp(Mathf.RoundToInt(zone.x * (width - 1)), 0, width - 1);
+                int centerZ = Mathf.Clamp(Mathf.RoundToInt(zone.y * (height - 1)), 0, height - 1);
+                int radiusX = Mathf.Max(1, Mathf.CeilToInt(zone.z / Mathf.Max(0.01f, data.size.x) * width));
+                int radiusZ = Mathf.Max(1, Mathf.CeilToInt(zone.z / Mathf.Max(0.01f, data.size.z) * height));
+                int minX = Mathf.Max(0, centerX - radiusX);
+                int maxX = Mathf.Min(width - 1, centerX + radiusX);
+                int minZ = Mathf.Max(0, centerZ - radiusZ);
+                int maxZ = Mathf.Min(height - 1, centerZ + radiusZ);
+
+                for (int z = minZ; z <= maxZ; z++)
+                for (int x = minX; x <= maxX; x++)
+                {
+                    float dx = (x - centerX) / (float)radiusX;
+                    float dz = (z - centerZ) / (float)radiusZ;
+                    if (dx * dx + dz * dz <= 1f) map[z, x] = 0;
+                }
+            }
+            data.SetDetailLayer(0, 0, layer, map);
+        }
     }
 
     private static float Hash01(float x, float z, int seed)
