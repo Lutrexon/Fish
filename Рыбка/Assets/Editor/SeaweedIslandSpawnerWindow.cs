@@ -151,11 +151,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
         Selection.activeGameObject = root;
         EditorUtility.DisplayDialog(
             "Водоросли размещены",
-            "Создано prefab-ассетов: 3
-Размещено экземпляров: " + spawned +
-            "
-
-Сцена помечена как изменённая. Сохрани её сочетанием Ctrl+S.",
+            "Создано prefab-ассетов: 3. Размещено экземпляров: " + spawned + ". Сцена помечена как изменённая. Сохрани её сочетанием Ctrl+S.",
             "Отлично");
     }
 
@@ -171,8 +167,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
 
             if (model == null)
             {
-                EditorUtility.DisplayDialog("Не найдена модель", "Не удалось загрузить модель:
-" + modelPath, "OK");
+                EditorUtility.DisplayDialog("Не найдена модель", "Не удалось загрузить модель: " + modelPath, "OK");
                 return null;
             }
 
