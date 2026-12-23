@@ -173,13 +173,13 @@ public class ВизуализаторПолей : MonoBehaviour
     }
 
 
-    private void НаДобавлениеПредмета(Предмет предмет, int количество)
+    private void НаДобавлениеПредмета(Предмет предмет, int количество, bool неПродаётся)
     {
-        СоздатьКарточку(предмет);
+        СоздатьКарточку(предмет, неПродаётся);
     }
 
 
-    private void СоздатьКарточку(Предмет предмет)
+    private void СоздатьКарточку(Предмет предмет, bool неПродаётся)
     {
         // Если перебор — удаляем первую
         if (карточки.Count >= максимумКарточек)
@@ -196,7 +196,7 @@ public class ВизуализаторПолей : MonoBehaviour
         // ТЕКСТ
         var локал = новая.GetComponent<ЛокализацияКарточки>();
         if (локал != null)
-            локал.Установить(предмет);
+            локал.Установить(предмет, неПродаётся);
 
         // ИКОНКА
         var icon = новая.transform.Find("Иконка")?.GetComponent<Image>();
@@ -205,14 +205,38 @@ public class ВизуализаторПолей : MonoBehaviour
 
         var iconter = новая.transform.Find("Panel/ИконкаПредмета")?.GetComponent<Image>();
         if (iconter != null)
+        {
             iconter.sprite = предмет.иконка;
-
+            if (неПродаётся) СоздатьМеткуНовогоПредмета(iconter.transform);
+        }
 
         карточки.Add(новая);
 
         // запустим авто-удаление карточки
         StartCoroutine(АвтоУдаление(новая));
     }
+    private void СоздатьМеткуНовогоПредмета(Transform родитель)
+    {
+        var объект = new GameObject("МеткаNEW", typeof(RectTransform), typeof(Image), typeof(TextMeshProUGUI));
+        объект.transform.SetParent(родитель, false);
+        var фон = объект.GetComponent<Image>();
+        фон.color = new Color(0.12f, 0.55f, 0.28f, 1f);
+        фон.raycastTarget = false;
+        var текст = объект.GetComponent<TextMeshProUGUI>();
+        текст.text = "NEW";
+        текст.fontSize = 16;
+        текст.fontStyle = FontStyles.Bold;
+        текст.alignment = TextAlignmentOptions.Center;
+        текст.color = Color.white;
+        текст.raycastTarget = false;
+        var rt = объект.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(1f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(8f, 8f);
+        rt.sizeDelta = new Vector2(52f, 24f);
+    }
+
     public void СоздатьКарточкуВКрасном(Предмет предмет, int количество)
     {
         GameObject новая = Instantiate(префабКарточки, контейнер);
