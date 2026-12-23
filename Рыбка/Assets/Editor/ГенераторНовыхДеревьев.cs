@@ -168,6 +168,9 @@ public static class ГенераторНовыхДеревьев
         var dressing = new MeshBuilder();
 
         trunk.TaperedTrunk(height, lean, 0.25f, 0.045f, BarkLight, BarkMid, BarkShade);
+        // Внутренний хвойный сердечник закрывает ствол между ярусами, не оставляя тёмных/рыжих щелей.
+        crown.Cylinder(new Vector3(0, 0.95f * scale, 0), new Vector3(lean, height, 0),
+            0.29f * scale, 0.035f * scale, 8, PineShade, PineMid, PineTop);
         float[] levels = { 1.38f, 2.28f, 3.18f, 4.08f, 4.92f, 5.65f };
         float[] radii = { 1.48f, 1.30f, 1.12f, 0.91f, 0.70f, 0.49f };
         for (int tier = 0; tier < levels.Length; tier++)
