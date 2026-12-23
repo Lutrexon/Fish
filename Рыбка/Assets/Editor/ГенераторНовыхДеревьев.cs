@@ -43,10 +43,10 @@ public static class ГенераторНовыхДеревьев
             return;
         }
 
-        Material bark = MakeMaterial("Островная_кора", 0.92f, 0.18f, 0.45f);
-        Material leaves = MakeMaterial("Островная_листва", 1f, 0.24f, 0.52f);
-        Material pine = MakeMaterial("Островная_хвоя", 1f, 0.22f, 0.48f);
-        Material ground = MakeMaterial("Островной_подлесок", 1f, 0.12f, 0.32f);
+        Material bark = MakeMaterial("Островная_кора", 0.92f, 0.18f, 0.3f);
+        Material leaves = MakeMaterial("Островная_листва", 1f, 0.24f, 0.3f);
+        Material pine = MakeMaterial("Островная_хвоя", 1f, 0.22f, 0.3f);
+        Material ground = MakeMaterial("Островной_подлесок", 1f, 0.12f, 0.3f);
 
         CreateBroadleafVariant(0, bark, leaves, ground);
         CreateBroadleafVariant(1, bark, leaves, ground);
