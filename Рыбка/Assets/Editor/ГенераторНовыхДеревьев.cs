@@ -303,6 +303,7 @@ public static class ГенераторНовыхДеревьев
             if (oldPrototypes == null || oldPrototypes.Length == 0) continue;
             var newPrototypes = new List<TreePrototype>();
             var remap = new Dictionary<int, int[]>();
+            var replacedPrototypeIndices = new HashSet<int>();
             var grassClearZones = new List<Vector3>();
 
             for (int i = 0; i < oldPrototypes.Length; i++)
@@ -323,33 +324,51 @@ public static class ГенераторНовыхДеревьев
                         if (replacement != null)
                             newPrototypes.Add(new TreePrototype { prefab = replacement, bendFactor = broadleaf ? 0.28f : 0.2f });
                     }
-                    if (newPrototypes.Count > start) remap[i] = new int[] { start, newPrototypes.Count - start };
-                    else newPrototypes.Add(oldPrototypes[i]);
+                    if (newPrototypes.Count > start)
+                    {
+                        remap[i] = new int[] { start, newPrototypes.Count - start };
+                        replacedPrototypeIndices.Add(i);
+                    }
+                    else
+                    {
+                        int unchangedIndex = newPrototypes.Count;
+                        newPrototypes.Add(oldPrototypes[i]);
+                        remap[i] = new int[] { unchangedIndex, 1 };
+                    }
                 }
-                else newPrototypes.Add(oldPrototypes[i]);
+                else
+                {
+                    int unchangedIndex = newPrototypes.Count;
+                    newPrototypes.Add(oldPrototypes[i]);
+                    remap[i] = new int[] { unchangedIndex, 1 };
+                }
             }
 
-            if (remap.Count == 0) continue;
+            if (replacedPrototypeIndices.Count == 0) continue;
             TreeInstance[] instances = data.treeInstances;
             for (int i = 0; i < instances.Length; i++)
             {
                 TreeInstance instance = instances[i];
                 if (!remap.TryGetValue(instance.prototypeIndex, out int[] target)) continue;
                 int oldIndex = instance.prototypeIndex;
-                string sourceName = oldPrototypes[oldIndex].prefab != null
-                    ? oldPrototypes[oldIndex].prefab.name.ToLowerInvariant() : "";
-                int variant = Mathf.Clamp(Mathf.FloorToInt(Hash01(instance.position.x, instance.position.z, oldIndex) * target[1]), 0, target[1] - 1);
-                // Сохраняем исходную посадку, но делаем хвойные деревья компактнее.
-                bool isPine = sourceName.Contains("tree_02") || sourceName.Contains("pine") || sourceName.Contains("conifer") || sourceName.Contains("ель");
-                if (isPine)
+                int variant = 0;
+                if (replacedPrototypeIndices.Contains(oldIndex))
                 {
-                    instance.widthScale *= 0.82f;
-                    instance.heightScale *= 0.82f;
+                    string sourceName = oldPrototypes[oldIndex].prefab != null
+                        ? oldPrototypes[oldIndex].prefab.name.ToLowerInvariant() : "";
+                    variant = Mathf.Clamp(Mathf.FloorToInt(Hash01(instance.position.x, instance.position.z, oldIndex) * target[1]), 0, target[1] - 1);
+                    // Сохраняем исходную посадку, но делаем хвойные деревья компактнее.
+                    bool isPine = sourceName.Contains("tree_02") || sourceName.Contains("pine") || sourceName.Contains("conifer") || sourceName.Contains("ель");
+                    if (isPine)
+                    {
+                        instance.widthScale *= 0.82f;
+                        instance.heightScale *= 0.82f;
+                    }
+                    grassClearZones.Add(new Vector3(instance.position.x, instance.position.z, isPine ? 1.05f : 0.92f));
+                    replacedCount++;
                 }
-                grassClearZones.Add(new Vector3(instance.position.x, instance.position.z, isPine ? 1.05f : 0.92f));
                 instance.prototypeIndex = target[0] + variant;
                 instances[i] = instance;
-                replacedCount++;
             }
 
             Undo.RecordObject(data, "Обновить островные деревья и расчистить траву");
