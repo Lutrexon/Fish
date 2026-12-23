@@ -17,15 +17,15 @@ public class ТаскВытягивания : MonoBehaviour
 
     [Header("Сколько градусов нужно повернуть")]
     [Tooltip("Поворот камеры вверх, в градусах.")]
-    [Range(2f, 35f)] public float уголВверх = 7f;
+    [Range(2f, 45f)] public float уголВверх = 25f;
     [Tooltip("Поворот камеры вниз, в градусах.")]
-    [Range(2f, 35f)] public float уголВниз = 7f;
+    [Range(2f, 45f)] public float уголВниз = 25f;
     [Tooltip("Поворот камеры влево или вправо, в градусах.")]
-    [Range(2f, 35f)] public float уголВлевоВправо = 8f;
+    [Range(2f, 45f)] public float уголВлевоВправо = 30f;
 
     [Header("Допуски")]
     [Tooltip("Сколько можно не двигать мышью, не теряя набранный прогресс.")]
-    [Range(0.05f, 1f)] public float допускПаузы = 0.22f;
+    [Range(0.05f, 1.5f)] public float допускПаузы = 0.55f;
     [Tooltip("Мелкие колебания камеры меньше этого значения игнорируются.")]
     [Range(0f, 1f)] public float фильтрДрожания = 0.04f;
 
