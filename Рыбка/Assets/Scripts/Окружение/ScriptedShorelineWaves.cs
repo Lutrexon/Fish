@@ -37,6 +37,18 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [SerializeField, Range(10, 60), Tooltip("Сколько раз в секунду пересчитывается поверхность воды. Выше значение — плавнее движение, но больше нагрузка.")]
     [FormerlySerializedAs("updatesPerSecond")] private int частотаОбновленияВолн = 30;
 
+    [Header("Шторм во время дождя")]
+    [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
+    private float множительВысотыШторма = 1.8f;
+    [SerializeField, Min(1f), Tooltip("Во сколько раз ускоряется движение волн базового спектра во время дождя.")]
+    private float множительСкоростиШторма = 1.5f;
+    [SerializeField, Min(0.1f), Tooltip("Время плавного усиления волн при начале дождя и возврата к базовым значениям после его окончания.")]
+    private float времяПереходаШторма = 5f;
+
+    private float интенсивностьШторма;
+    private float целеваяИнтенсивностьШторма;
+    private float скоростьСглаживанияШторма;
+
     [Header("Настройки волн")]
     [SerializeField, Min(0f), Tooltip("Общий множитель высоты всех слоёв волн. 1 — стандартная высота.")]
     [FormerlySerializedAs("waveHeightMultiplier")] private float общаяВысотаВолн = 1f;
@@ -300,9 +312,24 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         }
     }
 
+    /// <summary>Включает или выключает штормовой режим, не изменяя базовый спектр волн.</summary>
+    public void УстановитьШторм(bool активен)
+    {
+        целеваяИнтенсивностьШторма = активен ? 1f : 0f;
+    }
+
     private void Update()
     {
         if (!initialized || waveMesh == null) return;
+
+        // Шторм плавно усиливает текущий спектр и возвращает его к базовым значениям.
+        интенсивностьШторма = Mathf.SmoothDamp(
+            интенсивностьШторма,
+            целеваяИнтенсивностьШторма,
+            ref скоростьСглаживанияШторма,
+            Mathf.Max(0.1f, времяПереходаШторма),
+            Mathf.Infinity,
+            Time.deltaTime);
 
         // Inspector edits during Play rebuild the shoreline once, not every frame.
         if (!Mathf.Approximately(builtGap, смещениеВодыОтБерега) ||
@@ -330,10 +357,12 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             for (int w = 0; w < слоиВолн.Length; w++)
             {
                 WaveLayer layer = слоиВолн[w];
-                float phase = basePhases[w][i] - layer.скоростьДвижения * time;
+                float скоростьШторма = Mathf.Lerp(1f, Mathf.Max(1f, множительСкоростиШторма), интенсивностьШторма);
+                float phase = basePhases[w][i] - layer.скоростьДвижения * скоростьШторма * time;
                 float sine = Mathf.Sin(phase);
                 float cosine = Mathf.Cos(phase);
-                float высотаВолны = layer.высотаВолны;
+                float усилениеВысоты = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
+                float высотаВолны = layer.высотаВолны * усилениеВысоты;
                 height += высотаВолны * sine;
                 float slope = высотаВолны * waveNumbers[w] * cosine;
                 slopeX += slope * waveDirections[w].x;
