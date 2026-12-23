@@ -103,6 +103,7 @@ public class СлотИнвентаря : MonoBehaviour
         {
             иконка.sprite = эл.предмет.иконка;
             иконка.enabled = true;
+            иконка.color = эл.неПродаётся ? new Color(1f, 0.62f, 0.78f, 1f) : Color.white;
         }
 
         if (эл.предмет.Гниль)
