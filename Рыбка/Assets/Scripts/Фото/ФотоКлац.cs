@@ -89,89 +89,116 @@ public class ФотоКлац : MonoBehaviour
     {
         StartCoroutine(СкринСЗадержкой());
 
+        if (фотоКамера == null)
+        {
+            Debug.LogError("ФотоКлац: не назначена фотоКамера.", this);
+            return;
+        }
+
+        // Проверяем все коллайдеры: у составных моделей коллайдеры часто находятся
+        // на дочерних объектах, а слой назначен только корню префаба.
         Collider[] найдено = Physics.OverlapSphere(
             фотоКамера.transform.position,
             радиусПоиска,
-            слойЦелей
+            Physics.AllLayers,
+            QueryTriggerInteraction.Collide
         );
-
-
 
         HashSet<Transform> ужеОбработаны = new HashSet<Transform>();
 
         foreach (Collider col in найдено)
         {
+            if (col == null) continue;
+
             Transform корень = col.transform.root;
+            if (ужеОбработаны.Contains(корень)) continue;
 
-            if (ужеОбработаны.Contains(корень))
-                continue;
+            // Если маска задана в инспекторе, принимаем как слой коллайдера,
+            // так и слой корня. Нулевая маска означает «автоопределение».
+            if (слойЦелей.value != 0)
+            {
+                bool слойПодходит =
+                    (слойЦелей.value & (1 << col.gameObject.layer)) != 0 ||
+                    (слойЦелей.value & (1 << корень.gameObject.layer)) != 0;
+                if (!слойПодходит) continue;
+            }
 
-            if (!ОбъектВОбъективе(корень))
-                continue;
+            if (!ОбъектВОбъективе(col.bounds.center)) continue;
 
             ужеОбработаны.Add(корень);
+            Debug.Log("📸 В кадре: " + корень.name);
 
-            Debug.Log("📸 В кадре (ROOT): " + корень.name);
-
-            int layer = корень.gameObject.layer;
-
-
-
-            if (layer == LayerMask.NameToLayer("Чудовище"))
+            bool этоНесси = ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Чудовище"));
+            if (этоНесси)
             {
                 if (местоСпавна != null && префабфотки != null)
                 {
-               
-
-                    // Создаём фотку в месте спавна
                     Instantiate(префабфотки, местоСпавна.transform.position, Quaternion.identity);
-                    объектов.СохранитьОбъекты();
+                    if (объектов != null)
+                        объектов.СохранитьОбъекты();
+
                     Debug.Log("📸 Фото Несси создано!");
                 }
-               
+                else
+                {
+                    Debug.LogError("ФотоКлац: не назначены местоСпавна или префабфотки.", this);
+                }
+                continue;
             }
 
+            // Ищем логику на всём префабе, а не только на самом верхнем объекте:
+            // коллайдеры и управляющие компоненты часто находятся на разных уровнях.
+            СтанХит станХит = корень.GetComponentInChildren<СтанХит>(true);
+            МобЗдоровье моб = корень.GetComponentInChildren<МобЗдоровье>(true);
+            bool этоВраг =
+                ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Враг")) ||
+                ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Урон")) ||
+                станХит != null || моб != null;
 
-            if (layer == LayerMask.NameToLayer("Враг") ||
-                layer == LayerMask.NameToLayer("Урон"))
+            if (этоВраг)
             {
-                if (корень.TryGetComponent<СтанХит>(out var станХит))
+                if (станХит != null)
                 {
-
                     станХит.ВключитьОглушение();
                     Debug.Log("💥 Оглушён: " + корень.name);
                 }
-                if (корень.TryGetComponent<МобЗдоровье>(out var моб))
-                {
 
+                if (моб != null && дубинка != null)
+                {
                     моб.Урон(дубинка.урон, true, true);
-                    Debug.Log("💥 Оглушён: " + моб.name);
+                    Debug.Log("💥 Фото нанесло эффект урона: " + моб.name);
                 }
+                continue;
             }
 
-            if(layer == LayerMask.NameToLayer("Дубинка"))
+            if (ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Дубинка")))
             {
-                if (корень.TryGetComponent<СтанЭффектРыбаКраб>(out var станХит))
+                СтанЭффектРыбаКраб эффект = корень.GetComponentInChildren<СтанЭффектРыбаКраб>(true);
+                if (эффект != null)
                 {
-
-                    станХит.ОглушениеЭффект();
-                    Debug.Log("💥 Оглушён: " + корень.name);
+                    эффект.ОглушениеЭффект();
+                    Debug.Log("💥 Оглушён эффектом: " + корень.name);
                 }
-                if (корень.TryGetComponent<МобЗдоровье>(out var моб))
-                {
 
+                if (моб != null && дубинка != null)
                     моб.Урон(дубинка.урон, true, true);
-                    Debug.Log("💥 Оглушён: " + моб.name);
-                }
-
-
             }
-
-       
-
-
-
         }
+    }
+
+    bool ЕстьСлойВИерархии(Transform цель, int слой)
+    {
+        if (цель == null || слой < 0) return false;
+
+        Transform текущий = цель;
+        while (текущий != null)
+        {
+            if (текущий.gameObject.layer == слой)
+                return true;
+            текущий = текущий.parent;
+        }
+
+        return false;
     }
 
     IEnumerator СкринСЗадержкой()
@@ -245,9 +272,9 @@ public class ФотоКлац : MonoBehaviour
         картинка.enabled = true;
     }
 
-    bool ОбъектВОбъективе(Transform цель)
+    bool ОбъектВОбъективе(Vector3 точка)
     {
-        Vector3 viewportPos = фотоКамера.WorldToViewportPoint(цель.position);
+        Vector3 viewportPos = фотоКамера.WorldToViewportPoint(точка);
 
         if (viewportPos.z <= 0)
             return false;
