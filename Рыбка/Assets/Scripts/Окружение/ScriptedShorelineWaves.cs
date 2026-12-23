@@ -3,12 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>
-/// Generates geometric ocean waves on the existing water mesh.
-/// Wave amplitude fades near the island shoreline and water triangles are
-/// omitted wherever the tagged island terrain rises above the waterline.
-/// No shader or material changes are required.
-/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public sealed class ScriptedShorelineWaves : MonoBehaviour
@@ -23,41 +17,47 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         public float phaseOffset;
     }
 
-    [Header("Остров и берег")]
+    [Header("Автоматические настройки")]
     [SerializeField] private Terrain islandTerrain;
-    [SerializeField, Range(64, 512)] private int gridResolution = 320;
-    [SerializeField, Min(0.1f)] private float shoreFadeDistance = 22f;
+    [SerializeField, Range(64, 256)] private int gridResolution = 160;
+    [SerializeField, Min(0f)] private float shoreFadeDistance = 14f;
     [SerializeField, Min(0f)] private float shorelineClipOffset = 0.04f;
-    [Tooltip("Дополнительное расстояние от контура суши до края воды в метрах. 0 — вода подходит максимально близко к рассчитанной линии берега.")]
-    [SerializeField, Min(0f)] private float shorelineWaterGap = 0f;
+    [Tooltip("Горизонтальный отступ воды от берега в метрах. Изменение во время Play перестраивает край воды.")]
+    [SerializeField, Min(0f)] private float shorelineWaterGap = 1.5f;
+    [SerializeField, Range(10, 60)] private int updatesPerSecond = 30;
 
-    [Header("Сила волн")]
+    [Header("Волны (стандартный пресет)")]
     [SerializeField, Min(0f)] private float waveHeightMultiplier = 1f;
     [SerializeField] private WaveLayer[] waveLayers =
     {
-        new WaveLayer { direction = new Vector2(0.82f, 0.57f), wavelength = 34f, amplitude = 0.22f, speed = 0.72f, phaseOffset = 0f },
-        new WaveLayer { direction = new Vector2(-0.38f, 0.92f), wavelength = 19f, amplitude = 0.11f, speed = 1.08f, phaseOffset = 1.7f },
-        new WaveLayer { direction = new Vector2(0.96f, -0.27f), wavelength = 8f, amplitude = 0.035f, speed = 1.75f, phaseOffset = 3.1f }
+        new WaveLayer { direction = new Vector2(0.82f, 0.57f), wavelength = 34f, amplitude = 0.20f, speed = 0.72f, phaseOffset = 0f },
+        new WaveLayer { direction = new Vector2(-0.38f, 0.92f), wavelength = 19f, amplitude = 0.09f, speed = 1.08f, phaseOffset = 1.7f },
+        new WaveLayer { direction = new Vector2(0.96f, -0.27f), wavelength = 8f, amplitude = 0.025f, speed = 1.75f, phaseOffset = 3.1f }
     };
 
     private MeshFilter meshFilter;
     private Mesh originalMesh;
     private Mesh waveMesh;
-
     private Vector3[] vertices;
     private Vector3[] normals;
     private Vector2[] uvs;
     private Vector2[] worldXZ;
     private bool[] landMask;
     private float[] distanceToLand;
-    private Vector2[] normalizedDirections;
-
+    private float[] shoreFactors;
+    private float[][] basePhases;
     private float[] waveNumbers;
+    private Vector2[] waveDirections;
     private float baseLocalY;
     private float waterLevel;
     private float localHeightScale;
     private float localXScale;
     private float localZScale;
+    private float nextWaveUpdate;
+    private float builtGap = float.NaN;
+    private float builtFade = float.NaN;
+    private float builtClip = float.NaN;
+    private int builtResolution = -1;
     private bool initialized;
 
     private void Awake()
@@ -65,7 +65,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         meshFilter = GetComponent<MeshFilter>();
         if (meshFilter == null || meshFilter.sharedMesh == null)
         {
-            Debug.LogError("[ScriptedShorelineWaves] На объекте воды не найден MeshFilter с исходной сеткой.", this);
+            Debug.LogError("[ScriptedShorelineWaves] Не найден исходный MeshFilter.", this);
             enabled = false;
             return;
         }
@@ -79,7 +79,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
         if (islandTerrain == null || islandTerrain.terrainData == null)
         {
-            Debug.LogError("[ScriptedShorelineWaves] Не найден Terrain объекта «ОстровГлавный» с тегом «Пол». Волны не запущены.", this);
+            Debug.LogError("[ScriptedShorelineWaves] Не найден Terrain объекта «ОстровГлавный».", this);
             enabled = false;
             return;
         }
@@ -87,51 +87,38 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         originalMesh = meshFilter.sharedMesh;
         baseLocalY = originalMesh.bounds.max.y;
         waterLevel = transform.TransformPoint(new Vector3(0f, baseLocalY, 0f)).y;
-
         Vector3 scale = transform.lossyScale;
         localHeightScale = Mathf.Abs(scale.y) > 0.0001f ? scale.y : 1f;
         localXScale = scale.x;
         localZScale = scale.z;
 
-        gridResolution = Mathf.Clamp(gridResolution, 64, 512);
+        gridResolution = Mathf.Clamp(gridResolution, 64, 256);
         PrepareWaveData();
-        BuildWaterSurface();
+        RebuildWaterSurface();
         initialized = true;
-
-        Debug.Log("[ScriptedShorelineWaves] Волны включены. Сетка: " + gridResolution + "x" + gridResolution +
-                  ", береговая зона затухания: " + shoreFadeDistance.ToString("0.#") + " м.", this);
     }
 
     private void PrepareWaveData()
     {
         if (waveLayers == null || waveLayers.Length == 0)
-        {
-            waveLayers = new[]
-            {
-                new WaveLayer { direction = new Vector2(0.82f, 0.57f), wavelength = 34f, amplitude = 0.22f, speed = 0.72f },
-                new WaveLayer { direction = new Vector2(-0.38f, 0.92f), wavelength = 19f, amplitude = 0.11f, speed = 1.08f },
-                new WaveLayer { direction = new Vector2(0.96f, -0.27f), wavelength = 8f, amplitude = 0.035f, speed = 1.75f }
-            };
-        }
+            waveLayers = new[] { new WaveLayer { direction = Vector2.right, wavelength = 24f, amplitude = 0.15f, speed = 0.8f } };
 
-        normalizedDirections = new Vector2[waveLayers.Length];
-        waveNumbers = new float[waveLayers.Length];
+        int count = waveLayers.Length;
+        waveNumbers = new float[count];
+        waveDirections = new Vector2[count];
 
-        for (int i = 0; i < waveLayers.Length; i++)
+        for (int i = 0; i < count; i++)
         {
             Vector2 direction = waveLayers[i].direction;
-            if (direction.sqrMagnitude < 0.0001f)
-                direction = Vector2.right;
-
-            normalizedDirections[i] = direction.normalized;
-            float wavelength = Mathf.Max(0.1f, waveLayers[i].wavelength);
-            waveNumbers[i] = 2f * Mathf.PI / wavelength;
+            if (direction.sqrMagnitude < 0.0001f) direction = Vector2.right;
+            waveDirections[i] = direction.normalized;
+            waveNumbers[i] = 2f * Mathf.PI / Mathf.Max(0.1f, waveLayers[i].wavelength);
         }
     }
 
-    private void BuildWaterSurface()
+    private void RebuildWaterSurface()
     {
-        int resolution = gridResolution;
+        int resolution = Mathf.Clamp(gridResolution, 64, 256);
         int vertexCount = resolution * resolution;
 
         vertices = new Vector3[vertexCount];
@@ -140,6 +127,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         worldXZ = new Vector2[vertexCount];
         landMask = new bool[vertexCount];
         distanceToLand = new float[vertexCount];
+        shoreFactors = new float[vertexCount];
 
         TerrainData terrainData = islandTerrain.terrainData;
         Vector3 terrainPosition = islandTerrain.transform.position;
@@ -150,25 +138,37 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         {
             float v = (float)z / (resolution - 1);
             float localZ = Mathf.Lerp(-0.5f, 0.5f, v);
-
             for (int x = 0; x < resolution; x++)
             {
                 float u = (float)x / (resolution - 1);
                 float localX = Mathf.Lerp(-0.5f, 0.5f, u);
                 int index = z * resolution + x;
-
                 Vector3 world = transform.TransformPoint(new Vector3(localX, baseLocalY, localZ));
                 worldXZ[index] = new Vector2(world.x, world.z);
                 vertices[index] = new Vector3(localX, baseLocalY, localZ);
                 normals[index] = Vector3.up;
                 uvs[index] = new Vector2(u, v);
-
-                landMask[index] = IsDryLand(
-                    world.x, world.z, terrainPosition, terrainScale, terrainSize, terrainData);
+                landMask[index] = IsDryLand(world.x, world.z, terrainPosition, terrainScale, terrainSize, terrainData);
             }
         }
 
         BuildDistanceField(resolution);
+        for (int i = 0; i < vertexCount; i++)
+        {
+            float distance = distanceToLand[i];
+            shoreFactors[i] = shoreFadeDistance <= 0.001f
+                ? 1f
+                : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(distance / shoreFadeDistance));
+        }
+
+        // Cache each vertex's wave phase. Per-frame work then avoids world-space dot products.
+        basePhases = new float[waveLayers.Length][];
+        for (int w = 0; w < waveLayers.Length; w++)
+        {
+            basePhases[w] = new float[vertexCount];
+            for (int i = 0; i < vertexCount; i++)
+                basePhases[w][i] = waveNumbers[w] * Vector2.Dot(worldXZ[i], waveDirections[w]) + waveLayers[w].phaseOffset;
+        }
 
         List<int> triangles = new List<int>((resolution - 1) * (resolution - 1) * 6);
         for (int z = 0; z < resolution - 1; z++)
@@ -179,92 +179,60 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
                 int b = a + 1;
                 int c = a + resolution;
                 int d = c + 1;
+                if (landMask[a] || landMask[b] || landMask[c] || landMask[d]) continue;
 
-                // Four corner tests plus a centre test keep triangles from
-                // bridging narrow shoreline sections or extending over land.
-                if (landMask[a] || landMask[b] || landMask[c] || landMask[d])
-                    continue;
-
-                // Optional horizontal inset from the detected dry-land contour.
+                // Remove the complete cell if any corner is inside the user-defined shoreline margin.
                 if (shorelineWaterGap > 0f &&
-                    (distanceToLand[a] < shorelineWaterGap ||
-                     distanceToLand[b] < shorelineWaterGap ||
-                     distanceToLand[c] < shorelineWaterGap ||
-                     distanceToLand[d] < shorelineWaterGap))
+                    (distanceToLand[a] < shorelineWaterGap || distanceToLand[b] < shorelineWaterGap ||
+                     distanceToLand[c] < shorelineWaterGap || distanceToLand[d] < shorelineWaterGap))
                     continue;
 
                 float centerX = (worldXZ[a].x + worldXZ[b].x + worldXZ[c].x + worldXZ[d].x) * 0.25f;
                 float centerZ = (worldXZ[a].y + worldXZ[b].y + worldXZ[c].y + worldXZ[d].y) * 0.25f;
-                if (IsDryLand(centerX, centerZ, terrainPosition, terrainScale, terrainSize, terrainData))
-                    continue;
+                if (IsDryLand(centerX, centerZ, terrainPosition, terrainScale, terrainSize, terrainData)) continue;
 
-                if (shorelineWaterGap > 0f)
-                {
-                    float centerDistance = (distanceToLand[a] + distanceToLand[b] +
-                                            distanceToLand[c] + distanceToLand[d]) * 0.25f;
-                    if (centerDistance < shorelineWaterGap)
-                        continue;
-                }
-
-                // Winding matches the top face of the original Unity cube.
-                triangles.Add(a);
-                triangles.Add(c);
-                triangles.Add(b);
-
-                triangles.Add(b);
-                triangles.Add(c);
-                triangles.Add(d);
+                triangles.Add(a); triangles.Add(c); triangles.Add(b);
+                triangles.Add(b); triangles.Add(c); triangles.Add(d);
             }
         }
 
-        waveMesh = new Mesh
-        {
-            name = "Scripted Shoreline Wave Surface",
-            indexFormat = IndexFormat.UInt32
-        };
+        Mesh oldMesh = waveMesh;
+        waveMesh = new Mesh { name = "Optimized Scripted Shoreline Waves", indexFormat = IndexFormat.UInt32 };
         waveMesh.MarkDynamic();
         waveMesh.vertices = vertices;
         waveMesh.uv = uvs;
         waveMesh.normals = normals;
         waveMesh.SetTriangles(triangles, 0, true);
-
         float maxWaveHeight = 0f;
-        for (int i = 0; i < waveLayers.Length; i++)
-            maxWaveHeight += Mathf.Max(0f, waveLayers[i].amplitude);
-
-        waveMesh.bounds = new Bounds(
-            new Vector3(0f, baseLocalY, 0f),
-            new Vector3(1.02f, (maxWaveHeight * 2f / Mathf.Abs(localHeightScale)) + 0.2f, 1.02f));
-
+        for (int i = 0; i < waveLayers.Length; i++) maxWaveHeight += Mathf.Max(0f, waveLayers[i].amplitude);
+        waveMesh.bounds = new Bounds(new Vector3(0f, baseLocalY, 0f),
+            new Vector3(1.02f, maxWaveHeight * 2f / Mathf.Abs(localHeightScale) + 0.2f, 1.02f));
         meshFilter.sharedMesh = waveMesh;
+
+        if (oldMesh != null)
+        {
+            if (Application.isPlaying) Destroy(oldMesh);
+            else DestroyImmediate(oldMesh);
+        }
+
+        builtGap = shorelineWaterGap;
+        builtFade = shoreFadeDistance;
+        builtClip = shorelineClipOffset;
+        builtResolution = gridResolution;
+        nextWaveUpdate = 0f;
     }
 
-    private bool IsDryLand(
-        float worldX,
-        float worldZ,
-        Vector3 terrainPosition,
-        Vector3 terrainScale,
-        Vector3 terrainSize,
-        TerrainData terrainData)
+    private bool IsDryLand(float worldX, float worldZ, Vector3 terrainPosition,
+        Vector3 terrainScale, Vector3 terrainSize, TerrainData terrainData)
     {
-        float scaledWidth = terrainSize.x * terrainScale.x;
-        float scaledLength = terrainSize.z * terrainScale.z;
-        if (Mathf.Abs(scaledWidth) < 0.0001f || Mathf.Abs(scaledLength) < 0.0001f)
-            return false;
-
-        float u = (worldX - terrainPosition.x) / scaledWidth;
-        float v = (worldZ - terrainPosition.z) / scaledLength;
-
-        // Outside the island Terrain footprint is open water.
-        if (u < 0f || u > 1f || v < 0f || v > 1f)
-            return false;
-
-        float terrainWorldHeight =
-            terrainPosition.y + terrainData.GetInterpolatedHeight(u, v) * terrainScale.y;
-
-        // Clip at the shoreline, with a tiny safety margin to prevent
-        // wave crests from visually crawling onto the dry terrain.
-        return terrainWorldHeight >= waterLevel - shorelineClipOffset;
+        float width = terrainSize.x * terrainScale.x;
+        float length = terrainSize.z * terrainScale.z;
+        if (Mathf.Abs(width) < 0.0001f || Mathf.Abs(length) < 0.0001f) return false;
+        float u = (worldX - terrainPosition.x) / width;
+        float v = (worldZ - terrainPosition.z) / length;
+        if (u < 0f || u > 1f || v < 0f || v > 1f) return false;
+        float height = terrainPosition.y + terrainData.GetInterpolatedHeight(u, v) * terrainScale.y;
+        return height >= waterLevel - shorelineClipOffset;
     }
 
     private void BuildDistanceField(int resolution)
@@ -277,104 +245,79 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         float stepZ = Vector2.Distance(worldXZ[0], worldXZ[resolution]);
         float diagonal = Mathf.Sqrt(stepX * stepX + stepZ * stepZ);
 
-        // Forward chamfer pass.
         for (int z = 0; z < resolution; z++)
+        for (int x = 0; x < resolution; x++)
         {
-            for (int x = 0; x < resolution; x++)
-            {
-                int i = z * resolution + x;
-                float best = distanceToLand[i];
-
-                if (x > 0) best = Mathf.Min(best, distanceToLand[i - 1] + stepX);
-                if (z > 0) best = Mathf.Min(best, distanceToLand[i - resolution] + stepZ);
-                if (x > 0 && z > 0) best = Mathf.Min(best, distanceToLand[i - resolution - 1] + diagonal);
-                if (x < resolution - 1 && z > 0) best = Mathf.Min(best, distanceToLand[i - resolution + 1] + diagonal);
-
-                distanceToLand[i] = best;
-            }
+            int i = z * resolution + x;
+            float best = distanceToLand[i];
+            if (x > 0) best = Mathf.Min(best, distanceToLand[i - 1] + stepX);
+            if (z > 0) best = Mathf.Min(best, distanceToLand[i - resolution] + stepZ);
+            if (x > 0 && z > 0) best = Mathf.Min(best, distanceToLand[i - resolution - 1] + diagonal);
+            if (x < resolution - 1 && z > 0) best = Mathf.Min(best, distanceToLand[i - resolution + 1] + diagonal);
+            distanceToLand[i] = best;
         }
 
-        // Backward chamfer pass.
         for (int z = resolution - 1; z >= 0; z--)
+        for (int x = resolution - 1; x >= 0; x--)
         {
-            for (int x = resolution - 1; x >= 0; x--)
-            {
-                int i = z * resolution + x;
-                float best = distanceToLand[i];
-
-                if (x < resolution - 1) best = Mathf.Min(best, distanceToLand[i + 1] + stepX);
-                if (z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution] + stepZ);
-                if (x < resolution - 1 && z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution + 1] + diagonal);
-                if (x > 0 && z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution - 1] + diagonal);
-
-                distanceToLand[i] = best;
-            }
-        }
-
-        if (shoreFadeDistance <= 0.001f)
-        {
-            for (int i = 0; i < distanceToLand.Length; i++)
-                distanceToLand[i] = landMask[i] ? 0f : 1f;
+            int i = z * resolution + x;
+            float best = distanceToLand[i];
+            if (x < resolution - 1) best = Mathf.Min(best, distanceToLand[i + 1] + stepX);
+            if (z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution] + stepZ);
+            if (x < resolution - 1 && z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution + 1] + diagonal);
+            if (x > 0 && z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution - 1] + diagonal);
+            distanceToLand[i] = best;
         }
     }
 
     private void Update()
     {
-        if (!initialized || waveMesh == null)
+        if (!initialized || waveMesh == null) return;
+
+        // Inspector edits during Play rebuild the shoreline once, not every frame.
+        if (!Mathf.Approximately(builtGap, shorelineWaterGap) ||
+            !Mathf.Approximately(builtFade, shoreFadeDistance) ||
+            !Mathf.Approximately(builtClip, shorelineClipOffset) ||
+            builtResolution != gridResolution)
+        {
+            RebuildWaterSurface();
             return;
+        }
+
+        float interval = 1f / Mathf.Clamp(updatesPerSecond, 10, 60);
+        if (Time.time < nextWaveUpdate) return;
+        nextWaveUpdate = Time.time + interval;
 
         float time = Time.time;
         int count = vertices.Length;
-
         for (int i = 0; i < count; i++)
         {
-            Vector3 baseVertex = vertices[i];
-            if (landMask[i])
-            {
-                // Land vertices are not referenced by any triangle.
-                baseVertex.y = baseLocalY;
-                vertices[i] = baseVertex;
-                normals[i] = Vector3.up;
-                continue;
-            }
-
-            float shoreFactor = shoreFadeDistance <= 0.001f
-                ? 1f
-                : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(distanceToLand[i] / shoreFadeDistance));
-
+            if (landMask[i]) continue;
             float height = 0f;
             float slopeX = 0f;
             float slopeZ = 0f;
-            Vector2 position = worldXZ[i];
 
-            for (int wave = 0; wave < waveLayers.Length; wave++)
+            for (int w = 0; w < waveLayers.Length; w++)
             {
-                WaveLayer layer = waveLayers[wave];
-                float waveNumber = waveNumbers[wave];
-                Vector2 direction = normalizedDirections[wave];
-
-                float phase = waveNumber * Vector2.Dot(position, direction)
-                              - layer.speed * time
-                              + layer.phaseOffset;
-
+                WaveLayer layer = waveLayers[w];
+                float phase = basePhases[w][i] - layer.speed * time;
                 float sine = Mathf.Sin(phase);
                 float cosine = Mathf.Cos(phase);
-                height += layer.amplitude * sine;
-                float slope = layer.amplitude * waveNumber * cosine;
-                slopeX += slope * direction.x;
-                slopeZ += slope * direction.y;
+                float amplitude = layer.amplitude;
+                height += amplitude * sine;
+                float slope = amplitude * waveNumbers[w] * cosine;
+                slopeX += slope * waveDirections[w].x;
+                slopeZ += slope * waveDirections[w].y;
             }
 
-            height *= shoreFactor * waveHeightMultiplier;
-            slopeX *= shoreFactor * waveHeightMultiplier;
-            slopeZ *= shoreFactor * waveHeightMultiplier;
-
-            baseVertex.y = baseLocalY + height / localHeightScale;
-            vertices[i] = baseVertex;
-
-            float normalX = -slopeX * localXScale / localHeightScale;
-            float normalZ = -slopeZ * localZScale / localHeightScale;
-            normals[i] = new Vector3(normalX, 1f, normalZ).normalized;
+            float shore = shoreFactors[i] * waveHeightMultiplier;
+            Vector3 vertex = vertices[i];
+            vertex.y = baseLocalY + height * shore / localHeightScale;
+            vertices[i] = vertex;
+            normals[i] = new Vector3(
+                -slopeX * shore * localXScale / localHeightScale,
+                1f,
+                -slopeZ * shore * localZScale / localHeightScale).normalized;
         }
 
         waveMesh.vertices = vertices;
@@ -385,13 +328,10 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     {
         if (meshFilter != null && waveMesh != null && meshFilter.sharedMesh == waveMesh)
             meshFilter.sharedMesh = originalMesh;
-
         if (waveMesh != null)
         {
-            if (Application.isPlaying)
-                Destroy(waveMesh);
-            else
-                DestroyImmediate(waveMesh);
+            if (Application.isPlaying) Destroy(waveMesh);
+            else DestroyImmediate(waveMesh);
         }
     }
 }
