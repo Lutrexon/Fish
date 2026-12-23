@@ -1,0 +1,21 @@
+# Stylized painted low-poly seaweed materials
+newmtl Stem
+Ka 0.030 0.121 0.066
+Kd 0.055 0.220 0.120
+Ks 0.007 0.026 0.014
+Ns 10
+newmtl Leaf_Dark
+Ka 0.044 0.176 0.088
+Kd 0.080 0.320 0.160
+Ks 0.010 0.038 0.019
+Ns 10
+newmtl Leaf_Main
+Ka 0.099 0.308 0.138
+Kd 0.180 0.560 0.250
+Ks 0.022 0.067 0.030
+Ns 10
+newmtl Leaf_Light
+Ka 0.264 0.429 0.209
+Kd 0.480 0.780 0.380
+Ks 0.058 0.094 0.046
+Ns 18

@@ -1,0 +1,2457 @@
+# Stylized low-poly seaweed model
+mtllib Seaweed_Tall_Kelp.mtl
+o Seaweed_Tall_Kelp
+v -0.24487 0.00000 -0.10348
+v -0.22243 0.03897 -0.10174
+v -0.17757 0.03897 -0.09826
+v -0.15513 0.00000 -0.09652
+v -0.17757 -0.03897 -0.09826
+v -0.22243 -0.03897 -0.10174
+v -0.24182 0.32143 -0.08082
+v -0.22192 0.35641 -0.07740
+v -0.18212 0.35641 -0.07054
+v -0.16222 0.32143 -0.06711
+v -0.18212 0.28645 -0.07054
+v -0.22192 0.28645 -0.07740
+v -0.24011 0.64286 -0.06904
+v -0.22409 0.67384 -0.06106
+v -0.19207 0.67384 -0.04512
+v -0.17606 0.64286 -0.03714
+v -0.19207 0.61188 -0.04512
+v -0.22409 0.61188 -0.06106
+v -0.23162 0.96429 -0.06962
+v -0.22490 0.99127 -0.05556
+v -0.21147 0.99127 -0.02745
+v -0.20475 0.96429 -0.01339
+v -0.21147 0.93730 -0.02745
+v -0.22490 0.93730 -0.05556
+v -0.22337 1.28571 -0.06650
+v -0.22785 1.30871 -0.05400
+v -0.23681 1.30871 -0.02901
+v -0.24128 1.28571 -0.01651
+v -0.23681 1.26272 -0.02901
+v -0.22785 1.26272 -0.05400
+v -0.23677 1.60714 -0.07019
+v -0.24364 1.62614 -0.06164
+v -0.25738 1.62614 -0.04454
+v -0.26425 1.60714 -0.03599
+v -0.25738 1.58814 -0.04454
+v -0.24364 1.58814 -0.06164
+v -0.26069 1.92857 -0.08642
+v -0.26671 1.94358 -0.08019
+v -0.27876 1.94358 -0.06774
+v -0.28478 1.92857 -0.06152
+v -0.27876 1.91357 -0.06774
+v -0.26671 1.91357 -0.08019
+v -0.29005 2.25000 -0.10903
+v -0.29453 2.26101 -0.10451
+v -0.30347 2.26101 -0.09549
+v -0.30795 2.25000 -0.09097
+v -0.30347 2.23899 -0.09549
+v -0.29453 2.23899 -0.10451
+v -0.20000 0.06500 -0.10000
+v -0.20000 0.04000 -0.05500
+v -0.20000 0.06500 -0.10000
+v -0.18932 0.29000 -0.37793
+v -0.09955 0.26500 -0.28724
+v -0.00977 0.29000 -0.28655
+v -0.14799 0.51500 -0.63724
+v -0.00230 0.49000 -0.51809
+v 0.14340 0.51500 -0.48893
+v -0.09549 0.74000 -0.88511
+v 0.09174 0.71500 -0.74481
+v 0.27897 0.74000 -0.69452
+v -0.03212 0.96500 -1.11953
+v 0.18257 0.94000 -0.96526
+v 0.39726 0.96500 -0.90099
+v 0.04311 1.19000 -1.33860
+v 0.27019 1.16500 -1.17802
+v 0.49727 1.19000 -1.10744
+v 0.13125 1.41500 -1.54131
+v 0.35460 1.39000 -1.38263
+v 0.57796 1.41500 -1.31395
+v 0.23315 1.64000 -1.72771
+v 0.43581 1.61500 -1.57956
+v 0.63846 1.64000 -1.52142
+v 0.34973 1.86500 -1.89872
+v 0.51381 1.84000 -1.77021
+v 0.67788 1.86500 -1.73170
+v 0.48339 2.09000 -2.05528
+v 0.58859 2.06500 -1.95673
+v 0.69380 2.09000 -1.94819
+v 0.66017 2.31500 -2.18686
+v 0.66017 2.29000 -2.14186
+v 0.66017 2.31500 -2.18686
+v 0.13520 0.00000 0.04425
+v 0.15760 0.03897 0.04212
+v 0.20240 0.03897 0.03788
+v 0.22480 0.00000 0.03575
+v 0.20240 -0.03897 0.03788
+v 0.15760 -0.03897 0.04212
+v 0.14295 0.29286 0.07435
+v 0.16271 0.32783 0.07019
+v 0.20223 0.32783 0.06187
+v 0.22199 0.29286 0.05771
+v 0.20223 0.25788 0.06187
+v 0.16271 0.25788 0.07019
+v 0.15932 0.58571 0.10551
+v 0.17460 0.61670 0.09621
+v 0.20516 0.61670 0.07761
+v 0.22044 0.58571 0.06831
+v 0.20516 0.55473 0.07761
+v 0.17460 0.55473 0.09621
+v 0.19088 0.87857 0.12752
+v 0.19655 0.90556 0.11301
+v 0.20790 0.90556 0.08398
+v 0.21357 0.87857 0.06947
+v 0.20790 0.85158 0.08398
+v 0.19655 0.85158 0.11301
+v 0.22698 1.17143 0.12397
+v 0.22325 1.19442 0.11123
+v 0.21577 1.19442 0.08576
+v 0.21204 1.17143 0.07302
+v 0.21577 1.14844 0.08576
+v 0.22325 1.14844 0.11123
+v 0.25378 1.46429 0.10524
+v 0.24776 1.48328 0.09608
+v 0.23571 1.48328 0.07774
+v 0.22969 1.46429 0.06858
+v 0.23571 1.44529 0.07774
+v 0.24776 1.44529 0.09608
+v 0.27965 1.75714 0.07962
+v 0.27427 1.77215 0.07283
+v 0.26352 1.77215 0.05924
+v 0.25815 1.75714 0.05245
+v 0.26352 1.74214 0.05924
+v 0.27427 1.74214 0.07283
+v 0.30901 2.05000 0.04987
+v 0.30500 2.06101 0.04494
+v 0.29700 2.06101 0.03506
+v 0.29299 2.05000 0.03013
+v 0.29700 2.03899 0.03506
+v 0.30500 2.03899 0.04494
+v 0.18000 0.06500 0.04000
+v 0.18000 0.04000 0.08500
+v 0.18000 0.06500 0.04000
+v 0.37808 0.27000 -0.04434
+v 0.38476 0.24500 0.11199
+v 0.39145 0.27000 0.17832
+v 0.57894 0.47500 -0.08594
+v 0.58979 0.45000 0.13973
+v 0.60064 0.47500 0.27541
+v 0.78113 0.68000 -0.11221
+v 0.79508 0.65500 0.16497
+v 0.80903 0.68000 0.35215
+v 0.98464 0.88500 -0.12613
+v 1.00064 0.86000 0.18509
+v 1.01663 0.88500 0.40632
+v 1.18954 1.09000 -0.12815
+v 1.20645 1.06500 0.19844
+v 1.22337 1.09000 0.43503
+v 1.39590 1.29500 -0.11754
+v 1.41254 1.27000 0.20443
+v 1.42917 1.29500 0.43640
+v 1.60379 1.50000 -0.09266
+v 1.61888 1.47500 0.20364
+v 1.63398 1.50000 0.40994
+v 1.81327 1.70500 -0.05073
+v 1.82549 1.68000 0.19774
+v 1.83771 1.70500 0.35621
+v 2.02453 1.91000 0.01387
+v 2.03237 1.88500 0.18933
+v 2.04020 1.91000 0.27479
+v 2.23950 2.11500 0.13668
+v 2.23950 2.09000 0.18168
+v 2.23950 2.11500 0.13668
+v -0.09468 0.00000 0.17539
+v -0.07234 0.03897 0.17270
+v -0.02766 0.03897 0.16730
+v -0.00532 0.00000 0.16461
+v -0.02766 -0.03897 0.16730
+v -0.07234 -0.03897 0.17270
+v -0.08587 0.26000 0.20649
+v -0.06636 0.29498 0.20126
+v -0.02735 0.29498 0.19081
+v -0.00785 0.26000 0.18558
+v -0.02735 0.22502 0.19081
+v -0.06636 0.22502 0.20126
+v -0.06571 0.52000 0.23882
+v -0.05157 0.55098 0.22786
+v -0.02329 0.55098 0.20596
+v -0.00914 0.52000 0.19500
+v -0.02329 0.48902 0.20596
+v -0.05157 0.48902 0.22786
+v -0.03087 0.78000 0.25828
+v -0.02629 0.80699 0.24339
+v -0.01714 0.80699 0.21360
+v -0.01256 0.78000 0.19871
+v -0.01714 0.75301 0.21360
+v -0.02629 0.75301 0.24339
+v 0.00625 1.04000 0.25437
+v 0.00327 1.06299 0.24143
+v -0.00269 1.06299 0.21556
+v -0.00568 1.04000 0.20262
+v -0.00269 1.01701 0.21556
+v 0.00327 1.01701 0.24143
+v 0.03864 1.30000 0.23640
+v 0.03360 1.31900 0.22666
+v 0.02354 1.31900 0.20716
+v 0.01850 1.30000 0.19742
+v 0.02354 1.28100 0.20716
+v 0.03360 1.28100 0.22666
+v 0.07229 1.56000 0.21074
+v 0.06772 1.57500 0.20339
+v 0.05857 1.57500 0.18868
+v 0.05399 1.56000 0.18132
+v 0.05857 1.54500 0.18868
+v 0.06772 1.54500 0.20339
+v 0.11083 1.82000 0.18072
+v 0.10742 1.83101 0.17536
+v 0.10058 1.83101 0.16464
+v 0.09717 1.82000 0.15928
+v 0.10058 1.80899 0.16464
+v 0.10742 1.80899 0.17536
+v -0.05000 0.06500 0.17000
+v -0.05000 0.04000 0.21500
+v -0.05000 0.06500 0.17000
+v 0.15064 0.24700 0.22367
+v 0.04905 0.22200 0.33681
+v -0.05254 0.24700 0.35995
+v 0.30832 0.42900 0.30918
+v 0.14345 0.40400 0.46476
+v -0.02141 0.42900 0.53034
+v 0.44507 0.61100 0.41449
+v 0.23321 0.58600 0.60159
+v 0.02134 0.61100 0.69869
+v 0.56124 0.79300 0.54151
+v 0.31831 0.76800 0.74945
+v 0.07537 0.79300 0.86739
+v 0.65571 0.97500 0.69240
+v 0.39876 0.95000 0.90974
+v 0.14180 0.97500 1.03709
+v 0.72729 1.15700 0.86843
+v 0.47455 1.13200 1.08295
+v 0.22181 1.15700 1.20746
+v 0.77502 1.33900 1.06977
+v 0.54570 1.31400 1.26858
+v 0.31638 1.33900 1.37738
+v 0.79787 1.52100 1.29572
+v 0.61220 1.49600 1.46524
+v 0.42653 1.52100 1.54477
+v 0.79309 1.70300 1.54594
+v 0.67405 1.67800 1.67079
+v 0.55500 1.70300 1.70563
+v 0.73124 1.88500 1.83747
+v 0.73124 1.86000 1.88247
+v 0.73124 1.88500 1.83747
+v -0.00463 0.00000 -0.22577
+v 0.01769 0.03897 -0.22289
+v 0.06231 0.03897 -0.21711
+v 0.08463 0.00000 -0.21423
+v 0.06231 -0.03897 -0.21711
+v 0.01769 -0.03897 -0.22289
+v -0.00219 0.23571 -0.20511
+v 0.01722 0.27069 -0.19954
+v 0.05604 0.27069 -0.18839
+v 0.07545 0.23571 -0.18282
+v 0.05604 0.20074 -0.18839
+v 0.01722 0.20074 -0.19954
+v -0.00100 0.47143 -0.19594
+v 0.01277 0.50241 -0.18451
+v 0.04030 0.50241 -0.16167
+v 0.05406 0.47143 -0.15024
+v 0.04030 0.44045 -0.16167
+v 0.01277 0.44045 -0.18451
+v 0.00111 0.70714 -0.19146
+v 0.00540 0.73413 -0.17648
+v 0.01399 0.73413 -0.14653
+v 0.01828 0.70714 -0.13155
+v 0.01399 0.68016 -0.14653
+v 0.00540 0.68016 -0.17648
+v -0.00830 0.94286 -0.18746
+v -0.01109 0.96585 -0.17448
+v -0.01667 0.96585 -0.14853
+v -0.01946 0.94286 -0.13555
+v -0.01667 0.91986 -0.14853
+v -0.01109 0.91986 -0.17448
+v -0.03466 1.17857 -0.19285
+v -0.03942 1.19757 -0.18297
+v -0.04895 1.19757 -0.16321
+v -0.05371 1.17857 -0.15333
+v -0.04895 1.15957 -0.16321
+v -0.03942 1.15957 -0.18297
+v -0.07253 1.41429 -0.20895
+v -0.07688 1.42929 -0.20146
+v -0.08557 1.42929 -0.18648
+v -0.08992 1.41429 -0.17898
+v -0.08557 1.39928 -0.18648
+v -0.07688 1.39928 -0.20146
+v -0.11850 1.65000 -0.23093
+v -0.12175 1.66101 -0.22546
+v -0.12825 1.66101 -0.21454
+v -0.13150 1.65000 -0.20907
+v -0.12825 1.63899 -0.21454
+v -0.12175 1.63899 -0.22546
+v 0.04000 0.06500 -0.22000
+v 0.04000 0.04000 -0.17500
+v 0.04000 0.06500 -0.22000
+v 0.05531 0.23000 0.00764
+v -0.02895 0.20500 0.01202
+v -0.11321 0.23000 -0.07360
+v 0.04425 0.39500 0.21893
+v -0.09249 0.37000 0.19801
+v -0.22924 0.39500 0.08709
+v 0.02510 0.56000 0.41941
+v -0.15063 0.53500 0.37970
+v -0.32636 0.56000 0.24999
+v -0.00187 0.72500 0.60663
+v -0.20337 0.70000 0.55449
+v -0.40486 0.72500 0.41236
+v -0.03757 0.89000 0.77847
+v -0.25070 0.86500 0.72072
+v -0.46382 0.89000 0.57298
+v -0.08299 1.05500 0.93387
+v -0.29262 1.03000 0.87781
+v -0.50225 1.05500 0.73175
+v -0.13894 1.22000 1.07302
+v -0.32914 1.19500 1.02633
+v -0.51934 1.22000 0.88964
+v -0.20626 1.38500 1.19719
+v -0.36026 1.36000 1.16796
+v -0.51425 1.38500 1.04872
+v -0.28723 1.55000 1.30788
+v -0.38597 1.52500 1.30528
+v -0.48471 1.55000 1.21268
+v -0.40627 1.71500 1.39658
+v -0.40627 1.69000 1.44158
+v -0.40627 1.71500 1.39658
+v 0.23506 0.00000 0.17767
+v 0.25753 0.03897 0.17884
+v 0.30247 0.03897 0.18116
+v 0.32494 0.00000 0.18233
+v 0.30247 -0.03897 0.18116
+v 0.25753 -0.03897 0.17884
+v 0.23853 0.21143 0.20142
+v 0.25859 0.24641 0.20373
+v 0.29871 0.24641 0.20834
+v 0.31878 0.21143 0.21064
+v 0.29871 0.17645 0.20834
+v 0.25859 0.17645 0.20373
+v 0.24066 0.42286 0.21564
+v 0.25764 0.45384 0.22127
+v 0.29159 0.45384 0.23255
+v 0.30857 0.42286 0.23818
+v 0.29159 0.39188 0.23255
+v 0.25764 0.39188 0.22127
+v 0.24972 0.63429 0.21317
+v 0.25880 0.66127 0.22583
+v 0.27696 0.66127 0.25116
+v 0.28603 0.63429 0.26382
+v 0.27696 0.60730 0.25116
+v 0.25880 0.60730 0.22583
+v 0.27102 0.84571 0.21511
+v 0.26473 0.86871 0.22680
+v 0.25216 0.86871 0.25019
+v 0.24588 0.84571 0.26188
+v 0.25216 0.82272 0.25019
+v 0.26473 0.82272 0.22680
+v 0.26321 1.05714 0.21290
+v 0.25477 1.07614 0.21991
+v 0.23789 1.07614 0.23391
+v 0.22944 1.05714 0.24092
+v 0.23789 1.03814 0.23391
+v 0.25477 1.03814 0.21991
+v 0.24578 1.26857 0.19620
+v 0.23864 1.28358 0.20112
+v 0.22438 1.28358 0.21095
+v 0.21724 1.26857 0.21586
+v 0.22438 1.25357 0.21095
+v 0.23864 1.25357 0.20112
+v 0.22455 1.48000 0.17290
+v 0.21927 1.49101 0.17645
+v 0.20873 1.49101 0.18355
+v 0.20345 1.48000 0.18710
+v 0.20873 1.46899 0.18355
+v 0.21927 1.46899 0.17645
+v 0.28000 0.06500 0.18000
+v 0.28000 0.04000 0.22500
+v 0.28000 0.06500 0.18000
+v 0.13933 0.21300 0.24483
+v 0.13259 0.18800 0.20736
+v 0.12585 0.21300 0.07988
+v -0.00368 0.36100 0.28397
+v -0.01462 0.33600 0.19513
+v -0.02557 0.36100 0.01629
+v -0.14758 0.50900 0.31805
+v -0.16164 0.48400 0.19105
+v -0.17571 0.50900 -0.02595
+v -0.29234 0.65700 0.34950
+v -0.30847 0.63200 0.19728
+v -0.32459 0.65700 -0.04494
+v -0.43803 0.80500 0.37882
+v -0.45509 0.78000 0.21521
+v -0.47215 0.80500 -0.03839
+v -0.58475 0.95300 0.40551
+v -0.60152 0.92800 0.24532
+v -0.61830 0.95300 -0.00486
+v -0.73254 1.10100 0.42831
+v -0.74776 1.07600 0.28714
+v -0.76298 1.10100 0.05597
+v -0.88148 1.24900 0.44499
+v -0.89380 1.22400 0.33926
+v -0.90613 1.24900 0.14354
+v -1.03174 1.39700 0.45118
+v -1.03965 1.37200 0.39954
+v -1.04755 1.39700 0.25789
+v -1.18530 1.54500 0.42022
+v -1.18530 1.52000 0.46522
+v -1.18530 1.54500 0.42022
+v -0.34487 0.00000 0.20348
+v -0.32243 0.03897 0.20174
+v -0.27757 0.03897 0.19826
+v -0.25513 0.00000 0.19652
+v -0.27757 -0.03897 0.19826
+v -0.32243 -0.03897 0.20174
+v -0.33778 0.19286 0.23289
+v -0.31788 0.22783 0.22946
+v -0.27808 0.22783 0.22260
+v -0.25818 0.19286 0.21918
+v -0.27808 0.15788 0.22260
+v -0.31788 0.15788 0.22946
+v -0.32394 0.38571 0.26286
+v -0.30793 0.41670 0.25488
+v -0.27591 0.41670 0.23894
+v -0.25989 0.38571 0.23096
+v -0.27591 0.35473 0.23894
+v -0.30793 0.35473 0.25488
+v -0.29525 0.57857 0.28661
+v -0.28853 0.60556 0.27255
+v -0.27510 0.60556 0.24444
+v -0.26838 0.57857 0.23038
+v -0.27510 0.55158 0.24444
+v -0.28853 0.55158 0.27255
+v -0.25872 0.77143 0.28349
+v -0.26319 0.79442 0.27099
+v -0.27215 0.79442 0.24600
+v -0.27663 0.77143 0.23350
+v -0.27215 0.74844 0.24600
+v -0.26319 0.74844 0.27099
+v -0.23575 0.96429 0.26401
+v -0.24262 0.98328 0.25546
+v -0.25636 0.98328 0.23836
+v -0.26323 0.96429 0.22981
+v -0.25636 0.94529 0.23836
+v -0.24262 0.94529 0.25546
+v -0.21522 1.15714 0.23848
+v -0.22124 1.17215 0.23226
+v -0.23329 1.17215 0.21981
+v -0.23931 1.15714 0.21358
+v -0.23329 1.14214 0.21981
+v -0.22124 1.14214 0.23226
+v -0.19205 1.35000 0.20903
+v -0.19653 1.36101 0.20451
+v -0.20547 1.36101 0.19549
+v -0.20995 1.35000 0.19097
+v -0.20547 1.33899 0.19549
+v -0.19653 1.33899 0.20451
+v -0.30000 0.06500 0.20000
+v -0.30000 0.04000 0.24500
+v -0.30000 0.06500 0.20000
+v -0.44090 0.20000 0.17108
+v -0.37613 0.17500 0.17058
+v -0.31136 0.20000 0.08008
+v -0.55442 0.33500 0.11930
+v -0.44931 0.31000 0.09046
+v -0.34420 0.33500 -0.02838
+v -0.65462 0.47000 0.05125
+v -0.51955 0.44500 0.00137
+v -0.38448 0.47000 -0.13852
+v -0.74172 0.60500 -0.03550
+v -0.58684 0.58000 -0.09930
+v -0.43196 0.60500 -0.25310
+v -0.81500 0.74000 -0.14312
+v -0.65118 0.71500 -0.21320
+v -0.48736 0.74000 -0.37328
+v -0.87371 0.87500 -0.27273
+v -0.71258 0.85000 -0.34093
+v -0.55145 0.87500 -0.49912
+v -0.91724 1.01000 -0.42419
+v -0.77104 0.98500 -0.48189
+v -0.62484 1.01000 -0.62959
+v -0.94491 1.14500 -0.59627
+v -0.82654 1.12000 -0.63442
+v -0.70818 1.14500 -0.76258
+v -0.95500 1.28000 -0.78762
+v -0.87911 1.25500 -0.79593
+v -0.80321 1.28000 -0.89425
+v -0.92872 1.41500 -1.00814
+v -0.92872 1.39000 -0.96314
+v -0.92872 1.41500 -1.00814
+usemtl Stem
+f 1 2 8
+usemtl Stem
+f 1 8 7
+usemtl Stem
+f 2 3 9
+usemtl Stem
+f 2 9 8
+usemtl Stem
+f 3 4 10
+usemtl Stem
+f 3 10 9
+usemtl Stem
+f 4 5 11
+usemtl Stem
+f 4 11 10
+usemtl Stem
+f 5 6 12
+usemtl Stem
+f 5 12 11
+usemtl Stem
+f 6 1 7
+usemtl Stem
+f 6 7 12
+usemtl Stem
+f 7 8 14
+usemtl Stem
+f 7 14 13
+usemtl Stem
+f 8 9 15
+usemtl Stem
+f 8 15 14
+usemtl Stem
+f 9 10 16
+usemtl Stem
+f 9 16 15
+usemtl Stem
+f 10 11 17
+usemtl Stem
+f 10 17 16
+usemtl Stem
+f 11 12 18
+usemtl Stem
+f 11 18 17
+usemtl Stem
+f 12 7 13
+usemtl Stem
+f 12 13 18
+usemtl Stem
+f 13 14 20
+usemtl Stem
+f 13 20 19
+usemtl Stem
+f 14 15 21
+usemtl Stem
+f 14 21 20
+usemtl Stem
+f 15 16 22
+usemtl Stem
+f 15 22 21
+usemtl Stem
+f 16 17 23
+usemtl Stem
+f 16 23 22
+usemtl Stem
+f 17 18 24
+usemtl Stem
+f 17 24 23
+usemtl Stem
+f 18 13 19
+usemtl Stem
+f 18 19 24
+usemtl Stem
+f 19 20 26
+usemtl Stem
+f 19 26 25
+usemtl Stem
+f 20 21 27
+usemtl Stem
+f 20 27 26
+usemtl Stem
+f 21 22 28
+usemtl Stem
+f 21 28 27
+usemtl Stem
+f 22 23 29
+usemtl Stem
+f 22 29 28
+usemtl Stem
+f 23 24 30
+usemtl Stem
+f 23 30 29
+usemtl Stem
+f 24 19 25
+usemtl Stem
+f 24 25 30
+usemtl Stem
+f 25 26 32
+usemtl Stem
+f 25 32 31
+usemtl Stem
+f 26 27 33
+usemtl Stem
+f 26 33 32
+usemtl Stem
+f 27 28 34
+usemtl Stem
+f 27 34 33
+usemtl Stem
+f 28 29 35
+usemtl Stem
+f 28 35 34
+usemtl Stem
+f 29 30 36
+usemtl Stem
+f 29 36 35
+usemtl Stem
+f 30 25 31
+usemtl Stem
+f 30 31 36
+usemtl Stem
+f 31 32 38
+usemtl Stem
+f 31 38 37
+usemtl Stem
+f 32 33 39
+usemtl Stem
+f 32 39 38
+usemtl Stem
+f 33 34 40
+usemtl Stem
+f 33 40 39
+usemtl Stem
+f 34 35 41
+usemtl Stem
+f 34 41 40
+usemtl Stem
+f 35 36 42
+usemtl Stem
+f 35 42 41
+usemtl Stem
+f 36 31 37
+usemtl Stem
+f 36 37 42
+usemtl Stem
+f 37 38 44
+usemtl Stem
+f 37 44 43
+usemtl Stem
+f 38 39 45
+usemtl Stem
+f 38 45 44
+usemtl Stem
+f 39 40 46
+usemtl Stem
+f 39 46 45
+usemtl Stem
+f 40 41 47
+usemtl Stem
+f 40 47 46
+usemtl Stem
+f 41 42 48
+usemtl Stem
+f 41 48 47
+usemtl Stem
+f 42 37 43
+usemtl Stem
+f 42 43 48
+usemtl Leaf_Dark
+f 49 50 53
+usemtl Leaf_Dark
+f 49 53 52
+usemtl Leaf_Dark
+f 53 50 49
+usemtl Leaf_Dark
+f 52 53 49
+usemtl Leaf_Dark
+f 50 51 54
+usemtl Leaf_Dark
+f 50 54 53
+usemtl Leaf_Dark
+f 54 51 50
+usemtl Leaf_Dark
+f 53 54 50
+usemtl Leaf_Dark
+f 52 53 56
+usemtl Leaf_Dark
+f 52 56 55
+usemtl Leaf_Dark
+f 56 53 52
+usemtl Leaf_Dark
+f 55 56 52
+usemtl Leaf_Dark
+f 53 54 57
+usemtl Leaf_Dark
+f 53 57 56
+usemtl Leaf_Dark
+f 57 54 53
+usemtl Leaf_Dark
+f 56 57 53
+usemtl Leaf_Main
+f 55 56 59
+usemtl Leaf_Main
+f 55 59 58
+usemtl Leaf_Main
+f 59 56 55
+usemtl Leaf_Main
+f 58 59 55
+usemtl Leaf_Main
+f 56 57 60
+usemtl Leaf_Main
+f 56 60 59
+usemtl Leaf_Main
+f 60 57 56
+usemtl Leaf_Main
+f 59 60 56
+usemtl Leaf_Main
+f 58 59 62
+usemtl Leaf_Main
+f 58 62 61
+usemtl Leaf_Main
+f 62 59 58
+usemtl Leaf_Main
+f 61 62 58
+usemtl Leaf_Main
+f 59 60 63
+usemtl Leaf_Main
+f 59 63 62
+usemtl Leaf_Main
+f 63 60 59
+usemtl Leaf_Main
+f 62 63 59
+usemtl Leaf_Main
+f 61 62 65
+usemtl Leaf_Main
+f 61 65 64
+usemtl Leaf_Main
+f 65 62 61
+usemtl Leaf_Main
+f 64 65 61
+usemtl Leaf_Main
+f 62 63 66
+usemtl Leaf_Main
+f 62 66 65
+usemtl Leaf_Main
+f 66 63 62
+usemtl Leaf_Main
+f 65 66 62
+usemtl Leaf_Main
+f 64 65 68
+usemtl Leaf_Main
+f 64 68 67
+usemtl Leaf_Main
+f 68 65 64
+usemtl Leaf_Main
+f 67 68 64
+usemtl Leaf_Main
+f 65 66 69
+usemtl Leaf_Main
+f 65 69 68
+usemtl Leaf_Main
+f 69 66 65
+usemtl Leaf_Main
+f 68 69 65
+usemtl Leaf_Main
+f 67 68 71
+usemtl Leaf_Main
+f 67 71 70
+usemtl Leaf_Main
+f 71 68 67
+usemtl Leaf_Main
+f 70 71 67
+usemtl Leaf_Main
+f 68 69 72
+usemtl Leaf_Main
+f 68 72 71
+usemtl Leaf_Main
+f 72 69 68
+usemtl Leaf_Main
+f 71 72 68
+usemtl Leaf_Main
+f 70 71 74
+usemtl Leaf_Main
+f 70 74 73
+usemtl Leaf_Main
+f 74 71 70
+usemtl Leaf_Main
+f 73 74 70
+usemtl Leaf_Main
+f 71 72 75
+usemtl Leaf_Main
+f 71 75 74
+usemtl Leaf_Main
+f 75 72 71
+usemtl Leaf_Main
+f 74 75 71
+usemtl Leaf_Light
+f 73 74 77
+usemtl Leaf_Light
+f 73 77 76
+usemtl Leaf_Light
+f 77 74 73
+usemtl Leaf_Light
+f 76 77 73
+usemtl Leaf_Light
+f 74 75 78
+usemtl Leaf_Light
+f 74 78 77
+usemtl Leaf_Light
+f 78 75 74
+usemtl Leaf_Light
+f 77 78 74
+usemtl Leaf_Light
+f 76 77 80
+usemtl Leaf_Light
+f 76 80 79
+usemtl Leaf_Light
+f 80 77 76
+usemtl Leaf_Light
+f 79 80 76
+usemtl Leaf_Light
+f 77 78 81
+usemtl Leaf_Light
+f 77 81 80
+usemtl Leaf_Light
+f 81 78 77
+usemtl Leaf_Light
+f 80 81 77
+usemtl Stem
+f 82 83 89
+usemtl Stem
+f 82 89 88
+usemtl Stem
+f 83 84 90
+usemtl Stem
+f 83 90 89
+usemtl Stem
+f 84 85 91
+usemtl Stem
+f 84 91 90
+usemtl Stem
+f 85 86 92
+usemtl Stem
+f 85 92 91
+usemtl Stem
+f 86 87 93
+usemtl Stem
+f 86 93 92
+usemtl Stem
+f 87 82 88
+usemtl Stem
+f 87 88 93
+usemtl Stem
+f 88 89 95
+usemtl Stem
+f 88 95 94
+usemtl Stem
+f 89 90 96
+usemtl Stem
+f 89 96 95
+usemtl Stem
+f 90 91 97
+usemtl Stem
+f 90 97 96
+usemtl Stem
+f 91 92 98
+usemtl Stem
+f 91 98 97
+usemtl Stem
+f 92 93 99
+usemtl Stem
+f 92 99 98
+usemtl Stem
+f 93 88 94
+usemtl Stem
+f 93 94 99
+usemtl Stem
+f 94 95 101
+usemtl Stem
+f 94 101 100
+usemtl Stem
+f 95 96 102
+usemtl Stem
+f 95 102 101
+usemtl Stem
+f 96 97 103
+usemtl Stem
+f 96 103 102
+usemtl Stem
+f 97 98 104
+usemtl Stem
+f 97 104 103
+usemtl Stem
+f 98 99 105
+usemtl Stem
+f 98 105 104
+usemtl Stem
+f 99 94 100
+usemtl Stem
+f 99 100 105
+usemtl Stem
+f 100 101 107
+usemtl Stem
+f 100 107 106
+usemtl Stem
+f 101 102 108
+usemtl Stem
+f 101 108 107
+usemtl Stem
+f 102 103 109
+usemtl Stem
+f 102 109 108
+usemtl Stem
+f 103 104 110
+usemtl Stem
+f 103 110 109
+usemtl Stem
+f 104 105 111
+usemtl Stem
+f 104 111 110
+usemtl Stem
+f 105 100 106
+usemtl Stem
+f 105 106 111
+usemtl Stem
+f 106 107 113
+usemtl Stem
+f 106 113 112
+usemtl Stem
+f 107 108 114
+usemtl Stem
+f 107 114 113
+usemtl Stem
+f 108 109 115
+usemtl Stem
+f 108 115 114
+usemtl Stem
+f 109 110 116
+usemtl Stem
+f 109 116 115
+usemtl Stem
+f 110 111 117
+usemtl Stem
+f 110 117 116
+usemtl Stem
+f 111 106 112
+usemtl Stem
+f 111 112 117
+usemtl Stem
+f 112 113 119
+usemtl Stem
+f 112 119 118
+usemtl Stem
+f 113 114 120
+usemtl Stem
+f 113 120 119
+usemtl Stem
+f 114 115 121
+usemtl Stem
+f 114 121 120
+usemtl Stem
+f 115 116 122
+usemtl Stem
+f 115 122 121
+usemtl Stem
+f 116 117 123
+usemtl Stem
+f 116 123 122
+usemtl Stem
+f 117 112 118
+usemtl Stem
+f 117 118 123
+usemtl Stem
+f 118 119 125
+usemtl Stem
+f 118 125 124
+usemtl Stem
+f 119 120 126
+usemtl Stem
+f 119 126 125
+usemtl Stem
+f 120 121 127
+usemtl Stem
+f 120 127 126
+usemtl Stem
+f 121 122 128
+usemtl Stem
+f 121 128 127
+usemtl Stem
+f 122 123 129
+usemtl Stem
+f 122 129 128
+usemtl Stem
+f 123 118 124
+usemtl Stem
+f 123 124 129
+usemtl Leaf_Dark
+f 130 131 134
+usemtl Leaf_Dark
+f 130 134 133
+usemtl Leaf_Dark
+f 134 131 130
+usemtl Leaf_Dark
+f 133 134 130
+usemtl Leaf_Dark
+f 131 132 135
+usemtl Leaf_Dark
+f 131 135 134
+usemtl Leaf_Dark
+f 135 132 131
+usemtl Leaf_Dark
+f 134 135 131
+usemtl Leaf_Dark
+f 133 134 137
+usemtl Leaf_Dark
+f 133 137 136
+usemtl Leaf_Dark
+f 137 134 133
+usemtl Leaf_Dark
+f 136 137 133
+usemtl Leaf_Dark
+f 134 135 138
+usemtl Leaf_Dark
+f 134 138 137
+usemtl Leaf_Dark
+f 138 135 134
+usemtl Leaf_Dark
+f 137 138 134
+usemtl Leaf_Main
+f 136 137 140
+usemtl Leaf_Main
+f 136 140 139
+usemtl Leaf_Main
+f 140 137 136
+usemtl Leaf_Main
+f 139 140 136
+usemtl Leaf_Main
+f 137 138 141
+usemtl Leaf_Main
+f 137 141 140
+usemtl Leaf_Main
+f 141 138 137
+usemtl Leaf_Main
+f 140 141 137
+usemtl Leaf_Main
+f 139 140 143
+usemtl Leaf_Main
+f 139 143 142
+usemtl Leaf_Main
+f 143 140 139
+usemtl Leaf_Main
+f 142 143 139
+usemtl Leaf_Main
+f 140 141 144
+usemtl Leaf_Main
+f 140 144 143
+usemtl Leaf_Main
+f 144 141 140
+usemtl Leaf_Main
+f 143 144 140
+usemtl Leaf_Main
+f 142 143 146
+usemtl Leaf_Main
+f 142 146 145
+usemtl Leaf_Main
+f 146 143 142
+usemtl Leaf_Main
+f 145 146 142
+usemtl Leaf_Main
+f 143 144 147
+usemtl Leaf_Main
+f 143 147 146
+usemtl Leaf_Main
+f 147 144 143
+usemtl Leaf_Main
+f 146 147 143
+usemtl Leaf_Main
+f 145 146 149
+usemtl Leaf_Main
+f 145 149 148
+usemtl Leaf_Main
+f 149 146 145
+usemtl Leaf_Main
+f 148 149 145
+usemtl Leaf_Main
+f 146 147 150
+usemtl Leaf_Main
+f 146 150 149
+usemtl Leaf_Main
+f 150 147 146
+usemtl Leaf_Main
+f 149 150 146
+usemtl Leaf_Main
+f 148 149 152
+usemtl Leaf_Main
+f 148 152 151
+usemtl Leaf_Main
+f 152 149 148
+usemtl Leaf_Main
+f 151 152 148
+usemtl Leaf_Main
+f 149 150 153
+usemtl Leaf_Main
+f 149 153 152
+usemtl Leaf_Main
+f 153 150 149
+usemtl Leaf_Main
+f 152 153 149
+usemtl Leaf_Main
+f 151 152 155
+usemtl Leaf_Main
+f 151 155 154
+usemtl Leaf_Main
+f 155 152 151
+usemtl Leaf_Main
+f 154 155 151
+usemtl Leaf_Main
+f 152 153 156
+usemtl Leaf_Main
+f 152 156 155
+usemtl Leaf_Main
+f 156 153 152
+usemtl Leaf_Main
+f 155 156 152
+usemtl Leaf_Light
+f 154 155 158
+usemtl Leaf_Light
+f 154 158 157
+usemtl Leaf_Light
+f 158 155 154
+usemtl Leaf_Light
+f 157 158 154
+usemtl Leaf_Light
+f 155 156 159
+usemtl Leaf_Light
+f 155 159 158
+usemtl Leaf_Light
+f 159 156 155
+usemtl Leaf_Light
+f 158 159 155
+usemtl Leaf_Light
+f 157 158 161
+usemtl Leaf_Light
+f 157 161 160
+usemtl Leaf_Light
+f 161 158 157
+usemtl Leaf_Light
+f 160 161 157
+usemtl Leaf_Light
+f 158 159 162
+usemtl Leaf_Light
+f 158 162 161
+usemtl Leaf_Light
+f 162 159 158
+usemtl Leaf_Light
+f 161 162 158
+usemtl Stem
+f 163 164 170
+usemtl Stem
+f 163 170 169
+usemtl Stem
+f 164 165 171
+usemtl Stem
+f 164 171 170
+usemtl Stem
+f 165 166 172
+usemtl Stem
+f 165 172 171
+usemtl Stem
+f 166 167 173
+usemtl Stem
+f 166 173 172
+usemtl Stem
+f 167 168 174
+usemtl Stem
+f 167 174 173
+usemtl Stem
+f 168 163 169
+usemtl Stem
+f 168 169 174
+usemtl Stem
+f 169 170 176
+usemtl Stem
+f 169 176 175
+usemtl Stem
+f 170 171 177
+usemtl Stem
+f 170 177 176
+usemtl Stem
+f 171 172 178
+usemtl Stem
+f 171 178 177
+usemtl Stem
+f 172 173 179
+usemtl Stem
+f 172 179 178
+usemtl Stem
+f 173 174 180
+usemtl Stem
+f 173 180 179
+usemtl Stem
+f 174 169 175
+usemtl Stem
+f 174 175 180
+usemtl Stem
+f 175 176 182
+usemtl Stem
+f 175 182 181
+usemtl Stem
+f 176 177 183
+usemtl Stem
+f 176 183 182
+usemtl Stem
+f 177 178 184
+usemtl Stem
+f 177 184 183
+usemtl Stem
+f 178 179 185
+usemtl Stem
+f 178 185 184
+usemtl Stem
+f 179 180 186
+usemtl Stem
+f 179 186 185
+usemtl Stem
+f 180 175 181
+usemtl Stem
+f 180 181 186
+usemtl Stem
+f 181 182 188
+usemtl Stem
+f 181 188 187
+usemtl Stem
+f 182 183 189
+usemtl Stem
+f 182 189 188
+usemtl Stem
+f 183 184 190
+usemtl Stem
+f 183 190 189
+usemtl Stem
+f 184 185 191
+usemtl Stem
+f 184 191 190
+usemtl Stem
+f 185 186 192
+usemtl Stem
+f 185 192 191
+usemtl Stem
+f 186 181 187
+usemtl Stem
+f 186 187 192
+usemtl Stem
+f 187 188 194
+usemtl Stem
+f 187 194 193
+usemtl Stem
+f 188 189 195
+usemtl Stem
+f 188 195 194
+usemtl Stem
+f 189 190 196
+usemtl Stem
+f 189 196 195
+usemtl Stem
+f 190 191 197
+usemtl Stem
+f 190 197 196
+usemtl Stem
+f 191 192 198
+usemtl Stem
+f 191 198 197
+usemtl Stem
+f 192 187 193
+usemtl Stem
+f 192 193 198
+usemtl Stem
+f 193 194 200
+usemtl Stem
+f 193 200 199
+usemtl Stem
+f 194 195 201
+usemtl Stem
+f 194 201 200
+usemtl Stem
+f 195 196 202
+usemtl Stem
+f 195 202 201
+usemtl Stem
+f 196 197 203
+usemtl Stem
+f 196 203 202
+usemtl Stem
+f 197 198 204
+usemtl Stem
+f 197 204 203
+usemtl Stem
+f 198 193 199
+usemtl Stem
+f 198 199 204
+usemtl Stem
+f 199 200 206
+usemtl Stem
+f 199 206 205
+usemtl Stem
+f 200 201 207
+usemtl Stem
+f 200 207 206
+usemtl Stem
+f 201 202 208
+usemtl Stem
+f 201 208 207
+usemtl Stem
+f 202 203 209
+usemtl Stem
+f 202 209 208
+usemtl Stem
+f 203 204 210
+usemtl Stem
+f 203 210 209
+usemtl Stem
+f 204 199 205
+usemtl Stem
+f 204 205 210
+usemtl Leaf_Dark
+f 211 212 215
+usemtl Leaf_Dark
+f 211 215 214
+usemtl Leaf_Dark
+f 215 212 211
+usemtl Leaf_Dark
+f 214 215 211
+usemtl Leaf_Dark
+f 212 213 216
+usemtl Leaf_Dark
+f 212 216 215
+usemtl Leaf_Dark
+f 216 213 212
+usemtl Leaf_Dark
+f 215 216 212
+usemtl Leaf_Dark
+f 214 215 218
+usemtl Leaf_Dark
+f 214 218 217
+usemtl Leaf_Dark
+f 218 215 214
+usemtl Leaf_Dark
+f 217 218 214
+usemtl Leaf_Dark
+f 215 216 219
+usemtl Leaf_Dark
+f 215 219 218
+usemtl Leaf_Dark
+f 219 216 215
+usemtl Leaf_Dark
+f 218 219 215
+usemtl Leaf_Main
+f 217 218 221
+usemtl Leaf_Main
+f 217 221 220
+usemtl Leaf_Main
+f 221 218 217
+usemtl Leaf_Main
+f 220 221 217
+usemtl Leaf_Main
+f 218 219 222
+usemtl Leaf_Main
+f 218 222 221
+usemtl Leaf_Main
+f 222 219 218
+usemtl Leaf_Main
+f 221 222 218
+usemtl Leaf_Main
+f 220 221 224
+usemtl Leaf_Main
+f 220 224 223
+usemtl Leaf_Main
+f 224 221 220
+usemtl Leaf_Main
+f 223 224 220
+usemtl Leaf_Main
+f 221 222 225
+usemtl Leaf_Main
+f 221 225 224
+usemtl Leaf_Main
+f 225 222 221
+usemtl Leaf_Main
+f 224 225 221
+usemtl Leaf_Main
+f 223 224 227
+usemtl Leaf_Main
+f 223 227 226
+usemtl Leaf_Main
+f 227 224 223
+usemtl Leaf_Main
+f 226 227 223
+usemtl Leaf_Main
+f 224 225 228
+usemtl Leaf_Main
+f 224 228 227
+usemtl Leaf_Main
+f 228 225 224
+usemtl Leaf_Main
+f 227 228 224
+usemtl Leaf_Main
+f 226 227 230
+usemtl Leaf_Main
+f 226 230 229
+usemtl Leaf_Main
+f 230 227 226
+usemtl Leaf_Main
+f 229 230 226
+usemtl Leaf_Main
+f 227 228 231
+usemtl Leaf_Main
+f 227 231 230
+usemtl Leaf_Main
+f 231 228 227
+usemtl Leaf_Main
+f 230 231 227
+usemtl Leaf_Main
+f 229 230 233
+usemtl Leaf_Main
+f 229 233 232
+usemtl Leaf_Main
+f 233 230 229
+usemtl Leaf_Main
+f 232 233 229
+usemtl Leaf_Main
+f 230 231 234
+usemtl Leaf_Main
+f 230 234 233
+usemtl Leaf_Main
+f 234 231 230
+usemtl Leaf_Main
+f 233 234 230
+usemtl Leaf_Main
+f 232 233 236
+usemtl Leaf_Main
+f 232 236 235
+usemtl Leaf_Main
+f 236 233 232
+usemtl Leaf_Main
+f 235 236 232
+usemtl Leaf_Main
+f 233 234 237
+usemtl Leaf_Main
+f 233 237 236
+usemtl Leaf_Main
+f 237 234 233
+usemtl Leaf_Main
+f 236 237 233
+usemtl Leaf_Light
+f 235 236 239
+usemtl Leaf_Light
+f 235 239 238
+usemtl Leaf_Light
+f 239 236 235
+usemtl Leaf_Light
+f 238 239 235
+usemtl Leaf_Light
+f 236 237 240
+usemtl Leaf_Light
+f 236 240 239
+usemtl Leaf_Light
+f 240 237 236
+usemtl Leaf_Light
+f 239 240 236
+usemtl Leaf_Light
+f 238 239 242
+usemtl Leaf_Light
+f 238 242 241
+usemtl Leaf_Light
+f 242 239 238
+usemtl Leaf_Light
+f 241 242 238
+usemtl Leaf_Light
+f 239 240 243
+usemtl Leaf_Light
+f 239 243 242
+usemtl Leaf_Light
+f 243 240 239
+usemtl Leaf_Light
+f 242 243 239
+usemtl Stem
+f 244 245 251
+usemtl Stem
+f 244 251 250
+usemtl Stem
+f 245 246 252
+usemtl Stem
+f 245 252 251
+usemtl Stem
+f 246 247 253
+usemtl Stem
+f 246 253 252
+usemtl Stem
+f 247 248 254
+usemtl Stem
+f 247 254 253
+usemtl Stem
+f 248 249 255
+usemtl Stem
+f 248 255 254
+usemtl Stem
+f 249 244 250
+usemtl Stem
+f 249 250 255
+usemtl Stem
+f 250 251 257
+usemtl Stem
+f 250 257 256
+usemtl Stem
+f 251 252 258
+usemtl Stem
+f 251 258 257
+usemtl Stem
+f 252 253 259
+usemtl Stem
+f 252 259 258
+usemtl Stem
+f 253 254 260
+usemtl Stem
+f 253 260 259
+usemtl Stem
+f 254 255 261
+usemtl Stem
+f 254 261 260
+usemtl Stem
+f 255 250 256
+usemtl Stem
+f 255 256 261
+usemtl Stem
+f 256 257 263
+usemtl Stem
+f 256 263 262
+usemtl Stem
+f 257 258 264
+usemtl Stem
+f 257 264 263
+usemtl Stem
+f 258 259 265
+usemtl Stem
+f 258 265 264
+usemtl Stem
+f 259 260 266
+usemtl Stem
+f 259 266 265
+usemtl Stem
+f 260 261 267
+usemtl Stem
+f 260 267 266
+usemtl Stem
+f 261 256 262
+usemtl Stem
+f 261 262 267
+usemtl Stem
+f 262 263 269
+usemtl Stem
+f 262 269 268
+usemtl Stem
+f 263 264 270
+usemtl Stem
+f 263 270 269
+usemtl Stem
+f 264 265 271
+usemtl Stem
+f 264 271 270
+usemtl Stem
+f 265 266 272
+usemtl Stem
+f 265 272 271
+usemtl Stem
+f 266 267 273
+usemtl Stem
+f 266 273 272
+usemtl Stem
+f 267 262 268
+usemtl Stem
+f 267 268 273
+usemtl Stem
+f 268 269 275
+usemtl Stem
+f 268 275 274
+usemtl Stem
+f 269 270 276
+usemtl Stem
+f 269 276 275
+usemtl Stem
+f 270 271 277
+usemtl Stem
+f 270 277 276
+usemtl Stem
+f 271 272 278
+usemtl Stem
+f 271 278 277
+usemtl Stem
+f 272 273 279
+usemtl Stem
+f 272 279 278
+usemtl Stem
+f 273 268 274
+usemtl Stem
+f 273 274 279
+usemtl Stem
+f 274 275 281
+usemtl Stem
+f 274 281 280
+usemtl Stem
+f 275 276 282
+usemtl Stem
+f 275 282 281
+usemtl Stem
+f 276 277 283
+usemtl Stem
+f 276 283 282
+usemtl Stem
+f 277 278 284
+usemtl Stem
+f 277 284 283
+usemtl Stem
+f 278 279 285
+usemtl Stem
+f 278 285 284
+usemtl Stem
+f 279 274 280
+usemtl Stem
+f 279 280 285
+usemtl Stem
+f 280 281 287
+usemtl Stem
+f 280 287 286
+usemtl Stem
+f 281 282 288
+usemtl Stem
+f 281 288 287
+usemtl Stem
+f 282 283 289
+usemtl Stem
+f 282 289 288
+usemtl Stem
+f 283 284 290
+usemtl Stem
+f 283 290 289
+usemtl Stem
+f 284 285 291
+usemtl Stem
+f 284 291 290
+usemtl Stem
+f 285 280 286
+usemtl Stem
+f 285 286 291
+usemtl Leaf_Dark
+f 292 293 296
+usemtl Leaf_Dark
+f 292 296 295
+usemtl Leaf_Dark
+f 296 293 292
+usemtl Leaf_Dark
+f 295 296 292
+usemtl Leaf_Dark
+f 293 294 297
+usemtl Leaf_Dark
+f 293 297 296
+usemtl Leaf_Dark
+f 297 294 293
+usemtl Leaf_Dark
+f 296 297 293
+usemtl Leaf_Dark
+f 295 296 299
+usemtl Leaf_Dark
+f 295 299 298
+usemtl Leaf_Dark
+f 299 296 295
+usemtl Leaf_Dark
+f 298 299 295
+usemtl Leaf_Dark
+f 296 297 300
+usemtl Leaf_Dark
+f 296 300 299
+usemtl Leaf_Dark
+f 300 297 296
+usemtl Leaf_Dark
+f 299 300 296
+usemtl Leaf_Main
+f 298 299 302
+usemtl Leaf_Main
+f 298 302 301
+usemtl Leaf_Main
+f 302 299 298
+usemtl Leaf_Main
+f 301 302 298
+usemtl Leaf_Main
+f 299 300 303
+usemtl Leaf_Main
+f 299 303 302
+usemtl Leaf_Main
+f 303 300 299
+usemtl Leaf_Main
+f 302 303 299
+usemtl Leaf_Main
+f 301 302 305
+usemtl Leaf_Main
+f 301 305 304
+usemtl Leaf_Main
+f 305 302 301
+usemtl Leaf_Main
+f 304 305 301
+usemtl Leaf_Main
+f 302 303 306
+usemtl Leaf_Main
+f 302 306 305
+usemtl Leaf_Main
+f 306 303 302
+usemtl Leaf_Main
+f 305 306 302
+usemtl Leaf_Main
+f 304 305 308
+usemtl Leaf_Main
+f 304 308 307
+usemtl Leaf_Main
+f 308 305 304
+usemtl Leaf_Main
+f 307 308 304
+usemtl Leaf_Main
+f 305 306 309
+usemtl Leaf_Main
+f 305 309 308
+usemtl Leaf_Main
+f 309 306 305
+usemtl Leaf_Main
+f 308 309 305
+usemtl Leaf_Main
+f 307 308 311
+usemtl Leaf_Main
+f 307 311 310
+usemtl Leaf_Main
+f 311 308 307
+usemtl Leaf_Main
+f 310 311 307
+usemtl Leaf_Main
+f 308 309 312
+usemtl Leaf_Main
+f 308 312 311
+usemtl Leaf_Main
+f 312 309 308
+usemtl Leaf_Main
+f 311 312 308
+usemtl Leaf_Main
+f 310 311 314
+usemtl Leaf_Main
+f 310 314 313
+usemtl Leaf_Main
+f 314 311 310
+usemtl Leaf_Main
+f 313 314 310
+usemtl Leaf_Main
+f 311 312 315
+usemtl Leaf_Main
+f 311 315 314
+usemtl Leaf_Main
+f 315 312 311
+usemtl Leaf_Main
+f 314 315 311
+usemtl Leaf_Main
+f 313 314 317
+usemtl Leaf_Main
+f 313 317 316
+usemtl Leaf_Main
+f 317 314 313
+usemtl Leaf_Main
+f 316 317 313
+usemtl Leaf_Main
+f 314 315 318
+usemtl Leaf_Main
+f 314 318 317
+usemtl Leaf_Main
+f 318 315 314
+usemtl Leaf_Main
+f 317 318 314
+usemtl Leaf_Light
+f 316 317 320
+usemtl Leaf_Light
+f 316 320 319
+usemtl Leaf_Light
+f 320 317 316
+usemtl Leaf_Light
+f 319 320 316
+usemtl Leaf_Light
+f 317 318 321
+usemtl Leaf_Light
+f 317 321 320
+usemtl Leaf_Light
+f 321 318 317
+usemtl Leaf_Light
+f 320 321 317
+usemtl Leaf_Light
+f 319 320 323
+usemtl Leaf_Light
+f 319 323 322
+usemtl Leaf_Light
+f 323 320 319
+usemtl Leaf_Light
+f 322 323 319
+usemtl Leaf_Light
+f 320 321 324
+usemtl Leaf_Light
+f 320 324 323
+usemtl Leaf_Light
+f 324 321 320
+usemtl Leaf_Light
+f 323 324 320
+usemtl Stem
+f 325 326 332
+usemtl Stem
+f 325 332 331
+usemtl Stem
+f 326 327 333
+usemtl Stem
+f 326 333 332
+usemtl Stem
+f 327 328 334
+usemtl Stem
+f 327 334 333
+usemtl Stem
+f 328 329 335
+usemtl Stem
+f 328 335 334
+usemtl Stem
+f 329 330 336
+usemtl Stem
+f 329 336 335
+usemtl Stem
+f 330 325 331
+usemtl Stem
+f 330 331 336
+usemtl Stem
+f 331 332 338
+usemtl Stem
+f 331 338 337
+usemtl Stem
+f 332 333 339
+usemtl Stem
+f 332 339 338
+usemtl Stem
+f 333 334 340
+usemtl Stem
+f 333 340 339
+usemtl Stem
+f 334 335 341
+usemtl Stem
+f 334 341 340
+usemtl Stem
+f 335 336 342
+usemtl Stem
+f 335 342 341
+usemtl Stem
+f 336 331 337
+usemtl Stem
+f 336 337 342
+usemtl Stem
+f 337 338 344
+usemtl Stem
+f 337 344 343
+usemtl Stem
+f 338 339 345
+usemtl Stem
+f 338 345 344
+usemtl Stem
+f 339 340 346
+usemtl Stem
+f 339 346 345
+usemtl Stem
+f 340 341 347
+usemtl Stem
+f 340 347 346
+usemtl Stem
+f 341 342 348
+usemtl Stem
+f 341 348 347
+usemtl Stem
+f 342 337 343
+usemtl Stem
+f 342 343 348
+usemtl Stem
+f 343 344 350
+usemtl Stem
+f 343 350 349
+usemtl Stem
+f 344 345 351
+usemtl Stem
+f 344 351 350
+usemtl Stem
+f 345 346 352
+usemtl Stem
+f 345 352 351
+usemtl Stem
+f 346 347 353
+usemtl Stem
+f 346 353 352
+usemtl Stem
+f 347 348 354
+usemtl Stem
+f 347 354 353
+usemtl Stem
+f 348 343 349
+usemtl Stem
+f 348 349 354
+usemtl Stem
+f 349 350 356
+usemtl Stem
+f 349 356 355
+usemtl Stem
+f 350 351 357
+usemtl Stem
+f 350 357 356
+usemtl Stem
+f 351 352 358
+usemtl Stem
+f 351 358 357
+usemtl Stem
+f 352 353 359
+usemtl Stem
+f 352 359 358
+usemtl Stem
+f 353 354 360
+usemtl Stem
+f 353 360 359
+usemtl Stem
+f 354 349 355
+usemtl Stem
+f 354 355 360
+usemtl Stem
+f 355 356 362
+usemtl Stem
+f 355 362 361
+usemtl Stem
+f 356 357 363
+usemtl Stem
+f 356 363 362
+usemtl Stem
+f 357 358 364
+usemtl Stem
+f 357 364 363
+usemtl Stem
+f 358 359 365
+usemtl Stem
+f 358 365 364
+usemtl Stem
+f 359 360 366
+usemtl Stem
+f 359 366 365
+usemtl Stem
+f 360 355 361
+usemtl Stem
+f 360 361 366
+usemtl Stem
+f 361 362 368
+usemtl Stem
+f 361 368 367
+usemtl Stem
+f 362 363 369
+usemtl Stem
+f 362 369 368
+usemtl Stem
+f 363 364 370
+usemtl Stem
+f 363 370 369
+usemtl Stem
+f 364 365 371
+usemtl Stem
+f 364 371 370
+usemtl Stem
+f 365 366 372
+usemtl Stem
+f 365 372 371
+usemtl Stem
+f 366 361 367
+usemtl Stem
+f 366 367 372
+usemtl Leaf_Dark
+f 373 374 377
+usemtl Leaf_Dark
+f 373 377 376
+usemtl Leaf_Dark
+f 377 374 373
+usemtl Leaf_Dark
+f 376 377 373
+usemtl Leaf_Dark
+f 374 375 378
+usemtl Leaf_Dark
+f 374 378 377
+usemtl Leaf_Dark
+f 378 375 374
+usemtl Leaf_Dark
+f 377 378 374
+usemtl Leaf_Dark
+f 376 377 380
+usemtl Leaf_Dark
+f 376 380 379
+usemtl Leaf_Dark
+f 380 377 376
+usemtl Leaf_Dark
+f 379 380 376
+usemtl Leaf_Dark
+f 377 378 381
+usemtl Leaf_Dark
+f 377 381 380
+usemtl Leaf_Dark
+f 381 378 377
+usemtl Leaf_Dark
+f 380 381 377
+usemtl Leaf_Main
+f 379 380 383
+usemtl Leaf_Main
+f 379 383 382
+usemtl Leaf_Main
+f 383 380 379
+usemtl Leaf_Main
+f 382 383 379
+usemtl Leaf_Main
+f 380 381 384
+usemtl Leaf_Main
+f 380 384 383
+usemtl Leaf_Main
+f 384 381 380
+usemtl Leaf_Main
+f 383 384 380
+usemtl Leaf_Main
+f 382 383 386
+usemtl Leaf_Main
+f 382 386 385
+usemtl Leaf_Main
+f 386 383 382
+usemtl Leaf_Main
+f 385 386 382
+usemtl Leaf_Main
+f 383 384 387
+usemtl Leaf_Main
+f 383 387 386
+usemtl Leaf_Main
+f 387 384 383
+usemtl Leaf_Main
+f 386 387 383
+usemtl Leaf_Main
+f 385 386 389
+usemtl Leaf_Main
+f 385 389 388
+usemtl Leaf_Main
+f 389 386 385
+usemtl Leaf_Main
+f 388 389 385
+usemtl Leaf_Main
+f 386 387 390
+usemtl Leaf_Main
+f 386 390 389
+usemtl Leaf_Main
+f 390 387 386
+usemtl Leaf_Main
+f 389 390 386
+usemtl Leaf_Main
+f 388 389 392
+usemtl Leaf_Main
+f 388 392 391
+usemtl Leaf_Main
+f 392 389 388
+usemtl Leaf_Main
+f 391 392 388
+usemtl Leaf_Main
+f 389 390 393
+usemtl Leaf_Main
+f 389 393 392
+usemtl Leaf_Main
+f 393 390 389
+usemtl Leaf_Main
+f 392 393 389
+usemtl Leaf_Main
+f 391 392 395
+usemtl Leaf_Main
+f 391 395 394
+usemtl Leaf_Main
+f 395 392 391
+usemtl Leaf_Main
+f 394 395 391
+usemtl Leaf_Main
+f 392 393 396
+usemtl Leaf_Main
+f 392 396 395
+usemtl Leaf_Main
+f 396 393 392
+usemtl Leaf_Main
+f 395 396 392
+usemtl Leaf_Main
+f 394 395 398
+usemtl Leaf_Main
+f 394 398 397
+usemtl Leaf_Main
+f 398 395 394
+usemtl Leaf_Main
+f 397 398 394
+usemtl Leaf_Main
+f 395 396 399
+usemtl Leaf_Main
+f 395 399 398
+usemtl Leaf_Main
+f 399 396 395
+usemtl Leaf_Main
+f 398 399 395
+usemtl Leaf_Light
+f 397 398 401
+usemtl Leaf_Light
+f 397 401 400
+usemtl Leaf_Light
+f 401 398 397
+usemtl Leaf_Light
+f 400 401 397
+usemtl Leaf_Light
+f 398 399 402
+usemtl Leaf_Light
+f 398 402 401
+usemtl Leaf_Light
+f 402 399 398
+usemtl Leaf_Light
+f 401 402 398
+usemtl Leaf_Light
+f 400 401 404
+usemtl Leaf_Light
+f 400 404 403
+usemtl Leaf_Light
+f 404 401 400
+usemtl Leaf_Light
+f 403 404 400
+usemtl Leaf_Light
+f 401 402 405
+usemtl Leaf_Light
+f 401 405 404
+usemtl Leaf_Light
+f 405 402 401
+usemtl Leaf_Light
+f 404 405 401
+usemtl Stem
+f 406 407 413
+usemtl Stem
+f 406 413 412
+usemtl Stem
+f 407 408 414
+usemtl Stem
+f 407 414 413
+usemtl Stem
+f 408 409 415
+usemtl Stem
+f 408 415 414
+usemtl Stem
+f 409 410 416
+usemtl Stem
+f 409 416 415
+usemtl Stem
+f 410 411 417
+usemtl Stem
+f 410 417 416
+usemtl Stem
+f 411 406 412
+usemtl Stem
+f 411 412 417
+usemtl Stem
+f 412 413 419
+usemtl Stem
+f 412 419 418
+usemtl Stem
+f 413 414 420
+usemtl Stem
+f 413 420 419
+usemtl Stem
+f 414 415 421
+usemtl Stem
+f 414 421 420
+usemtl Stem
+f 415 416 422
+usemtl Stem
+f 415 422 421
+usemtl Stem
+f 416 417 423
+usemtl Stem
+f 416 423 422
+usemtl Stem
+f 417 412 418
+usemtl Stem
+f 417 418 423
+usemtl Stem
+f 418 419 425
+usemtl Stem
+f 418 425 424
+usemtl Stem
+f 419 420 426
+usemtl Stem
+f 419 426 425
+usemtl Stem
+f 420 421 427
+usemtl Stem
+f 420 427 426
+usemtl Stem
+f 421 422 428
+usemtl Stem
+f 421 428 427
+usemtl Stem
+f 422 423 429
+usemtl Stem
+f 422 429 428
+usemtl Stem
+f 423 418 424
+usemtl Stem
+f 423 424 429
+usemtl Stem
+f 424 425 431
+usemtl Stem
+f 424 431 430
+usemtl Stem
+f 425 426 432
+usemtl Stem
+f 425 432 431
+usemtl Stem
+f 426 427 433
+usemtl Stem
+f 426 433 432
+usemtl Stem
+f 427 428 434
+usemtl Stem
+f 427 434 433
+usemtl Stem
+f 428 429 435
+usemtl Stem
+f 428 435 434
+usemtl Stem
+f 429 424 430
+usemtl Stem
+f 429 430 435
+usemtl Stem
+f 430 431 437
+usemtl Stem
+f 430 437 436
+usemtl Stem
+f 431 432 438
+usemtl Stem
+f 431 438 437
+usemtl Stem
+f 432 433 439
+usemtl Stem
+f 432 439 438
+usemtl Stem
+f 433 434 440
+usemtl Stem
+f 433 440 439
+usemtl Stem
+f 434 435 441
+usemtl Stem
+f 434 441 440
+usemtl Stem
+f 435 430 436
+usemtl Stem
+f 435 436 441
+usemtl Stem
+f 436 437 443
+usemtl Stem
+f 436 443 442
+usemtl Stem
+f 437 438 444
+usemtl Stem
+f 437 444 443
+usemtl Stem
+f 438 439 445
+usemtl Stem
+f 438 445 444
+usemtl Stem
+f 439 440 446
+usemtl Stem
+f 439 446 445
+usemtl Stem
+f 440 441 447
+usemtl Stem
+f 440 447 446
+usemtl Stem
+f 441 436 442
+usemtl Stem
+f 441 442 447
+usemtl Stem
+f 442 443 449
+usemtl Stem
+f 442 449 448
+usemtl Stem
+f 443 444 450
+usemtl Stem
+f 443 450 449
+usemtl Stem
+f 444 445 451
+usemtl Stem
+f 444 451 450
+usemtl Stem
+f 445 446 452
+usemtl Stem
+f 445 452 451
+usemtl Stem
+f 446 447 453
+usemtl Stem
+f 446 453 452
+usemtl Stem
+f 447 442 448
+usemtl Stem
+f 447 448 453
+usemtl Leaf_Dark
+f 454 455 458
+usemtl Leaf_Dark
+f 454 458 457
+usemtl Leaf_Dark
+f 458 455 454
+usemtl Leaf_Dark
+f 457 458 454
+usemtl Leaf_Dark
+f 455 456 459
+usemtl Leaf_Dark
+f 455 459 458
+usemtl Leaf_Dark
+f 459 456 455
+usemtl Leaf_Dark
+f 458 459 455
+usemtl Leaf_Dark
+f 457 458 461
+usemtl Leaf_Dark
+f 457 461 460
+usemtl Leaf_Dark
+f 461 458 457
+usemtl Leaf_Dark
+f 460 461 457
+usemtl Leaf_Dark
+f 458 459 462
+usemtl Leaf_Dark
+f 458 462 461
+usemtl Leaf_Dark
+f 462 459 458
+usemtl Leaf_Dark
+f 461 462 458
+usemtl Leaf_Main
+f 460 461 464
+usemtl Leaf_Main
+f 460 464 463
+usemtl Leaf_Main
+f 464 461 460
+usemtl Leaf_Main
+f 463 464 460
+usemtl Leaf_Main
+f 461 462 465
+usemtl Leaf_Main
+f 461 465 464
+usemtl Leaf_Main
+f 465 462 461
+usemtl Leaf_Main
+f 464 465 461
+usemtl Leaf_Main
+f 463 464 467
+usemtl Leaf_Main
+f 463 467 466
+usemtl Leaf_Main
+f 467 464 463
+usemtl Leaf_Main
+f 466 467 463
+usemtl Leaf_Main
+f 464 465 468
+usemtl Leaf_Main
+f 464 468 467
+usemtl Leaf_Main
+f 468 465 464
+usemtl Leaf_Main
+f 467 468 464
+usemtl Leaf_Main
+f 466 467 470
+usemtl Leaf_Main
+f 466 470 469
+usemtl Leaf_Main
+f 470 467 466
+usemtl Leaf_Main
+f 469 470 466
+usemtl Leaf_Main
+f 467 468 471
+usemtl Leaf_Main
+f 467 471 470
+usemtl Leaf_Main
+f 471 468 467
+usemtl Leaf_Main
+f 470 471 467
+usemtl Leaf_Main
+f 469 470 473
+usemtl Leaf_Main
+f 469 473 472
+usemtl Leaf_Main
+f 473 470 469
+usemtl Leaf_Main
+f 472 473 469
+usemtl Leaf_Main
+f 470 471 474
+usemtl Leaf_Main
+f 470 474 473
+usemtl Leaf_Main
+f 474 471 470
+usemtl Leaf_Main
+f 473 474 470
+usemtl Leaf_Main
+f 472 473 476
+usemtl Leaf_Main
+f 472 476 475
+usemtl Leaf_Main
+f 476 473 472
+usemtl Leaf_Main
+f 475 476 472
+usemtl Leaf_Main
+f 473 474 477
+usemtl Leaf_Main
+f 473 477 476
+usemtl Leaf_Main
+f 477 474 473
+usemtl Leaf_Main
+f 476 477 473
+usemtl Leaf_Main
+f 475 476 479
+usemtl Leaf_Main
+f 475 479 478
+usemtl Leaf_Main
+f 479 476 475
+usemtl Leaf_Main
+f 478 479 475
+usemtl Leaf_Main
+f 476 477 480
+usemtl Leaf_Main
+f 476 480 479
+usemtl Leaf_Main
+f 480 477 476
+usemtl Leaf_Main
+f 479 480 476
+usemtl Leaf_Light
+f 478 479 482
+usemtl Leaf_Light
+f 478 482 481
+usemtl Leaf_Light
+f 482 479 478
+usemtl Leaf_Light
+f 481 482 478
+usemtl Leaf_Light
+f 479 480 483
+usemtl Leaf_Light
+f 479 483 482
+usemtl Leaf_Light
+f 483 480 479
+usemtl Leaf_Light
+f 482 483 479
+usemtl Leaf_Light
+f 481 482 485
+usemtl Leaf_Light
+f 481 485 484
+usemtl Leaf_Light
+f 485 482 481
+usemtl Leaf_Light
+f 484 485 481
+usemtl Leaf_Light
+f 482 483 486
+usemtl Leaf_Light
+f 482 486 485
+usemtl Leaf_Light
+f 486 483 482
+usemtl Leaf_Light
+f 485 486 482
