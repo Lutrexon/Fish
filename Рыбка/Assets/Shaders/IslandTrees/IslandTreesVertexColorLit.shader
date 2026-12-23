@@ -16,7 +16,8 @@ Shader "IslandTrees/VertexColorLit"
         Pass
         {
             Name "ForwardLit"
-            Tags { "LightMode"="UniversalForward" }
+    Tags { "LightMode"="UniversalForward" }
+    Cull Off
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
