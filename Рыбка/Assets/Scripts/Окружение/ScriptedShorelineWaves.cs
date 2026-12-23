@@ -79,6 +79,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private float localXScale;
     private float localZScale;
     private float nextWaveUpdate;
+    private float времяВолн;
     private float builtGap = float.NaN;
     private float builtFade = float.NaN;
     private float builtClip = float.NaN;
@@ -229,6 +230,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         waveMesh.SetTriangles(triangles, 0, true);
         float maxWaveHeight = 0f;
         for (int i = 0; i < слоиВолн.Length; i++) maxWaveHeight += Mathf.Max(0f, слоиВолн[i].высотаВолны);
+        maxWaveHeight *= Mathf.Max(1f, множительВысотыШторма);
         waveMesh.bounds = new Bounds(new Vector3(0f, baseLocalY, 0f),
             new Vector3(1.02f, maxWaveHeight * 2f / Mathf.Abs(localHeightScale) + 0.2f, 1.02f));
         meshFilter.sharedMesh = waveMesh;
@@ -331,6 +333,10 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             Mathf.Infinity,
             Time.deltaTime);
 
+        float множительСкорости = Mathf.Lerp(1f, Mathf.Max(1f, множительСкоростиШторма), интенсивностьШторма);
+        float множительВысоты = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
+        времяВолн += Time.deltaTime * множительСкорости;
+
         // Inspector edits during Play rebuild the shoreline once, not every frame.
         if (!Mathf.Approximately(builtGap, смещениеВодыОтБерега) ||
             !Mathf.Approximately(builtFade, дальностьЗатуханияВолн) ||
@@ -345,7 +351,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         if (Time.time < nextWaveUpdate) return;
         nextWaveUpdate = Time.time + interval;
 
-        float time = Time.time;
         int count = vertices.Length;
         for (int i = 0; i < count; i++)
         {
@@ -357,12 +362,10 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             for (int w = 0; w < слоиВолн.Length; w++)
             {
                 WaveLayer layer = слоиВолн[w];
-                float скоростьШторма = Mathf.Lerp(1f, Mathf.Max(1f, множительСкоростиШторма), интенсивностьШторма);
-                float phase = basePhases[w][i] - layer.скоростьДвижения * скоростьШторма * time;
+                float phase = basePhases[w][i] - layer.скоростьДвижения * времяВолн;
                 float sine = Mathf.Sin(phase);
                 float cosine = Mathf.Cos(phase);
-                float усилениеВысоты = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
-                float высотаВолны = layer.высотаВолны * усилениеВысоты;
+                float высотаВолны = layer.высотаВолны * множительВысоты;
                 height += высотаВолны * sine;
                 float slope = высотаВолны * waveNumbers[w] * cosine;
                 slopeX += slope * waveDirections[w].x;
