@@ -449,7 +449,7 @@ public static class ГенераторНовыхДеревьев
             Cylinder(a, b, radiusA, radiusB, 6, BarkShade, BarkMid, BarkLight);
         }
 
-        private void Cylinder(Vector3 a, Vector3 b, float ra, float rb, int sides, Color dark, Color middle, Color light)
+        public void Cylinder(Vector3 a, Vector3 b, float ra, float rb, int sides, Color dark, Color middle, Color light)
         {
             Vector3 axis = (b - a).normalized;
             Vector3 tangent = Vector3.Cross(axis, Vector3.forward);
