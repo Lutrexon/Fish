@@ -65,9 +65,10 @@ Shader "IslandNature/VertexColorWind"
                 Varyings output;
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 half windMask = input.color.a;
-                float phase = _Time.y * _WindSpeed + dot(positionWS.xz, float2(0.73, 0.91));
-                positionWS.x += sin(phase + positionWS.y * 0.43) * _WindAmplitude * windMask;
-                positionWS.z += cos(phase * 0.83 + positionWS.y * 0.31) * (_WindAmplitude * 0.48) * windMask;
+                // Та же временная частота, что и у SNB_Grass: _Time.y * (2 * _WindTrunkSpeed).
+                float phase = _Time.y * (2.0 * _WindSpeed);
+                positionWS.x += sin(phase) * _WindAmplitude * windMask;
+                positionWS.z += windMask * ((_WindAmplitude * 0.5) * cos(phase));
 
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
