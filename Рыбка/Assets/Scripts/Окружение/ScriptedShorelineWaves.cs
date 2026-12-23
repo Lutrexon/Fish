@@ -12,36 +12,36 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     public struct WaveLayer
     {
         [Tooltip("Направление распространения волн по поверхности воды.")]
-        public Vector2 направлениеВолн;
+        [FormerlySerializedAs("direction")] public Vector2 направлениеВолн;
         [Min(0.1f), Tooltip("Расстояние между соседними гребнями волн, в метрах.")]
-        public float длинаВолны;
+        [FormerlySerializedAs("wavelength")] public float длинаВолны;
         [Min(0f), Tooltip("Амплитуда этого слоя волн, в метрах.")]
-        public float высотаВолны;
+        [FormerlySerializedAs("amplitude")] public float высотаВолны;
         [Min(0f), Tooltip("Скорость перемещения этого слоя волн.")]
-        public float скоростьДвижения;
+        [FormerlySerializedAs("speed")] public float скоростьДвижения;
         [Tooltip("Сдвигает рисунок волн относительно остальных слоёв.")]
-        public float сдвигФазы;
+        [FormerlySerializedAs("phaseOffset")] public float сдвигФазы;
     }
 
     [Header("Настройки берега")]
     [Tooltip("Terrain острова, по которому определяется линия берега.")]
-    [SerializeField] private Terrain рельефОстрова;
+    [SerializeField] [FormerlySerializedAs("islandTerrain")] private Terrain рельефОстрова;
     [SerializeField, Range(64, 256), Tooltip("Количество вершин сетки воды по каждой стороне. Выше значение — более точный край, но больше нагрузка.")]
-    private int детализацияСетки = 160;
+    [FormerlySerializedAs("gridResolution")] private int детализацияСетки = 160;
     [SerializeField, Min(0f), Tooltip("На каком расстоянии от края воды волны плавно набирают полную высоту. Метры.")]
-    private float дальностьЗатуханияВолн = 14f;
+    [FormerlySerializedAs("shoreFadeDistance")] private float дальностьЗатуханияВолн = 14f;
     [SerializeField, Min(0f), Tooltip("Насколько ниже уровня воды должна быть суша, чтобы считаться берегом. Метры.")]
-    private float порогОбрезкиПоВысоте = 0.04f;
+    [FormerlySerializedAs("shorelineClipOffset")] private float порогОбрезкиПоВысоте = 0.04f;
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
-    [SerializeField, Range(-10f, 10f)] private float смещениеВодыОтБерега = 1.5f;
+    [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
     [SerializeField, Range(10, 60), Tooltip("Сколько раз в секунду пересчитывается поверхность воды. Выше значение — плавнее движение, но больше нагрузка.")]
-    private int частотаОбновленияВолн = 30;
+    [FormerlySerializedAs("updatesPerSecond")] private int частотаОбновленияВолн = 30;
 
     [Header("Настройки волн")]
     [SerializeField, Min(0f), Tooltip("Общий множитель высоты всех слоёв волн. 1 — стандартная высота.")]
-    private float общаяВысотаВолн = 1f;
+    [FormerlySerializedAs("waveHeightMultiplier")] private float общаяВысотаВолн = 1f;
     [Tooltip("Несколько наложенных друг на друга волн с разной длиной, высотой и скоростью.")]
-    [SerializeField] private WaveLayer[] слоиВолн =
+    [SerializeField] [FormerlySerializedAs("waveLayers")] private WaveLayer[] слоиВолн =
     {
         new WaveLayer { направлениеВолн = new Vector2(0.82f, 0.57f), длинаВолны = 34f, высотаВолны = 0.20f, скоростьДвижения = 0.72f, сдвигФазы = 0f },
         new WaveLayer { направлениеВолн = new Vector2(-0.38f, 0.92f), длинаВолны = 19f, высотаВолны = 0.09f, скоростьДвижения = 1.08f, сдвигФазы = 1.7f },
