@@ -66,6 +66,7 @@ public static class ГенераторНовыхДеревьев
         СоздатьМодели();
         if (Shader.Find(ShaderName) == null) return;
         int replaced = ReplaceTerrainTrees();
+        ApplyIslandLighting();
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkAllScenesDirty();
         Debug.Log("Островные деревья назначены. Обновлено экземпляров Terrain: " + replaced +
@@ -250,6 +251,34 @@ public static class ГенераторНовыхДеревьев
         renderer.receiveShadows = true;
         renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
         renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+    }
+
+    [MenuItem("Инструменты/Остров/Деревья/3. Настроить мягкий солнечный свет и дымку")]
+    public static void ApplyIslandLighting()
+    {
+        // Мягкая небесная подсветка без почти чёрных провалов в тенях.
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = Hex("#B9D7E5");
+        RenderSettings.ambientEquatorColor = Hex("#C8D99B");
+        RenderSettings.ambientGroundColor = Hex("#8F8A68");
+        RenderSettings.ambientIntensity = 1.12f;
+
+        // Сохраняем бирюзовую атмосферу горизонта, но делаем переход светлее и мягче.
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogColor = Hex("#B9DCD7");
+        RenderSettings.fogStartDistance = 70f;
+        RenderSettings.fogEndDistance = 480f;
+
+        Light[] lights = Resources.FindObjectsOfTypeAll<Light>();
+        foreach (Light light in lights)
+        {
+            if (light == null || !light.gameObject.scene.IsValid() || light.type != LightType.Directional) continue;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.72f;
+            EditorUtility.SetDirty(light);
+        }
+        Debug.Log("Применены мягкий трёхцветный ambient, светлая морская дымка и мягкие тени. Настройки Volume/Post Processing не менялись.");
     }
 
     private static int ReplaceTerrainTrees()
