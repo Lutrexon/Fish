@@ -17,6 +17,18 @@ public class Poplavok : MonoBehaviour
     public bool Клев= false;
     public bool КлевоеМесто = false;
 
+    [Header("Следование за волнами")]
+    [SerializeField, Min(0f), Tooltip("Небольшое смещение поплавка над поверхностью воды.")]
+    private float смещениеНадВодой = 0.05f;
+    [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
+    private float плавностьСледованияЗаВолной = 0.14f;
+    [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
+    private float максимальнаяСкоростьСледования = 8f;
+
+    private ScriptedShorelineWaves источникВолн;
+    private bool находитсяНаВоде;
+    private float скоростьПоВертикали;
+
 
 
     void Awake()
@@ -29,6 +41,10 @@ public class Poplavok : MonoBehaviour
             if (палка != null)
                 удочкаСсылка = палка.GetComponent<Удочка>();
         }
+
+        if (rb == null)
+            rb = GetComponent<Rigidbody>();
+        источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
 
         // ---- поиск наблюдателя ----
         моделлер = FindObjectOfType<МоделлерЛовли>();
@@ -67,6 +83,47 @@ public class Poplavok : MonoBehaviour
 
     }
 
+    void FixedUpdate()
+    {
+        ОбновитьПоложениеПоВолнам();
+    }
+
+    private void ОбновитьПоложениеПоВолнам()
+    {
+        if (!находитсяНаВоде || Клев || КлевоеМесто || удочкаСсылка == null || !удочкаСсылка.заброшено)
+            return;
+
+        if (источникВолн == null)
+            источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
+        if (источникВолн == null)
+            return;
+
+        Transform цель = удочкаСсылка.поплавокTransform != null
+            ? удочкаСсылка.поплавокTransform
+            : transform;
+        Rigidbody физика = удочкаСсылка.поплавокRb != null
+            ? удочкаСсылка.поплавокRb
+            : rb;
+        if (физика == null || !физика.isKinematic)
+            return;
+
+        if (!источникВолн.TryGetSurfaceHeight(цель.position, out float высотаВоды))
+            return;
+
+        float целеваяВысота = высотаВоды + смещениеНадВодой;
+        float новаяВысота = Mathf.SmoothDamp(
+            физика.position.y,
+            целеваяВысота,
+            ref скоростьПоВертикали,
+            Mathf.Max(0.03f, плавностьСледованияЗаВолной),
+            Mathf.Max(0.1f, максимальнаяСкоростьСледования),
+            Time.fixedDeltaTime);
+
+        Vector3 новаяПозиция = физика.position;
+        новаяПозиция.y = новаяВысота;
+        физика.MovePosition(новаяПозиция);
+    }
+
     void Update()
     {
        
@@ -95,6 +152,8 @@ public class Poplavok : MonoBehaviour
 
         if (other.CompareTag("КлевоеМесто") && !КлевоеМесто)
         {
+            находитсяНаВоде = false;
+            скоростьПоВертикали = 0f;
             КлевоеМесто = true;
 
             стрелка.SetActive(true);
@@ -155,6 +214,8 @@ public class Poplavok : MonoBehaviour
 
         if (other.CompareTag("Пол"))
         {
+            находитсяНаВоде = false;
+            скоростьПоВертикали = 0f;
          
             
             // --- физика ---
@@ -201,6 +262,8 @@ public class Poplavok : MonoBehaviour
 
     private void ОбработатьВходВВоду()
     {
+        находитсяНаВоде = true;
+        скоростьПоВертикали = 0f;
         стрелка.SetActive(true);
         if (удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
@@ -277,6 +340,8 @@ public class Poplavok : MonoBehaviour
     }
     public void OnDisable()
     {
+        находитсяНаВоде = false;
+        скоростьПоВертикали = 0f;
         Слайдер.SetActive(false);
         стрелка.SetActive(false);
         Интерфейс.SetActive(false);
