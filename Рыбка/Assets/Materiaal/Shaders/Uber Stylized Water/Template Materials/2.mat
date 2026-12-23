@@ -250,7 +250,7 @@ Material:
     - _ENABLEWAVE: 1
     - _ENABLE_UNDERWATERLAYER: 0
     - _ENVIRONMENTREFLECTIONS_OFF: 1
-    - _Enable_Intersection: 0
+    - _Enable_Intersection: 1
     - _Enable_SurfaceFoam: 1
     - _FarColorDistance: 20
     - _FarColorMaskHardness: 10
