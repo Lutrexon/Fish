@@ -304,11 +304,13 @@ public static class ГенераторНовыхДеревьев
                 if (!remap.TryGetValue(instance.prototypeIndex, out int[] target)) continue;
                 int variant = Mathf.Clamp(Mathf.FloorToInt(Hash01(instance.position.x, instance.position.z, instance.prototypeIndex) * target[1]), 0, target[1] - 1);
                 instance.prototypeIndex = target[0] + variant;
-                // Новая ель стройнее и ниже исходного пакового дерева.
-                if (oldPrototypes[Array.FindIndex(oldPrototypes, p => p.prefab != null && p.prefab.name.ToLowerInvariant().Contains("tree_02"))].prefab != null &&
-                    instance.prototypeIndex >= target[0] && instance.prototypeIndex < target[0] + target[1] && target[1] > 0)
+                // Сохраняем исходную посадку, но делаем хвойные деревья компактнее.
+                string sourceName = oldPrototypes[instance.prototypeIndex].prefab != null
+                    ? oldPrototypes[instance.prototypeIndex].prefab.name.ToLowerInvariant() : "";
+                if (sourceName.Contains("tree_02") || sourceName.Contains("pine") || sourceName.Contains("conifer") || sourceName.Contains("ель"))
                 {
-                    // Размер масштабируется только при первой замене: исходный prototype после этого исчезает.
+                    instance.widthScale *= 0.82f;
+                    instance.heightScale *= 0.82f;
                 }
                 instances[i] = instance;
             }
