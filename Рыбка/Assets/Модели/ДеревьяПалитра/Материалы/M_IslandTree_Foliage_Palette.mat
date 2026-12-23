@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _AmbientLift: 0.32
+    - _AmbientLift: 0.287
     - _Metallic: 0
     - _Smoothness: 0.08
-    - _WarmRimStrength: 0.16
+    - _WarmRimStrength: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _WarmRimColor: {r: 0.95686275, g: 0.78039217, b: 0.5411765, a: 1}
+    - _WarmRimColor: {r: 0.38555595, g: 0.32850748, b: 0.69182384, a: 1}
   m_BuildTextureStacks: []
