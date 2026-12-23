@@ -99,9 +99,6 @@ public class Poplavok : MonoBehaviour
         if (источникВолн == null)
             return;
 
-        Transform цель = удочкаСсылка.поплавокTransform != null
-            ? удочкаСсылка.поплавокTransform
-            : transform;
         Rigidbody физика = удочкаСсылка.поплавокRb != null
             ? удочкаСсылка.поплавокRb
             : rb;
