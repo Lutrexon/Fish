@@ -19,6 +19,8 @@ public class СлотМеню : MonoBehaviour
             число = эл.цена;
             элемент = эл;
             иконка.sprite = эл.предмет.иконка;
+            иконка.color = эл.неПродаётся ? new Color(1f, 0.62f, 0.78f, 1f) : Color.white;
+            иконка.color = эл.неПродаётся ? new Color(1f, 0.62f, 0.78f, 1f) : Color.white;
         }
         else
         {
