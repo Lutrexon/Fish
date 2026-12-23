@@ -264,23 +264,23 @@ public class Poplavok : MonoBehaviour
     {
         находитсяНаВоде = true;
         скоростьПоВертикали = 0f;
-        ИсключитьИзСтороннейПлавучести(удочкаСсылка != null ? удочкаСсылка.поплавокRb : rb);
+        Rigidbody телоПоплавка = удочкаСсылка != null ? удочкаСсылка.поплавокRb : rb;
+        ИсключитьИзСтороннейПлавучести(телоПоплавка);
         стрелка.SetActive(true);
         if (удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
 
         // --- физика ---
-        Rigidbody rb = удочкаСсылка.поплавокRb;
-        if (rb != null)
+        if (телоПоплавка != null)
         {
             if (Клев == false)
             {
                 ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Бульк", transform.position);
 
-                rb.velocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-                rb.useGravity = false;
-                rb.isKinematic = true;
+                телоПоплавка.velocity = Vector3.zero;
+                телоПоплавка.angularVelocity = Vector3.zero;
+                телоПоплавка.useGravity = false;
+                телоПоплавка.isKinematic = true;
             }
 
             if (удочкаСсылка.joint != null)
