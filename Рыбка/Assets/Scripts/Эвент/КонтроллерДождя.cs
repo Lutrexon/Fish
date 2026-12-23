@@ -26,6 +26,10 @@ public class КонтроллерДождя : MonoBehaviour
 
     private ColorAdjustments colorAdjustments;
 
+    [Header("🌊 Волны во время дождя")]
+    [Tooltip("Можно назначить вручную. Если не назначено, контроллер найдёт ScriptedShorelineWaves автоматически.")]
+    public ScriptedShorelineWaves волны;
+
     [Header("☁️ Тучи (Particles)")]
     public ParticleSystem тучи;
     [Tooltip("Максимальная интенсивность туч")]
@@ -40,6 +44,9 @@ public class КонтроллерДождя : MonoBehaviour
 
     void Awake()
     {
+        if (волны == null)
+            волны = FindObjectOfType<ScriptedShorelineWaves>();
+
         if (!globalVolume.profile.TryGet(out colorAdjustments))
         {
             Debug.LogError("Color Adjustments не найден в Global Volume");
@@ -62,6 +69,11 @@ public class КонтроллерДождя : MonoBehaviour
 
     public void Включить()
     {
+        if (волны == null)
+            волны = FindObjectOfType<ScriptedShorelineWaves>();
+        if (волны != null)
+            волны.УстановитьШторм(true);
+
         дождьGO.SetActive(true);
         частицы.Play();
 
@@ -80,6 +92,11 @@ public class КонтроллерДождя : MonoBehaviour
 
     public void Выключить()
     {
+        if (волны == null)
+            волны = FindObjectOfType<ScriptedShorelineWaves>();
+        if (волны != null)
+            волны.УстановитьШторм(false);
+
         if (частицы != null)
             частицы.Stop();
 
