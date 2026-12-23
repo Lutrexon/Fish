@@ -14,7 +14,7 @@ public class ТаскВытягивания : MonoBehaviour
     [Tooltip("Небольшое окно, чтобы движение мыши ощущалось естественно.")]
     [Range(0f, 0.5f)] public float допускПаузы = 0.12f;
 
-    private float стартовыйУголX, стартовыйУголY;
+    private float предыдущийУголX, предыдущийУголY;
     private float прогрессВверх, прогрессВниз, прогрессВлево, прогрессВправо;
     private float паузаВверх, паузаВниз, паузаВлево, паузаВправо;
     private bool выполненоВверх, выполненоВниз, выполненоВлево, выполненоВправо;
@@ -28,21 +28,32 @@ public class ТаскВытягивания : MonoBehaviour
     private void Update()
     {
         if (playerCamera == null) return;
-        float dx = Mathf.DeltaAngle(стартовыйУголX, playerCamera.transform.eulerAngles.x);
-        float dy = Mathf.DeltaAngle(стартовыйУголY, playerCamera.transform.eulerAngles.y);
-        ОбновитьНаправление(dx <= -уголВверх, ref прогрессВверх, ref паузаВверх, ref выполненоВверх);
-        ОбновитьНаправление(dx >= уголВниз, ref прогрессВниз, ref паузаВниз, ref выполненоВниз);
-        ОбновитьНаправление(dy <= -уголПоворота, ref прогрессВлево, ref паузаВлево, ref выполненоВлево);
-        ОбновитьНаправление(dy >= уголПоворота, ref прогрессВправо, ref паузаВправо, ref выполненоВправо);
+
+        float текущийX = playerCamera.transform.eulerAngles.x;
+        float текущийY = playerCamera.transform.eulerAngles.y;
+        float deltaX = Mathf.DeltaAngle(предыдущийУголX, текущийX);
+        float deltaY = Mathf.DeltaAngle(предыдущийУголY, текущийY);
+        предыдущийУголX = текущийX;
+        предыдущийУголY = текущийY;
+
+        // Считаем именно новое движение камеры после появления задания,
+        // а не её абсолютный угол. Поэтому повторное задание в том же
+        // направлении не ломается из-за того, что камера уже была повёрнута.
+        ОбновитьНаправление(deltaX < -0.01f, -deltaX, уголВверх, ref прогрессВверх, ref паузаВверх, ref выполненоВверх);
+        ОбновитьНаправление(deltaX > 0.01f, deltaX, уголВниз, ref прогрессВниз, ref паузаВниз, ref выполненоВниз);
+        ОбновитьНаправление(deltaY < -0.01f, -deltaY, уголПоворота, ref прогрессВлево, ref паузаВлево, ref выполненоВлево);
+        ОбновитьНаправление(deltaY > 0.01f, deltaY, уголПоворота, ref прогрессВправо, ref паузаВправо, ref выполненоВправо);
     }
 
-    private void ОбновитьНаправление(bool заПорогом, ref float прогресс, ref float пауза, ref bool готово)
+    private void ОбновитьНаправление(bool нужноеДвижение, float величинаДвижения, float порогУгла,
+        ref float прогресс, ref float пауза, ref bool готово)
     {
         if (готово) return;
-        if (заПорогом)
+
+        if (нужноеДвижение)
         {
             пауза = 0f;
-            прогресс += Time.deltaTime;
+            прогресс += величинаДвижения / Mathf.Max(порогУгла, 0.01f) * Time.deltaTime;
             if (прогресс >= времяУдержания) готово = true;
         }
         else
@@ -75,8 +86,9 @@ public class ТаскВытягивания : MonoBehaviour
     {
         if (playerCamera == null) playerCamera = Camera.main;
         if (playerCamera == null) return;
-        стартовыйУголX = playerCamera.transform.eulerAngles.x;
-        стартовыйУголY = playerCamera.transform.eulerAngles.y;
+
+        предыдущийУголX = playerCamera.transform.eulerAngles.x;
+        предыдущийУголY = playerCamera.transform.eulerAngles.y;
         прогрессВверх = прогрессВниз = прогрессВлево = прогрессВправо = 0f;
         паузаВверх = паузаВниз = паузаВлево = паузаВправо = 0f;
         выполненоВверх = выполненоВниз = выполненоВлево = выполненоВправо = false;
