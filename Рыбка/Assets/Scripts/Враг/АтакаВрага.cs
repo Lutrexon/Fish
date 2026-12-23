@@ -15,9 +15,9 @@ public class АтакаВрага : MonoBehaviour
     public float кулдаунАтаки = 1.2f;
     public void АтаковатьИгрока()
     {
-        StartCoroutine(Атаковать());
-
-
+        if (атакует || ДВрага == null || ДВрага.animator == null)
+            return;
+        корутинаАтаки = StartCoroutine(Атаковать());
     }
     IEnumerator Атаковать()
     {
@@ -61,6 +61,7 @@ public class АтакаВрага : MonoBehaviour
         // 🔥 ГАРАНТИРОВАННЫЙ ВЫХОД
         атакует = false;
         таймерКулдауна = кулдаунАтаки;
+        корутинаАтаки = null;
 
         if (ДВрага.игрок == null)
         {
