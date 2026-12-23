@@ -119,7 +119,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
         for (int i = 0; i < plantCount; i++)
         {
             float angle = (i * 137.507764f + NextFloat(random, -7f, 7f)) * Mathf.Deg2Rad;
-            float edgeDistance = FindShoreDistance(terrain, center, angle, sizeX, sizeZ, contourTolerance);
+            float edgeDistance = FindShoreDistance(terrain, center, angle, sizeX, sizeZ, mainWaterHeight, contourTolerance);
             if (edgeDistance <= 0f)
                 continue;
 
@@ -197,7 +197,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
         return result;
     }
 
-    private static float FindShoreDistance(Terrain terrain, Vector3 center, float angle, float sizeX, float sizeZ, float tolerance)
+    private static float FindShoreDistance(Terrain terrain, Vector3 center, float angle, float sizeX, float sizeZ, float waterLevel, float tolerance)
     {
         float cos = Mathf.Cos(angle);
         float sin = Mathf.Sin(angle);
@@ -216,7 +216,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
             float z = center.z + sin * distance;
             float worldHeight = terrain.SampleHeight(new Vector3(x, terrain.transform.position.y, z)) + terrain.transform.position.y;
 
-            if (worldHeight >= 0f + tolerance)
+            if (worldHeight >= waterLevel - tolerance)
             {
                 wasAboveWater = true;
                 lastAboveDistance = distance;
