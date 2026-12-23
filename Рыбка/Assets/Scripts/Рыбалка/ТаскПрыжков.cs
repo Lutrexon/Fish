@@ -7,7 +7,7 @@ public class ТаскПрыжков : MonoBehaviour
 
     public СистемаМастера система;
     public ТаскНаправлений таск;
-    public int нужноеКолВоПрыжков = 3;
+    public int нужноеКолВоПрыжков = 2;
     public int сделаноПрыжков = 0;
 
     public void ШтрафПоВремени()
