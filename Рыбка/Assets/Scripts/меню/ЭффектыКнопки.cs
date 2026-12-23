@@ -18,23 +18,19 @@ public class ЭффектыКнопки : MonoBehaviour, IPointerEnterHandler, I
         }
     }
 
-    // В торговых меню звук клика отключён: там его заменяют
-    // звуки успешной покупки/продажи или отказа.
+    // В торговых меню звук клика заменяется звуком покупки/продажи или отказа.
     public void OnPointerClick(PointerEventData eventData)
     {
         if (GetComponentInParent<ИнвентарьМенюПродавец>() != null ||
-            GetComponentInParent<ИнвентарьМенюПокупатель>() != null)
+            GetComponentInParent<ИнвентарьМенюПокупатель>() != null ||
+            GetComponentInParent<ИнвентарьМенюМагазин>() != null)
         {
             return;
         }
 
         if (Юай)
-        {
             ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("НажалиКнопку");
-        }
         else
-        {
             ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("Нажатие");
-        }
     }
 }
