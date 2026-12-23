@@ -47326,9 +47326,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   islandTerrain: {fileID: 458818314}
-  gridResolution: 320
-  shoreFadeDistance: 22
+  gridResolution: 160
+  shoreFadeDistance: 14
   shorelineClipOffset: 0.04
+  shorelineWaterGap: 1.5
+  updatesPerSecond: 30
   waveHeightMultiplier: 1
   waveLayers:
   - direction: {x: 0.82, y: 0.57}
