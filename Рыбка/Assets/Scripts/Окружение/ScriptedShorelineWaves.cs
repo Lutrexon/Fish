@@ -28,6 +28,8 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [SerializeField, Range(64, 512)] private int gridResolution = 320;
     [SerializeField, Min(0.1f)] private float shoreFadeDistance = 22f;
     [SerializeField, Min(0f)] private float shorelineClipOffset = 0.04f;
+    [Tooltip("Дополнительное расстояние от контура суши до края воды в метрах. 0 — вода подходит максимально близко к рассчитанной линии берега.")]
+    [SerializeField, Min(0f)] private float shorelineWaterGap = 0f;
 
     [Header("Сила волн")]
     [SerializeField, Min(0f)] private float waveHeightMultiplier = 1f;
@@ -183,10 +185,26 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
                 if (landMask[a] || landMask[b] || landMask[c] || landMask[d])
                     continue;
 
+                // Optional horizontal inset from the detected dry-land contour.
+                if (shorelineWaterGap > 0f &&
+                    (distanceToLand[a] < shorelineWaterGap ||
+                     distanceToLand[b] < shorelineWaterGap ||
+                     distanceToLand[c] < shorelineWaterGap ||
+                     distanceToLand[d] < shorelineWaterGap))
+                    continue;
+
                 float centerX = (worldXZ[a].x + worldXZ[b].x + worldXZ[c].x + worldXZ[d].x) * 0.25f;
                 float centerZ = (worldXZ[a].y + worldXZ[b].y + worldXZ[c].y + worldXZ[d].y) * 0.25f;
                 if (IsDryLand(centerX, centerZ, terrainPosition, terrainScale, terrainSize, terrainData))
                     continue;
+
+                if (shorelineWaterGap > 0f)
+                {
+                    float centerDistance = (distanceToLand[a] + distanceToLand[b] +
+                                            distanceToLand[c] + distanceToLand[d]) * 0.25f;
+                    if (centerDistance < shorelineWaterGap)
+                        continue;
+                }
 
                 // Winding matches the top face of the original Unity cube.
                 triangles.Add(a);
