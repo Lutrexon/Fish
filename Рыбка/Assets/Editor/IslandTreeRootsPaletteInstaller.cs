@@ -42,31 +42,31 @@ public static class IslandTreeRootsPaletteInstaller
         EnsureFolder(MeshFolder);
         EnsureFolder(MaterialFolder);
 
-        // Resolve and validate BOTH prefabs before writing either one.
-        TreeTarget broadleaf = PrepareTarget("Дерево_Островное", false, .96f, .46f, .23f);
-        TreeTarget pine = PrepareTarget("Ель_Островная", true, .62f, .34f, .17f);
-
-        Material bark = CreateOrUpdateMaterial("M_IslandTree_Bark_Palette", shader,
-            new Color32(255, 255, 255, 255), 0f, .20f, .10f);
-        Material foliage = CreateOrUpdateMaterial("M_IslandTree_Foliage_Palette", shader,
-            new Color32(255, 255, 255, 255), 0f, .16f, .16f);
-
+        TreeTarget broadleaf = null;
+        TreeTarget pine = null;
         try
         {
+            // Resolve and validate BOTH prefabs before writing either one.
+            broadleaf = PrepareTarget("Дерево_Островное", false, .96f, .46f, .23f);
+            pine = PrepareTarget("Ель_Островная", true, .62f, .34f, .17f);
+
+            Material bark = CreateOrUpdateMaterial("M_IslandTree_Bark_Palette", shader,
+                new Color32(255, 255, 255, 255), 0f, .20f, .10f);
+            Material foliage = CreateOrUpdateMaterial("M_IslandTree_Foliage_Palette", shader,
+                new Color32(255, 255, 255, 255), 0f, .16f, .16f);
+
             ApplyToTarget(broadleaf, bark, foliage);
             ApplyToTarget(pine, bark, foliage);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[IslandTrees] Добавлены отдельные корни и обновлены Vertex Colors. Исходная геометрия крон и ветвей не пересоздавалась; исходные Mesh assets не перезаписывались.");
             EditorUtility.DisplayDialog("Готово",
-                "Для двух существующих префабов добавлены корни и применена палитра.
-Кроны и ветви сохранены из исходных мешей.
-Сцена, Terrain, Lighting и список префабов не изменялись.", "OK");
+                "Для двух существующих префабов добавлены корни и применена палитра.\\nКроны и ветви сохранены из исходных мешей.\\nСцена, Terrain, Lighting и список префабов не изменялись.", "OK");
         }
         finally
         {
-            if (broadleaf.Contents != null) PrefabUtility.UnloadPrefabContents(broadleaf.Contents);
-            if (pine.Contents != null) PrefabUtility.UnloadPrefabContents(pine.Contents);
+            if (broadleaf != null && broadleaf.Contents != null) PrefabUtility.UnloadPrefabContents(broadleaf.Contents);
+            if (pine != null && pine.Contents != null) PrefabUtility.UnloadPrefabContents(pine.Contents);
         }
     }
 
