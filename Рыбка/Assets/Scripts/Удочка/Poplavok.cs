@@ -18,16 +18,15 @@ public class Poplavok : MonoBehaviour
     public bool КлевоеМесто = false;
 
     [Header("Следование за волнами")]
-    [SerializeField, Range(0f, 0.4f), Tooltip("Насколько центр поплавка погружён ниже поверхности воды.")]
-    private float глубинаПогружения = 0.22f;
+    [SerializeField, Min(0f), Tooltip("Небольшое смещение поплавка над поверхностью воды.")]
+    private float смещениеНадВодой = 0.05f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
-    private float плавностьСледованияЗаВолной = 0.2f;
+    private float плавностьСледованияЗаВолной = 0.14f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
-    private float максимальнаяСкоростьСледования = 3.5f;
+    private float максимальнаяСкоростьСледования = 8f;
 
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
-    private bool находилсяВВодеДоВхода;
     private float скоростьПоВертикали;
 
 
@@ -99,29 +98,19 @@ public class Poplavok : MonoBehaviour
         if (источникВолн == null)
             return;
 
+        Transform цель = удочкаСсылка.поплавокTransform != null
+            ? удочкаСсылка.поплавокTransform
+            : transform;
         Rigidbody физика = удочкаСсылка.поплавокRb != null
             ? удочкаСсылка.поплавокRb
             : rb;
-        if (физика == null)
+        if (физика == null || !физика.isKinematic)
             return;
 
-        // В обычном режиме поплавок остаётся под управлением поверхности воды.
-        // Не даём случайному переключению Rigidbody вернуть гравитационное падение.
-        if (!физика.isKinematic && !Клев)
-        {
-            физика.velocity = Vector3.zero;
-            физика.angularVelocity = Vector3.zero;
-            физика.useGravity = false;
-            физика.isKinematic = true;
-        }
-
-        if (!физика.isKinematic)
+        if (!источникВолн.TryGetSurfaceHeight(цель.position, out float высотаВоды))
             return;
 
-        if (!источникВолн.TryGetSurfaceHeight(физика.position, out float высотаВоды))
-            return;
-
-        float целеваяВысота = высотаВоды - глубинаПогружения;
+        float целеваяВысота = высотаВоды + смещениеНадВодой;
         float новаяВысота = Mathf.SmoothDamp(
             физика.position.y,
             целеваяВысота,
@@ -273,28 +262,24 @@ public class Poplavok : MonoBehaviour
 
     private void ОбработатьВходВВоду()
     {
-        находилсяВВодеДоВхода = находитсяНаВоде;
         находитсяНаВоде = true;
         скоростьПоВертикали = 0f;
-        Rigidbody телоПоплавка = удочкаСсылка != null ? удочкаСсылка.поплавокRb : rb;
-        ИсключитьИзСтороннейПлавучести(телоПоплавка);
         стрелка.SetActive(true);
         if (удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
 
         // --- физика ---
-        if (телоПоплавка != null)
+        Rigidbody rb = удочкаСсылка.поплавокRb;
+        if (rb != null)
         {
             if (Клев == false)
             {
-                // Несколько водных триггеров могут пересекаться: звук входа нужен один раз.
-                if (!находилсяВВодеДоВхода)
-                    ЗвуковойЭфект.Instance?.ПроигратьЗвук3Д("Бульк", transform.position);
+                ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Бульк", transform.position);
 
-                телоПоплавка.velocity = Vector3.zero;
-                телоПоплавка.angularVelocity = Vector3.zero;
-                телоПоплавка.useGravity = false;
-                телоПоплавка.isKinematic = true;
+                rb.velocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.useGravity = false;
+                rb.isKinematic = true;
             }
 
             if (удочкаСсылка.joint != null)
@@ -303,26 +288,15 @@ public class Poplavok : MonoBehaviour
                 удочкаСсылка.joint = null;
             }
 
-            // Не поднимаем поплавок при входе в воду: высоту задаёт только сетка волн.
+            Vector3 pos = rb.position;
+            pos.y += 0.05f;
+            удочкаСсылка.поплавокTransform.position = pos;
         }
       
         удочкаСсылка.столкнулсяСЗемлей = true;
       
         // ---- старт ловли ----
         моделлер?.НачатьЛовлю();
-    }
-
-    private void ИсключитьИзСтороннейПлавучести(Rigidbody body)
-    {
-        if (body == null) return;
-
-        // Поплавком управляет только ScriptedShorelineWaves, без конкурирующих сил WaterGravity.
-        foreach (var water in FindObjectsOfType<WaterGravity>())
-        {
-            if (water == null || water.tagSettings == null) continue;
-            foreach (var setting in water.tagSettings)
-                setting.objectsInWater.Remove(body);
-        }
     }
 
     public void ДергнутьВнизВверх(float сила = 0.2f, int колВверхВниз = 3, float интервал = 0.2f, System.Action поЗавершении = null)
