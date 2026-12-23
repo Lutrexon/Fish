@@ -214,7 +214,7 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
         {
             float x = center.x + cos * distance;
             float z = center.z + sin * distance;
-            float worldHeight = terrain.SampleHeight(new Vector3(x, terrain.transform.position.y, z)) + terrain.transform.position.y;
+            float u = Mathf.Clamp01((x - terrain.transform.position.x) / sizeX);\n            float v = Mathf.Clamp01((z - terrain.transform.position.z) / sizeZ);\n            float worldHeight = terrain.transform.position.y + terrain.terrainData.GetInterpolatedHeight(u, v) * terrain.transform.lossyScale.y;
 
             if (worldHeight >= waterLevel - tolerance)
             {
