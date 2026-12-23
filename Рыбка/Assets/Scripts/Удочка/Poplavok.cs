@@ -18,15 +18,16 @@ public class Poplavok : MonoBehaviour
     public bool КлевоеМесто = false;
 
     [Header("Следование за волнами")]
-    [SerializeField, Range(0f, 0.3f), Tooltip("Насколько центр поплавка погружён ниже поверхности воды.")]
-    private float глубинаПогружения = 0.08f;
+    [SerializeField, Range(0f, 0.4f), Tooltip("Насколько центр поплавка погружён ниже поверхности воды.")]
+    private float глубинаПогружения = 0.14f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
-    private float плавностьСледованияЗаВолной = 0.14f;
+    private float плавностьСледованияЗаВолной = 0.2f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
-    private float максимальнаяСкоростьСледования = 8f;
+    private float максимальнаяСкоростьСледования = 3.5f;
 
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
+    private bool находилсяВВодеДоВхода;
     private float скоростьПоВертикали;
 
 
@@ -98,16 +99,26 @@ public class Poplavok : MonoBehaviour
         if (источникВолн == null)
             return;
 
-        Transform цель = удочкаСсылка.поплавокTransform != null
-            ? удочкаСсылка.поплавокTransform
-            : transform;
         Rigidbody физика = удочкаСсылка.поплавокRb != null
             ? удочкаСсылка.поплавокRb
             : rb;
-        if (физика == null || !физика.isKinematic)
+        if (физика == null)
             return;
 
-        if (!источникВолн.TryGetSurfaceHeight(цель.position, out float высотаВоды))
+        // В обычном режиме поплавок остаётся под управлением поверхности воды.
+        // Не даём случайному переключению Rigidbody вернуть гравитационное падение.
+        if (!физика.isKinematic && !Клев)
+        {
+            физика.velocity = Vector3.zero;
+            физика.angularVelocity = Vector3.zero;
+            физика.useGravity = false;
+            физика.isKinematic = true;
+        }
+
+        if (!физика.isKinematic)
+            return;
+
+        if (!источникВолн.TryGetSurfaceHeight(физика.position, out float высотаВоды))
             return;
 
         float целеваяВысота = высотаВоды - глубинаПогружения;
@@ -262,6 +273,7 @@ public class Poplavok : MonoBehaviour
 
     private void ОбработатьВходВВоду()
     {
+        находилсяВВодеДоВхода = находитсяНаВоде;
         находитсяНаВоде = true;
         скоростьПоВертикали = 0f;
         Rigidbody телоПоплавка = удочкаСсылка != null ? удочкаСсылка.поплавокRb : rb;
@@ -275,7 +287,9 @@ public class Poplavok : MonoBehaviour
         {
             if (Клев == false)
             {
-                ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Бульк", transform.position);
+                // Несколько водных триггеров могут пересекаться: звук входа нужен один раз.
+                if (!находилсяВВодеДоВхода)
+                    ЗвуковойЭфект.Instance?.ПроигратьЗвук3Д("Бульк", transform.position);
 
                 телоПоплавка.velocity = Vector3.zero;
                 телоПоплавка.angularVelocity = Vector3.zero;
