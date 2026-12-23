@@ -361,7 +361,7 @@ Material:
     - _Specular_Spread: 0
     - _Specular_Strength: 50
     - _SrcBlend: 5
-    - _SurfFoam_AlphaBlend: 0
+    - _SurfFoam_AlphaBlend: 0.317
     - _SurfFoam_Edge: 0.053
     - _SurfFoam_EdgeSmooth: 0.109
     - _SurfFoam_Scale: 2
