@@ -12,7 +12,6 @@ public class ЭлементИнвентаря
     public float МинРазмер;
     public float МаксРазмер;
     public float Урон;
-    public bool неПродаётся;
 
     public ЭлементИнвентаря(Предмет предмет, int количество,
         float вес = 0f, float цена = 0f,

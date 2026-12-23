@@ -54,13 +54,6 @@ public class ИнвентарьМенюПродавец : MonoBehaviour
     }
     private void OnEnable()
     {
-        // Индикатор ошибки не должен перехватывать наведение и клики по товарам.
-        if (картинкаОшибка != null)
-        {
-            картинкаОшибка.raycastTarget = false;
-            картинкаОшибка.gameObject.SetActive(false);
-        }
-
         СоздатьСлоты();
     }
     private void OnDisable()

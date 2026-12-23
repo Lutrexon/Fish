@@ -49,6 +49,35 @@ public class PlayerMovment : MonoBehaviour
 
     private bool jumped;
 
+    [Header("Счётчик прыжков")]
+    [SerializeField] private bool показыватьСчётчикПрыжков = true;
+    [SerializeField] private int размерТекстаСчётчика = 22;
+    [SerializeField] private Vector2 позицияСчётчика = new Vector2(24f, 24f);
+    private int количествоПрыжков;
+
+    public int КоличествоПрыжков => количествоПрыжков;
+
+    void OnGUI()
+    {
+        if (!показыватьСчётчикПрыжков)
+            return;
+
+        GUIStyle style = new GUIStyle(GUI.skin.label);
+        style.fontSize = Mathf.Max(12, размерТекстаСчётчика);
+        style.fontStyle = FontStyle.Bold;
+        style.normal.textColor = Color.white;
+        style.padding = new RectOffset(10, 10, 6, 6);
+
+        string текст = "ПРЫЖКИ: " + количествоПрыжков;
+        Vector2 размер = style.CalcSize(new GUIContent(текст));
+        Rect фон = new Rect(позицияСчётчика.x, позицияСчётчика.y, размер.x + 12f, размер.y + 8f);
+
+        Color старыйЦвет = GUI.color;
+        GUI.color = new Color(0.035f, 0.035f, 0.055f, 0.82f);
+        GUI.DrawTexture(фон, Texture2D.whiteTexture);
+        GUI.color = старыйЦвет;
+        GUI.Label(new Rect(фон.x + 6f, фон.y + 4f, размер.x, размер.y), текст, style);
+    }
     public Terrain terrain; // 👉 перетаскиваешь террайн сюда
     public СмертьИгрока смерть;
     private string savePath;
@@ -262,6 +291,7 @@ public class PlayerMovment : MonoBehaviour
         if ((Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.jumpKey) && isGrounded && !isCrouching))
         {
             move.y = jumpPower;
+            количествоПрыжков++;
             justJumped = true;
             ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Прыжок", transform.position);
             jumped = true;

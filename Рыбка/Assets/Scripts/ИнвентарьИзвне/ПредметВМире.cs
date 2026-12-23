@@ -12,7 +12,6 @@ public class ПредметВМире : MonoBehaviour
     public float цена;
     public float вес;
     public float урон;
-    public bool неПродаётся;
 
 
     // ⚡ Новый флаг — предмет уже подбирается
