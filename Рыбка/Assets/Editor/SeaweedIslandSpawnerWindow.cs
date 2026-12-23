@@ -151,8 +151,11 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
         Selection.activeGameObject = root;
         EditorUtility.DisplayDialog(
             "Водоросли размещены",
-            "Создано prefab-ассетов: 3\nРазмещено экземпляров: " + spawned +
-            "\n\nСцена помечена как изменённая. Сохрани её сочетанием Ctrl+S.",
+            "Создано prefab-ассетов: 3
+Размещено экземпляров: " + spawned +
+            "
+
+Сцена помечена как изменённая. Сохрани её сочетанием Ctrl+S.",
             "Отлично");
     }
 
@@ -168,7 +171,8 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
 
             if (model == null)
             {
-                EditorUtility.DisplayDialog("Не найдена модель", "Не удалось загрузить модель:\n" + modelPath, "OK");
+                EditorUtility.DisplayDialog("Не найдена модель", "Не удалось загрузить модель:
+" + modelPath, "OK");
                 return null;
             }
 
@@ -185,7 +189,8 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
 
             if (saved == null)
             {
-                EditorUtility.DisplayDialog("Ошибка префаба", "Не удалось сохранить prefab:\n" + prefabPath, "OK");
+                EditorUtility.DisplayDialog("Ошибка префаба", "Не удалось сохранить prefab:
+" + prefabPath, "OK");
                 return null;
             }
 
@@ -214,7 +219,9 @@ public class SeaweedIslandSpawnerWindow : EditorWindow
         {
             float x = center.x + cos * distance;
             float z = center.z + sin * distance;
-            float u = Mathf.Clamp01((x - terrain.transform.position.x) / sizeX);\n            float v = Mathf.Clamp01((z - terrain.transform.position.z) / sizeZ);\n            float worldHeight = terrain.transform.position.y + terrain.terrainData.GetInterpolatedHeight(u, v) * terrain.transform.lossyScale.y;
+            float u = Mathf.Clamp01((x - terrain.transform.position.x) / sizeX);
+            float v = Mathf.Clamp01((z - terrain.transform.position.z) / sizeZ);
+            float worldHeight = terrain.transform.position.y + terrain.terrainData.GetInterpolatedHeight(u, v) * terrain.transform.lossyScale.y;
 
             if (worldHeight >= waterLevel - tolerance)
             {
