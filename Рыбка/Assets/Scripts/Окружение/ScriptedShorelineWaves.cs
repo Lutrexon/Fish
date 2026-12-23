@@ -23,7 +23,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [SerializeField, Min(0f)] private float shoreFadeDistance = 14f;
     [SerializeField, Min(0f)] private float shorelineClipOffset = 0.04f;
     [Tooltip("Горизонтальный отступ воды от берега в метрах. Изменение во время Play перестраивает край воды.")]
-    [SerializeField, Min(0f)] private float shorelineWaterGap = 1.5f;
+    [SerializeField, Range(-10f, 10f)] private float shorelineWaterGap = 1.5f;
     [SerializeField, Range(10, 60)] private int updatesPerSecond = 30;
 
     [Header("Волны (стандартный пресет)")]
@@ -43,7 +43,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private Vector2[] uvs;
     private Vector2[] worldXZ;
     private bool[] landMask;
-    private float[] distanceToLand;
+    private float[] distanceToLand; // Signed: positive in water, negative inside land.
     private float[] shoreFactors;
     private float[][] basePhases;
     private float[] waveNumbers;
@@ -155,10 +155,11 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         BuildDistanceField(resolution);
         for (int i = 0; i < vertexCount; i++)
         {
-            float distance = distanceToLand[i];
+            // The fade follows the adjusted shoreline, including a negative overlap into land.
+            float distanceFromWaterEdge = distanceToLand[i] - shorelineWaterGap;
             shoreFactors[i] = shoreFadeDistance <= 0.001f
                 ? 1f
-                : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(distance / shoreFadeDistance));
+                : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(distanceFromWaterEdge / shoreFadeDistance));
         }
 
         // Cache each vertex's wave phase. Per-frame work then avoids world-space dot products.
@@ -179,17 +180,15 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
                 int b = a + 1;
                 int c = a + resolution;
                 int d = c + 1;
-                if (landMask[a] || landMask[b] || landMask[c] || landMask[d]) continue;
-
-                // Remove the complete cell if any corner is inside the user-defined shoreline margin.
-                if (shorelineWaterGap > 0f &&
-                    (distanceToLand[a] < shorelineWaterGap || distanceToLand[b] < shorelineWaterGap ||
-                     distanceToLand[c] < shorelineWaterGap || distanceToLand[d] < shorelineWaterGap))
+                // Signed distance allows positive gaps (water pulled away) and negative gaps
+                // (water overlaps the land edge by the requested number of metres).
+                if (distanceToLand[a] < shorelineWaterGap || distanceToLand[b] < shorelineWaterGap ||
+                    distanceToLand[c] < shorelineWaterGap || distanceToLand[d] < shorelineWaterGap)
                     continue;
 
-                float centerX = (worldXZ[a].x + worldXZ[b].x + worldXZ[c].x + worldXZ[d].x) * 0.25f;
-                float centerZ = (worldXZ[a].y + worldXZ[b].y + worldXZ[c].y + worldXZ[d].y) * 0.25f;
-                if (IsDryLand(centerX, centerZ, terrainPosition, terrainScale, terrainSize, terrainData)) continue;
+                float centerSignedDistance = (distanceToLand[a] + distanceToLand[b] +
+                    distanceToLand[c] + distanceToLand[d]) * 0.25f;
+                if (centerSignedDistance < shorelineWaterGap) continue;
 
                 triangles.Add(a); triangles.Add(c); triangles.Add(b);
                 triangles.Add(b); triangles.Add(c); triangles.Add(d);
@@ -237,36 +236,54 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     private void BuildDistanceField(int resolution)
     {
-        const float infinity = 100000000f;
-        for (int i = 0; i < distanceToLand.Length; i++)
-            distanceToLand[i] = landMask[i] ? 0f : infinity;
-
         float stepX = Vector2.Distance(worldXZ[0], worldXZ[1]);
         float stepZ = Vector2.Distance(worldXZ[0], worldXZ[resolution]);
         float diagonal = Mathf.Sqrt(stepX * stepX + stepZ * stepZ);
 
+        // Build distances from both sides of the shoreline, then combine them into
+        // one signed field: positive in water, negative on land.
+        float[] distanceToWater = new float[distanceToLand.Length];
+        for (int i = 0; i < distanceToLand.Length; i++)
+        {
+            distanceToLand[i] = landMask[i] ? 0f : float.PositiveInfinity;
+            distanceToWater[i] = landMask[i] ? float.PositiveInfinity : 0f;
+        }
+
+        PropagateDistance(distanceToLand, resolution, stepX, stepZ, diagonal);
+        PropagateDistance(distanceToWater, resolution, stepX, stepZ, diagonal);
+
+        for (int i = 0; i < distanceToLand.Length; i++)
+        {
+            if (landMask[i])
+                distanceToLand[i] = -distanceToWater[i];
+        }
+    }
+
+    private static void PropagateDistance(float[] distances, int resolution,
+        float stepX, float stepZ, float diagonal)
+    {
         for (int z = 0; z < resolution; z++)
         for (int x = 0; x < resolution; x++)
         {
             int i = z * resolution + x;
-            float best = distanceToLand[i];
-            if (x > 0) best = Mathf.Min(best, distanceToLand[i - 1] + stepX);
-            if (z > 0) best = Mathf.Min(best, distanceToLand[i - resolution] + stepZ);
-            if (x > 0 && z > 0) best = Mathf.Min(best, distanceToLand[i - resolution - 1] + diagonal);
-            if (x < resolution - 1 && z > 0) best = Mathf.Min(best, distanceToLand[i - resolution + 1] + diagonal);
-            distanceToLand[i] = best;
+            float best = distances[i];
+            if (x > 0) best = Mathf.Min(best, distances[i - 1] + stepX);
+            if (z > 0) best = Mathf.Min(best, distances[i - resolution] + stepZ);
+            if (x > 0 && z > 0) best = Mathf.Min(best, distances[i - resolution - 1] + diagonal);
+            if (x < resolution - 1 && z > 0) best = Mathf.Min(best, distances[i - resolution + 1] + diagonal);
+            distances[i] = best;
         }
 
         for (int z = resolution - 1; z >= 0; z--)
         for (int x = resolution - 1; x >= 0; x--)
         {
             int i = z * resolution + x;
-            float best = distanceToLand[i];
-            if (x < resolution - 1) best = Mathf.Min(best, distanceToLand[i + 1] + stepX);
-            if (z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution] + stepZ);
-            if (x < resolution - 1 && z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution + 1] + diagonal);
-            if (x > 0 && z < resolution - 1) best = Mathf.Min(best, distanceToLand[i + resolution - 1] + diagonal);
-            distanceToLand[i] = best;
+            float best = distances[i];
+            if (x < resolution - 1) best = Mathf.Min(best, distances[i + 1] + stepX);
+            if (z < resolution - 1) best = Mathf.Min(best, distances[i + resolution] + stepZ);
+            if (x < resolution - 1 && z < resolution - 1) best = Mathf.Min(best, distances[i + resolution + 1] + diagonal);
+            if (x > 0 && z < resolution - 1) best = Mathf.Min(best, distances[i + resolution - 1] + diagonal);
+            distances[i] = best;
         }
     }
 
@@ -292,7 +309,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         int count = vertices.Length;
         for (int i = 0; i < count; i++)
         {
-            if (landMask[i]) continue;
+            if (distanceToLand[i] < shorelineWaterGap) continue;
             float height = 0f;
             float slopeX = 0f;
             float slopeZ = 0f;
