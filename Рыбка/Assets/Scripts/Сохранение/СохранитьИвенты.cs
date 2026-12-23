@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.IO;
@@ -8,10 +9,34 @@ public class СохранитьИвенты : MonoBehaviour
 
     private string путьКФайлу;
 
-    private void Start()
+    private IEnumerator Start()
     {
+        // Сначала ИвентовыйСборник должен создать словарь состояний в своём Start().
+        yield return null;
         ЗагрузитьИНТ();
     }
+
+    private void Update()
+    {
+        if (сборник == null || string.IsNullOrEmpty(путьКФайлу)) return;
+
+        // Обновляем остаток активного события в сохранении, чтобы повторная загрузка
+        // не запускала дождь заново с полной длительностью.
+        if (Time.unscaledTime >= следующееАвтосохранение)
+        {
+            следующееАвтосохранение = Time.unscaledTime + 1f;
+            foreach (var state in сборник.состояния.Values)
+            {
+                if (state.активен)
+                {
+                    СохранитьИНТ();
+                    break;
+                }
+            }
+        }
+    }
+
+    private float следующееАвтосохранение;
     void Awake()
     {
         if (string.IsNullOrEmpty(СлотСохранения.текущийПутьСлота))
@@ -31,6 +56,9 @@ public class СохранитьИвенты : MonoBehaviour
 
     public void СохранитьИНТ()
     {
+        if (string.IsNullOrEmpty(путьКФайлу) || сборник == null || сборник.состояния == null)
+            return;
+
         СохранениеИвентов save = new СохранениеИвентов();
 
         foreach (var пара in сборник.состояния)
@@ -54,7 +82,7 @@ public class СохранитьИвенты : MonoBehaviour
     }
     public void ЗагрузитьИНТ()
     {
-        if (!File.Exists(путьКФайлу))
+        if (string.IsNullOrEmpty(путьКФайлу) || сборник == null || сборник.эвенты == null || !File.Exists(путьКФайлу))
             return;
 
         string json = File.ReadAllText(путьКФайлу);

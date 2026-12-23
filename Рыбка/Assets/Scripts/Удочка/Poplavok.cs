@@ -18,8 +18,8 @@ public class Poplavok : MonoBehaviour
     public bool КлевоеМесто = false;
 
     [Header("Следование за волнами")]
-    [SerializeField, Min(0f), Tooltip("Небольшое смещение поплавка над поверхностью воды.")]
-    private float смещениеНадВодой = 0.05f;
+    [SerializeField, Range(0f, 0.3f), Tooltip("Насколько центр поплавка погружён ниже поверхности воды.")]
+    private float глубинаПогружения = 0.08f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
     private float плавностьСледованияЗаВолной = 0.14f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
@@ -110,7 +110,7 @@ public class Poplavok : MonoBehaviour
         if (!источникВолн.TryGetSurfaceHeight(цель.position, out float высотаВоды))
             return;
 
-        float целеваяВысота = высотаВоды + смещениеНадВодой;
+        float целеваяВысота = высотаВоды - глубинаПогружения;
         float новаяВысота = Mathf.SmoothDamp(
             физика.position.y,
             целеваяВысота,
@@ -264,6 +264,7 @@ public class Poplavok : MonoBehaviour
     {
         находитсяНаВоде = true;
         скоростьПоВертикали = 0f;
+        ИсключитьИзСтороннейПлавучести(удочкаСсылка != null ? удочкаСсылка.поплавокRb : rb);
         стрелка.SetActive(true);
         if (удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
@@ -288,15 +289,26 @@ public class Poplavok : MonoBehaviour
                 удочкаСсылка.joint = null;
             }
 
-            Vector3 pos = rb.position;
-            pos.y += 0.05f;
-            удочкаСсылка.поплавокTransform.position = pos;
+            // Не поднимаем поплавок при входе в воду: высоту задаёт только сетка волн.
         }
       
         удочкаСсылка.столкнулсяСЗемлей = true;
       
         // ---- старт ловли ----
         моделлер?.НачатьЛовлю();
+    }
+
+    private void ИсключитьИзСтороннейПлавучести(Rigidbody body)
+    {
+        if (body == null) return;
+
+        // Поплавком управляет только ScriptedShorelineWaves, без конкурирующих сил WaterGravity.
+        foreach (var water in FindObjectsOfType<WaterGravity>())
+        {
+            if (water == null || water.tagSettings == null) continue;
+            foreach (var setting in water.tagSettings)
+                setting.objectsInWater.Remove(body);
+        }
     }
 
     public void ДергнутьВнизВверх(float сила = 0.2f, int колВверхВниз = 3, float интервал = 0.2f, System.Action поЗавершении = null)
