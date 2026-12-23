@@ -47177,6 +47177,7 @@ GameObject:
   - component: {fileID: 941572787}
   - component: {fileID: 941572786}
   - component: {fileID: 941572790}
+  - component: {fileID: 941572791}
   m_Layer: 0
   m_Name: "\u0412\u043E\u0434\u0430"
   m_TagString: "\u041C\u043E\u0440\u0435"
@@ -47312,6 +47313,39 @@ MonoBehaviour:
     swimSpeed: 0.45
     swimAmplitude: -0.39
   gravity: 1
+--- !u!114 &941572791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 941572784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6a9c5e0b7d44f6f9a2c3d8e1f507a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  islandTerrain: {fileID: 458818314}
+  gridResolution: 320
+  shoreFadeDistance: 22
+  shorelineClipOffset: 0.04
+  waveHeightMultiplier: 1
+  waveLayers:
+  - direction: {x: 0.82, y: 0.57}
+    wavelength: 34
+    amplitude: 0.22
+    speed: 0.72
+    phaseOffset: 0
+  - direction: {x: -0.38, y: 0.92}
+    wavelength: 19
+    amplitude: 0.11
+    speed: 1.08
+    phaseOffset: 1.7
+  - direction: {x: 0.96, y: -0.27}
+    wavelength: 8
+    amplitude: 0.035
+    speed: 1.75
+    phaseOffset: 3.1
 --- !u!1 &942576393
 GameObject:
   m_ObjectHideFlags: 0
