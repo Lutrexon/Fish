@@ -128,7 +128,7 @@ public class ФотоКлац : MonoBehaviour
             ужеОбработаны.Add(корень);
             Debug.Log("📸 В кадре: " + корень.name);
 
-            bool этоНесси = ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Чудовище"));
+            bool этоНесси = ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Чудовище")) || ЕстьТегВИерархии(корень, "Несси");
             if (этоНесси)
             {
                 if (местоСпавна != null && префабфотки != null)
@@ -153,7 +153,7 @@ public class ФотоКлац : MonoBehaviour
             bool этоВраг =
                 ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Враг")) ||
                 ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Урон")) ||
-                станХит != null || моб != null;
+                станХит != null;
 
             if (этоВраг)
             {
@@ -184,6 +184,20 @@ public class ФотоКлац : MonoBehaviour
                     моб.Урон(дубинка.урон, true, true);
             }
         }
+    }
+
+    bool ЕстьТегВИерархии(Transform цель, string тег)
+    {
+        if (цель == null || string.IsNullOrEmpty(тег)) return false;
+
+        Transform[] всеДочерние = цель.GetComponentsInChildren<Transform>(true);
+        foreach (Transform элемент in всеДочерние)
+        {
+            if (элемент.CompareTag(тег))
+                return true;
+        }
+
+        return false;
     }
 
     bool ЕстьСлойВИерархии(Transform цель, int слой)
