@@ -50,9 +50,26 @@ public class ЗвуковойЭфект : MonoBehaviour
 
     public void ПроигратьЗвук2Д(string soundName)
     {
+        if (библиотека == null || юай == null)
+        {
+            Debug.LogWarning($"Не удалось проиграть 2D-звук '{soundName}': библиотека или AudioSource не назначены.");
+            return;
+        }
+
+        AudioClip clip = библиотека.ПолучитьЗвук(soundName);
+        if (clip == null)
+        {
+            Debug.LogWarning($"В библиотеке не найден звук '{soundName}'.");
+            return;
+        }
+
+        // UI-звуки всегда проигрываем без 3D-позиционирования и эффекта Доплера.
+        юай.spatialBlend = 0f;
+        юай.dopplerLevel = 0f;
+
         if (группаЭффектов2 != null)
             юай.outputAudioMixerGroup = группаЭффектов2;
 
-        юай.PlayOneShot(библиотека.ПолучитьЗвук(soundName));
+        юай.PlayOneShot(clip);
     }
 }

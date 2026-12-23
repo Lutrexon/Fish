@@ -6,8 +6,6 @@ public class ЭффектыКнопки : MonoBehaviour, IPointerEnterHandler, I
 {
     public bool Юай = true;
 
-
-    // Start is called before the first frame update
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (Юай)
@@ -20,16 +18,19 @@ public class ЭффектыКнопки : MonoBehaviour, IPointerEnterHandler, I
         }
     }
 
-    // Этот метод сработает при клике на кнопку
+    // В торговых меню звук клика заменяется звуком покупки/продажи или отказа.
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (GetComponentInParent<ИнвентарьМенюПродавец>() != null ||
+            GetComponentInParent<ИнвентарьМенюПокупатель>() != null ||
+            GetComponentInParent<ИнвентарьМенюМагазин>() != null)
+        {
+            return;
+        }
+
         if (Юай)
-        {
             ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("НажалиКнопку");
-        }
         else
-        {
             ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("Нажатие");
-        }
     }
 }
