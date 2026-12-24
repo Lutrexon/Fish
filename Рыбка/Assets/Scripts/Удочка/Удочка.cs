@@ -569,7 +569,13 @@ public class Удочка : MonoBehaviour
         sb.AppendLine("Поплавок Transform: " + (поплавокTransform != null ? поплавокTransform.name + " active=" + поплавокTransform.gameObject.activeInHierarchy + " pos=" + поплавокTransform.position + " rot=" + поплавокTransform.eulerAngles : "NULL"));
         sb.AppendLine("Поплавок component: " + (поплавок != null ? поплавок.GetType().Name + " enabled=" + поплавок.enabled + " Клев=" + поплавок.Клев + " КлевоеМесто=" + поплавок.КлевоеМесто : "NULL"));
         sb.AppendLine("Поплавок Rigidbody: " + (поплавокRb != null ? "isKinematic=" + поплавокRb.isKinematic + " useGravity=" + поплавокRb.useGravity + " velocity=" + поплавокRb.velocity + " angularVelocity=" + поплавокRb.angularVelocity + " mass=" + поплавокRb.mass + " constraints=" + поплавокRb.constraints : "NULL"));
-        sb.AppendLine("SpringJoint: " + (joint != null ? "enabled=" + joint.enabled + " spring=" + joint.spring + " damper=" + joint.damper + " maxDistance=" + joint.maxDistance + " connectedAnchor=" + joint.connectedAnchor : "NULL"));
+        sb.AppendLine("SpringJoint: " + (joint != null
+    ? "spring=" + joint.spring
+      + " damper=" + joint.damper
+      + " maxDistance=" + joint.maxDistance
+      + " minDistance=" + joint.minDistance
+      + " connectedAnchor=" + joint.connectedAnchor
+    : "NULL"));
         sb.AppendLine("HookPoint: " + (hookPoint != null ? hookPoint.position.ToString() : "NULL") + " | Поплавская: " + (поплавская != null ? поплавская.position.ToString() : "NULL"));
         sb.AppendLine("Инвентарь удочки: " + (инвентарь != null ? "Стоп=" + инвентарь.Стоп + " enabled=" + инвентарь.enabled : "NULL"));
         sb.AppendLine("Анимация: " + (анимация != null ? "enabled=" + анимация.enabled + " animator=" + (анимация.animator != null ? анимация.animator.name : "NULL") : "NULL"));
