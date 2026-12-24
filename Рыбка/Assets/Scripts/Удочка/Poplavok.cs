@@ -264,6 +264,11 @@ public class Poplavok : MonoBehaviour
     {
         находитсяНаВоде = true;
         скоростьПоВертикали = 0f;
+
+        // Поверхностью поплавка управляет ScriptedShorelineWaves.
+        // Удаляем Rigidbody из сторонней системы плавучести, чтобы силы не конкурировали.
+        ИсключитьИзСтороннейПлавучести(удочкаСсылка != null ? удочкаСсылка.поплавокRb : rb);
+
         стрелка.SetActive(true);
         if (удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
@@ -297,6 +302,21 @@ public class Poplavok : MonoBehaviour
       
         // ---- старт ловли ----
         моделлер?.НачатьЛовлю();
+    }
+
+    private void ИсключитьИзСтороннейПлавучести(Rigidbody body)
+    {
+        if (body == null)
+            return;
+
+        foreach (WaterGravity источник in FindObjectsOfType<WaterGravity>())
+        {
+            if (источник == null || источник.tagSettings == null)
+                continue;
+
+            foreach (FloatTagSettings настройки in источник.tagSettings)
+                настройки.objectsInWater?.Remove(body);
+        }
     }
 
     public void ДергнутьВнизВверх(float сила = 0.2f, int колВверхВниз = 3, float интервал = 0.2f, System.Action поЗавершении = null)
