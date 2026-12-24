@@ -366,7 +366,8 @@ public class ИнвентарьУлова : MonoBehaviour
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
 
-        стоп.Стоп = false;
+        // Не разблокируем управление здесь: поплавок ещё должен вернуться
+        // к удочке. Блокировку снимет УправлениеПоплавком после возврата.
         панельУлова.SetActive(false);
 
         Time.timeScale = 1f;
