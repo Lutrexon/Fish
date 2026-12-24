@@ -319,6 +319,42 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка,
     /// но не зависит от частоты обновления Mesh (30 Гц по умолчанию).
     /// </summary>
+    /// <summary>
+    /// Возвращает ближайшую к мировой точке XZ ячейку суши на той же маске,
+    /// по которой ScriptedShorelineWaves обрезает воду. Это надёжнее
+    /// TerrainCollider.ClosestPoint: он может вернуть точку прямо под поплавком
+    /// на подводной части TerrainCollider.
+    /// </summary>
+    public bool TryGetNearestShorePoint(Vector3 worldPosition, out Vector3 shorePoint)
+    {
+        shorePoint = Vector3.zero;
+        if (!initialized || landMask == null || worldXZ == null)
+            return false;
+
+        float bestDistance = float.MaxValue;
+        int bestIndex = -1;
+        for (int i = 0; i < landMask.Length; i++)
+        {
+            if (!landMask[i])
+                continue;
+
+            float dx = worldXZ[i].x - worldPosition.x;
+            float dz = worldXZ[i].y - worldPosition.z;
+            float distance = dx * dx + dz * dz;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestIndex = i;
+            }
+        }
+
+        if (bestIndex < 0)
+            return false;
+
+        shorePoint = new Vector3(worldXZ[bestIndex].x, waterLevel, worldXZ[bestIndex].y);
+        return true;
+    }
+
     public bool TryGetSurfaceHeight(Vector3 worldPosition, out float surfaceHeight)
     {
         surfaceHeight = 0f;
