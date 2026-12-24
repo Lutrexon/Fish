@@ -80,6 +80,15 @@ public class УправлениеПоплавком : MonoBehaviour
             if (poplavok.Интерфейс != null) poplavok.Интерфейс.SetActive(false);
             if (poplavok.Слайд != null) poplavok.Слайд.SetActive(false);
         }
+
+        // Дополнительная панель с карточками заданий находится отдельно
+        // от интерфейса самого поплавка.
+        ИнтерфейсРыбалкиТаски интерфейсЗаданий = FindObjectOfType<ИнтерфейсРыбалкиТаски>();
+        if (интерфейсЗаданий != null)
+        {
+            if (интерфейсЗаданий.Таски != null) интерфейсЗаданий.Таски.SetActive(false);
+            if (интерфейсЗаданий.Слайд != null) интерфейсЗаданий.Слайд.SetActive(false);
+        }
     }
 
     private void НайтиКоллайдерОстрова()
