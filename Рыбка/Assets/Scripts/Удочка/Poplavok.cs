@@ -18,8 +18,8 @@ public class Poplavok : MonoBehaviour
     public bool КлевоеМесто = false;
 
     [Header("Следование за волнами")]
-    [SerializeField, Min(0f), Tooltip("Небольшое смещение поплавка над поверхностью воды.")]
-    private float смещениеНадВодой = 0.05f;
+    [SerializeField, Tooltip("Вертикальное смещение относительно поверхности: отрицательное значение погружает поплавок в воду.")]
+    private float смещениеНадВодой = -0.04f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
     private float плавностьСледованияЗаВолной = 0.14f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
@@ -144,6 +144,8 @@ public class Poplavok : MonoBehaviour
             Слайд.SetActive(false);
             Клев = false;
             КлевоеМесто = false;
+            находитсяНаВоде = false;
+            скоростьПоВертикали = 0f;
 
         }
         // Запоминаем текущее состояние
@@ -253,7 +255,7 @@ public class Poplavok : MonoBehaviour
 
         }
 
-        if (other.CompareTag("Море") && !КлевоеМесто && удочкаСсылка.заброшено)
+        if (other.CompareTag("Море") && !КлевоеМесто && !находитсяНаВоде && удочкаСсылка.заброшено)
         {
             удочкаСсылка.поплавок = this;
             моделлер.активнаяУдочка = удочкаСсылка;
@@ -299,7 +301,7 @@ public class Poplavok : MonoBehaviour
             }
 
             Vector3 pos = rb.position;
-            pos.y += 0.05f;
+            pos.y += смещениеНадВодой;
             удочкаСсылка.поплавокTransform.position = pos;
         }
       
