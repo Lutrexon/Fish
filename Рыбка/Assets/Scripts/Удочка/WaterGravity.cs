@@ -46,6 +46,10 @@ public class WaterGravity : MonoBehaviour
 
         foreach (var hit in hits)
         {
+            // Поплавком управляет Poplavok + ScriptedShorelineWaves, не WaterGravity.
+            if (hit.GetComponentInParent<Poplavok>() != null)
+                continue;
+
             foreach (var setting in tagSettings)
             {
                 if (!hit.CompareTag(setting.tag))
@@ -95,6 +99,14 @@ public class WaterGravity : MonoBehaviour
                     continue;
                 }
 
+                // Не применяем вторую систему плавучести к рыболовному поплавку.
+                if (rb.GetComponentInParent<Poplavok>() != null ||
+                    rb.GetComponentInChildren<Poplavok>() != null)
+                {
+                    toRemove.Add(rb);
+                    continue;
+                }
+
                 float baseY = transform.position.y - setting.глубинаВес;
 
                 if (setting.swim)
@@ -130,6 +142,10 @@ public class WaterGravity : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // Поплавок отслеживает высоту по сетке волн и не должен попадать в WaterGravity.
+        if (other.GetComponentInParent<Poplavok>() != null)
+            return;
+
         foreach (var setting in tagSettings)
         {
             if (other.CompareTag(setting.tag))
