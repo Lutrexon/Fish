@@ -102,11 +102,6 @@ public class Poplavok : MonoBehaviour
         if (!находитсяНаВоде || выполняетсяАнимацияКлева || удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
 
-        if (источникВолн == null)
-            источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
-        if (источникВолн == null)
-            return;
-
         Rigidbody физика = удочкаСсылка.поплавокRb != null
             ? удочкаСсылка.поплавокRb
             : rb;
@@ -130,7 +125,13 @@ public class Poplavok : MonoBehaviour
             новаяПозиция.z = следующаяГоризонталь.z;
         }
 
-        if (!источникВолн.TryGetSurfaceHeight(новаяПозиция, out float высотаВоды))
+        if (источникВолн == null)
+            источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
+
+        // Горизонтальное притягивание к берегу работает и без системы волн.
+        // Отсутствие ScriptedShorelineWaves больше не блокирует движение.
+        if (источникВолн == null ||
+            !источникВолн.TryGetSurfaceHeight(новаяПозиция, out float высотаВоды))
         {
             скоростьПоВертикали = 0f;
             физика.MovePosition(новаяПозиция);
