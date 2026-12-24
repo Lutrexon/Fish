@@ -100,6 +100,7 @@ public class Удочка : MonoBehaviour
         var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
         поплавокTransform = obj.transform;
         поплавокRb = obj.GetComponent<Rigidbody>();
+        поплавок = obj.GetComponent<Poplavok>();
 
         // Если хочешь, можно создать пустой хукпоинт вручную, если нет в префабе
         if (hookPoint == null)
@@ -406,6 +407,64 @@ public class Удочка : MonoBehaviour
         // Обнуляем слайдер
         if (слайдерМощности != null && слайдерМощности.слайдер != null)
             слайдерМощности.слайдер.value = минимальнаяСилаБроска;
+    }
+
+    // Полный возврат к тому же состоянию, в котором поплавок находится после Start().
+    // Здесь намеренно не используется прежняя корутина подплытия к берегу:
+    // после завершения улова поплавок должен гарантированно оказаться у удочки.
+    public void ВосстановитьНачальноеПоложениеПоплавка()
+    {
+        заряжается = false;
+        возвратАктивен = false;
+        заброшено = false;
+        столкнулсяСЗемлей = false;
+        текущаяСила = минимальнаяСилаБроска;
+        смещениеВверх = минимальнаяВысотаБроска;
+        прогибЛески = 0f;
+        длинаЛески = Mathf.Max(минимальнаяДлинаЛески, длинаЛески);
+
+        if (joint != null)
+        {
+            Destroy(joint);
+            joint = null;
+        }
+
+        if (поплавокTransform == null && поплавокRb != null)
+            поплавокTransform = поплавокRb.transform;
+        if (поплавокTransform == null)
+            return;
+
+        if (поплавок == null)
+            поплавок = поплавокTransform.GetComponent<Poplavok>();
+
+        Vector3 стартоваяПозиция = ПолучитьПозициюВозврата();
+        поплавокTransform.position = стартоваяПозиция;
+        предыдущаяПозицияTip = tipPoint.position;
+
+        if (поплавокRb == null)
+            поплавокRb = поплавокTransform.GetComponent<Rigidbody>();
+
+        if (поплавокRb != null)
+        {
+            поплавокRb.velocity = Vector3.zero;
+            popлавокRb.angularVelocity = Vector3.zero;
+            поплавокRb.useGravity = false;
+            поплавокRb.isKinematic = true;
+        }
+
+        if (поплавок != null)
+        {
+            поплавок.СброситьГоризонтальнуюЦельМиниигры();
+            поплавок.СброситьСостояниеЛовли();
+        }
+
+        if (пульс != null)
+            пульс.Заглушка = false;
+
+        if (слайдерМощности != null && слайдерМощности.слайдер != null)
+            слайдерМощности.слайдер.value = минимальнаяСилаБроска;
+
+        ОбновитьЛеску();
     }
 
     void СледоватьЗаУдочкой()
