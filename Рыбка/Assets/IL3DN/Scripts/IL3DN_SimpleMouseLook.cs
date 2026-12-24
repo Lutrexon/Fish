@@ -36,7 +36,7 @@
             // Пока курсор свободен после Escape, вращение Player и камеры
             // запрещено. Во время окна улова действует отдельная блокировка,
             // которая сохраняется до полного возврата поплавка.
-            if (ИгрокКамера.блокировкаВращенияИзОкнаУлова || !m_cursorIsLocked)
+            if (ИгрокКамера.ВращениеЗаблокировано || !m_cursorIsLocked)
             {
                 m_CharacterTargetRot = character.localRotation;
                 m_CameraTargetRot = camera.localRotation;
