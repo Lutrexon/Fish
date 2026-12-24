@@ -373,6 +373,9 @@ public class ИнвентарьУлова : MonoBehaviour
 
     private IEnumerator ЗакрытьСАнимацией()
     {
+        if (окноЗакрывается) yield break;
+        окноЗакрывается = true;
+
         if (панельAnimator != null) панельAnimator.Play("Закрыта");
         звук = false;
         float длительность = 0.5f;
