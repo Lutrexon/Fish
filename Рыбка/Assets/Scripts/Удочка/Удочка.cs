@@ -226,7 +226,10 @@ public class Удочка : MonoBehaviour
                 joint.maxDistance = длинаЛески;
             }
         }
-        if (заброшено && поплавокRb.isKinematic)
+        // После касания воды поплавок передаётся системе волн и должен оставаться
+        // кинематическим. Иначе гравитация удочки снова включает падение вниз,
+        // а ScriptedShorelineWaves перестаёт управлять его высотой.
+        if (заброшено && поплавокRb.isKinematic && !столкнулсяСЗемлей)
         {
             поплавокRb.isKinematic = false;
             поплавокRb.useGravity = true;
