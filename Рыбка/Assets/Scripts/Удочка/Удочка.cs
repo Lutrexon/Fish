@@ -447,7 +447,7 @@ public class Удочка : MonoBehaviour
         if (поплавокRb != null)
         {
             поплавокRb.velocity = Vector3.zero;
-            popлавокRb.angularVelocity = Vector3.zero;
+            поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
         }
