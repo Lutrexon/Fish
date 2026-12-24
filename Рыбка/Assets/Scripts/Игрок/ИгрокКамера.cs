@@ -4,6 +4,11 @@ using UnityEngine;
 
 public class ИгрокКамера : MonoBehaviour
 {
+    // Глобальная блокировка вращения на время показа окна пойманной рыбы.
+    // Проверяется непосредственно в обработчике ввода камеры, поэтому не зависит
+    // от того, какой экземпляр ИгрокКамера был найден UI-скриптом.
+    public static bool блокировкаВращенияИзОкнаУлова;
+
     public bool canMove = true;
     private float rotX = 0f;
     public float lookSpeed = 5f;
@@ -23,7 +28,7 @@ public class ИгрокКамера : MonoBehaviour
   
     public void HandleCameraEffects()
     {
-        if (!canMove) return;
+        if (!canMove || блокировкаВращенияИзОкнаУлова) return;
 
         // Rotation
         rotX += -Input.GetAxis("Mouse Y") * lookSpeed;
