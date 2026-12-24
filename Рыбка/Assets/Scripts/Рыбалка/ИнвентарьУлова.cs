@@ -33,6 +33,9 @@ public class ИнвентарьУлова : MonoBehaviour
     public List<float> полученныеВесы;
     public List<float> полученныеЦены;
     private int текущийИндекс = 0;
+    private ИгрокКамера камераИгрока;
+    private bool камераМоглаДвигатьсяДоОкна;
+    private bool окноЗакрывается;
 
 
     [Header("График")]
@@ -81,6 +84,15 @@ public class ИнвентарьУлова : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         стоп.Стоп = true;
+
+        // На время окна улова блокируем только вращение камеры, не движение игрока.
+        камераИгрока = FindObjectOfType<ИгрокКамера>();
+        if (камераИгрока != null)
+        {
+            камераМоглаДвигатьсяДоОкна = камераИгрока.canMove;
+            камераИгрока.canMove = false;
+        }
+        окноЗакрывается = false;
 
         пойманныеПредметы = управление.пойманныеПредметы;
         визуал.пойманныеПредметы = пойманныеПредметы;
@@ -361,6 +373,9 @@ public class ИнвентарьУлова : MonoBehaviour
 
     private IEnumerator ЗакрытьСАнимацией()
     {
+        if (окноЗакрывается) yield break;
+        окноЗакрывается = true;
+
         if (панельAnimator != null) панельAnimator.Play("Закрыта");
         звук = false;
         float длительность = 0.5f;
@@ -376,5 +391,12 @@ public class ИнвентарьУлова : MonoBehaviour
         Time.timeScale = 1f;
 
         управление.Победа();
+
+        // Возвращаем исходное состояние камеры только после закрытия окна.
+        if (камераИгрока != null)
+            камераИгрока.canMove = камераМоглаДвигатьсяДоОкна;
+
+        камераИгрока = null;
+        окноЗакрывается = false;
     }
 }

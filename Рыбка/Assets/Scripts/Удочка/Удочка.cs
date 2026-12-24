@@ -35,6 +35,9 @@ public class Удочка : MonoBehaviour
     public float минимальнаяДлинаЛески = 1.5f;
     public float скоростьСматывания = 2f;
 
+    [Header("Автоматический возврат поплавка")]
+    public float скоростьАвтоматическогоВозврата = 8f;
+
     [Header("Физика лески")]
     public float жесткость = 40f;
     public float демпфирование = 6f;
@@ -145,7 +148,7 @@ public class Удочка : MonoBehaviour
             поплавокTransform.position = Vector3.MoveTowards(
                 поплавокTransform.position,
                 target,
-                Mathf.Max(0.1f, плавноеСледование) * Time.deltaTime);
+                Mathf.Max(0.1f, скоростьАвтоматическогоВозврата) * Time.deltaTime);
 
             ОбновитьЛеску();
 
