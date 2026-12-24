@@ -15,7 +15,7 @@ public class УправлениеПоплавком : MonoBehaviour
     [Header("Остров")]
     public Transform остров;
     public Collider colliderОстрова; // Collider объекта «ОстровГлавный»
-    public float минДистанция = 1.25f;  // радиус остановки от поверхности TerrainCollider
+    public float минДистанция = 0.65f;  // радиус остановки от линии берега, метры
     public float максДистанция = 10f;
 
     public List<Предмет> пойманныеПредметы = new List<Предмет>();
@@ -389,7 +389,9 @@ public class УправлениеПоплавком : MonoBehaviour
         if (отБерегаКПоплавку.sqrMagnitude < 0.001f)
         {
             Debug.LogWarning("[УправлениеПоплавком] Поплавок находится прямо над линией берега; цель будет установлена по направлению от центра острова.");
-            отБерегаКПоплавку = текущаяПозиция - colliderОстрова.bounds.center;
+            отБерегаКПоплавку = colliderОстрова != null
+                ? текущаяПозиция - colliderОстрова.bounds.center
+                : текущаяПозиция - точкаБерега;
             отБерегаКПоплавку.y = 0f;
         }
         if (отБерегаКПоплавку.sqrMagnitude < 0.001f)
