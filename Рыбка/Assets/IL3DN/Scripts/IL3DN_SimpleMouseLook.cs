@@ -29,14 +29,17 @@
 
         public void LookRotation(Transform character, Transform camera)
         {
-            // Во время окна улова блокируем поворот всего корневого Player,
-            // а не только наклон камеры. Синхронизируем цели с текущими
-            // поворотами, чтобы после разблокировки не было рывка.
-            if (ИгрокКамера.блокировкаВращенияИзОкнаУлова)
+            // Сначала обновляем состояние курсора: Escape может быть обработан
+            // также из FixedUpdate, поэтому состояние проверяем после обновления.
+            UpdateCursorLock();
+
+            // Пока курсор свободен после Escape, вращение Player и камеры
+            // запрещено. Во время окна улова действует отдельная блокировка,
+            // которая сохраняется до полного возврата поплавка.
+            if (ИгрокКамера.блокировкаВращенияИзОкнаУлова || !m_cursorIsLocked)
             {
                 m_CharacterTargetRot = character.localRotation;
                 m_CameraTargetRot = camera.localRotation;
-                UpdateCursorLock();
                 return;
             }
 
@@ -61,8 +64,6 @@
                 character.localRotation = m_CharacterTargetRot;
                 camera.localRotation = m_CameraTargetRot;
             }
-
-            UpdateCursorLock();
         }
 
         public void SetCursorLock(bool value)
