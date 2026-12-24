@@ -315,13 +315,15 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     }
 
     /// <summary>
-    /// Возвращает высоту уже рассчитанной поверхности волн в мировой точке XZ.
-    /// Использует те же вершины сетки, которые отображаются на экране.
+    /// Вычисляет высоту волн непосредственно в мировой точке XZ.
+    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка,
+    /// но не зависит от частоты обновления Mesh (30 Гц по умолчанию).
     /// </summary>
     public bool TryGetSurfaceHeight(Vector3 worldPosition, out float surfaceHeight)
     {
         surfaceHeight = 0f;
-        if (!initialized || vertices == null || distanceToLand == null)
+        if (!initialized || distanceToLand == null || shoreFactors == null ||
+            waveNumbers == null || waveDirections == null)
             return false;
 
         int resolution = Mathf.Clamp(детализацияСетки, 64, 256);
@@ -342,17 +344,33 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         int i10 = z0 * resolution + x1;
         int i01 = z1 * resolution + x0;
         int i11 = z1 * resolution + x1;
-        if (distanceToLand[i00] < смещениеВодыОтБерега ||
-            distanceToLand[i10] < смещениеВодыОтБерега ||
-            distanceToLand[i01] < смещениеВодыОтБерега ||
-            distanceToLand[i11] < смещениеВодыОтБерега)
-            return false;
-
         float tx = gridX - x0;
         float tz = gridZ - z0;
-        float y0 = Mathf.Lerp(vertices[i00].y, vertices[i10].y, tx);
-        float y1 = Mathf.Lerp(vertices[i01].y, vertices[i11].y, tx);
-        float localY = Mathf.Lerp(y0, y1, tz);
+
+        // Проверяем положение самой точки относительно берега,
+        // а не требуем, чтобы все четыре соседние вершины были в воде.
+        float distance0 = Mathf.Lerp(distanceToLand[i00], distanceToLand[i10], tx);
+        float distance1 = Mathf.Lerp(distanceToLand[i01], distanceToLand[i11], tx);
+        float distance = Mathf.Lerp(distance0, distance1, tz);
+        if (distance < смещениеВодыОтБерега)
+            return false;
+
+        float shore0 = Mathf.Lerp(shoreFactors[i00], shoreFactors[i10], tx);
+        float shore1 = Mathf.Lerp(shoreFactors[i01], shoreFactors[i11], tx);
+        float shore = Mathf.Lerp(shore0, shore1, tz);
+
+        float stormHeight = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
+        float waveHeight = 0f;
+        Vector2 worldXZPoint = new Vector2(worldPosition.x, worldPosition.z);
+        for (int w = 0; w < слоиВолн.Length; w++)
+        {
+            WaveLayer layer = слоиВолн[w];
+            float phase = waveNumbers[w] * Vector2.Dot(worldXZPoint, waveDirections[w]) +
+                          layer.сдвигФазы - layer.скоростьДвижения * времяВолн;
+            waveHeight += layer.высотаВолны * stormHeight * Mathf.Sin(phase);
+        }
+
+        float localY = baseLocalY + waveHeight * shore * общаяВысотаВолн / localHeightScale;
         surfaceHeight = transform.TransformPoint(new Vector3(local.x, localY, local.z)).y;
         return true;
     }
