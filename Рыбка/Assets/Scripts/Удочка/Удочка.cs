@@ -5,6 +5,8 @@ public class Удочка : MonoBehaviour
 {
     [Header("Ссылки")]
     public Transform tipPoint;
+    [Header("Источник выброса добычи (объект удочки, не поплавок)")]
+    public Transform точкаВыбросаДобычи;
     public GameObject поплавокPrefab;
     public LineRenderer нитка;
     public Camera playerCamera;
@@ -346,6 +348,20 @@ public class Удочка : MonoBehaviour
     public Vector3 ПозицияВозвратаДляМенеджера()
     {
         return ПолучитьПозициюВозврата();
+    }
+
+    // Добыча выбрасывается из объекта удочки (который создал поплавок),
+    // а не из самого поплавка. При необходимости точку можно задать в Inspector.
+    public Vector3 ПолучитьПозициюИсточникаВыбросаДобычи()
+    {
+        Transform источник = точкаВыбросаДобычи != null ? точкаВыбросаДобычи : transform;
+        return источник.position;
+    }
+
+    public Vector3 ПолучитьНаправлениеИсточникаВыбросаДобычи()
+    {
+        Transform источник = точкаВыбросаДобычи != null ? точкаВыбросаДобычи : transform;
+        return источник.forward;
     }
 
     private Vector3 ПолучитьПозициюВозврата()
