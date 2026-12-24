@@ -57,7 +57,7 @@ public class Рыба : MonoBehaviour
 
         rb = GetComponent<Rigidbody>();
         оставшиесяПрыжки = максПрыжковПодряд;
-        центрОстрова = GameObject.Find("ОстровМайн").transform.position;
+        центрОстрова = GameObject.Find("ОстровГлавный").transform.position;
 
         if (мертва.ужеСделали || рыба.вМоре) return;
 

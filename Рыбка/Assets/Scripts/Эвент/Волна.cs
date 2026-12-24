@@ -220,7 +220,7 @@ public class Волна : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Остров") && !достиглаОстрова)
+        if (other.CompareTag("Пол") && !достиглаОстрова)
         {
             достиглаОстрова = true;
             Debug.Log("Волна у острова");

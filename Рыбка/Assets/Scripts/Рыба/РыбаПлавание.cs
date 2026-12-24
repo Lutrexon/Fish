@@ -27,7 +27,7 @@ public class РыбаПлавание : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        центрОстрова = GameObject.Find("ОстровМайн").transform.position;
+        центрОстрова = GameObject.Find("ОстровГлавный").transform.position;
         rb.useGravity = true;
     }
     void Update()

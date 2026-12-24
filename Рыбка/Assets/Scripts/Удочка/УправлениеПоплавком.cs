@@ -14,7 +14,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
     [Header("Остров")]
     public Transform остров;
-    public BoxCollider colliderОстрова; // позиция острова
+    public TerrainCollider colliderОстрова; // позиция острова
     public float минДистанция = 2f;     // минимальное расстояние до острова
     public float максДистанция = 10f;
 
