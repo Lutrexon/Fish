@@ -340,6 +340,11 @@ public class Удочка : MonoBehaviour
         return (target - start - 0.5f * g * (время * время)) / время;
     }
 
+    public Vector3 ПозицияВозвратаДляМенеджера()
+    {
+        return ПолучитьПозициюВозврата();
+    }
+
     private Vector3 ПолучитьПозициюВозврата()
     {
         return tipPoint.position
