@@ -77,18 +77,33 @@ public class МенюИгры : MonoBehaviour
     // Вызывается также кнопкой OK после закрытия окна улова.
     public void ВосстановитьУправлениеПослеEscape()
     {
+        Debug.Log("[МЕНЮ ИГРЫ] Метод ВосстановитьУправлениеПослеEscape() ВЫЗВАН");
+
         ИгрокКамера.блокировкаВращенияПослеEscape = false;
 
         if (стоп != null)
+        {
             стоп.Стоп = false;
+            Debug.Log("[МЕНЮ ИГРЫ] Блокировка стоп снята");
+        }
+        else
+        {
+            Debug.LogWarning("[МЕНЮ ИГРЫ] Поле стоп не назначено");
+        }
 
         Time.timeScale = 1f;
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
 
-        if (точка != null)
-            точка.Запрет = false;
+        Debug.Log("[МЕНЮ ИГРЫ] Перед снятием запрета точки. Точка: " + точка);
+
+        точка.Запрет = false;
+
+        Debug.Log("[МЕНЮ ИГРЫ] Запрет точки установлен в false");
+
         if (Чары != null)
             Чары.SetActive(true);
+
+        Debug.Log("[МЕНЮ ИГРЫ] Восстановление управления завершено");
     }
 }
