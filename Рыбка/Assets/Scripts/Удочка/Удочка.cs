@@ -498,8 +498,8 @@ public class Удочка : MonoBehaviour
         {
             поплавокRb.velocity = Vector3.zero;
             поплавокRb.angularVelocity = Vector3.zero;
-            popлавокRb.useGravity = false;
-            popлавокRb.isKinematic = true;
+            поплавокRb.useGravity = false;
+            поплавокRb.isKinematic = true;
         }
 
         ОбновитьЛеску();
