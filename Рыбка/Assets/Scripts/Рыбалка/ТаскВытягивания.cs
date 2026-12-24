@@ -142,7 +142,7 @@ public class ТаскВытягивания : MonoBehaviour
     {
         if (!флаг) return false;
         флаг = false;
-        Debug.Log($"[Рыбалка] Поворот камеры {направление} засчитан.");
+       
         return true;
     }
 
