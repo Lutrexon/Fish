@@ -547,6 +547,8 @@ public class Удочка : MonoBehaviour
     }
     public void ЗаписатьДиагностикуСостояния(string этап)
     {
+        Debug.LogError("[УДОЧКА] ВНУТРИ ЗаписатьДиагностикуСостояния!");
+       
         УправлениеПоплавком менеджер = FindObjectOfType<УправлениеПоплавком>();
         StringBuilder sb = new StringBuilder(2048);
         sb.AppendLine("========== FISH / ДИАГНОСТИКА РЫБАЛКИ ==========");
