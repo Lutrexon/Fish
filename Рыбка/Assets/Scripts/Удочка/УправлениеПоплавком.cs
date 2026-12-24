@@ -57,6 +57,31 @@ public class УправлениеПоплавком : MonoBehaviour
         НайтиКоллайдерОстрова();
     }
 
+    private void ОстановитьМиниИгру()
+    {
+        Управление = false;
+
+        if (расчет != null)
+        {
+            расчет.ОстановитьЛовлю();
+            if (расчет.система != null)
+            {
+                расчет.система.активна = false;
+                if (расчет.система.masterTask != null)
+                    расчет.система.masterTask.СброситьАнимацииСлайдеров();
+            }
+        }
+
+        if (poplavok != null)
+        {
+            poplavok.ПрерватьАнимациюКлева();
+            if (poplavok.стрелка != null) poplavok.стрелка.SetActive(false);
+            if (poplavok.Слайдер != null) poplavok.Слайдер.SetActive(false);
+            if (poplavok.Интерфейс != null) poplavok.Интерфейс.SetActive(false);
+            if (poplavok.Слайд != null) poplavok.Слайд.SetActive(false);
+        }
+    }
+
     private void НайтиКоллайдерОстрова()
     {
         if (colliderОстрова != null)
@@ -98,7 +123,7 @@ public class УправлениеПоплавком : MonoBehaviour
             переходник.СлайдерПоплавка.value >= 0.99f)
         {
             окноУловаОткрыто = true;
-            Управление = false;
+            ОстановитьМиниИгру();
             StartCoroutine(ПодплытьКБерегуИПоказатьУлов());
         }
     }
@@ -111,7 +136,7 @@ public class УправлениеПоплавком : MonoBehaviour
             return;
 
         окноУловаОткрыто = true;
-        Управление = false;
+        ОстановитьМиниИгру();
         StartCoroutine(ПодплытьКБерегуИПоказатьУлов());
     }
 
@@ -227,7 +252,7 @@ public class УправлениеПоплавком : MonoBehaviour
             return;
 
         выполняетсяЗавершениеПоимки = true;
-        Управление = false;
+        ОстановитьМиниИгру();
         StartCoroutine(ЗавершитьПоимкуИВернутьПоплавок());
     }
 
@@ -331,8 +356,9 @@ public class УправлениеПоплавком : MonoBehaviour
             poplavok.Клев = false;
         }
 
-        if (удочка != null)
-            удочка.Вернуть();
+        Удочка возвращаемаяУдочка = удочка != null ? удочка : (переходник != null ? переходник.удочка : null);
+        if (возвращаемаяУдочка != null)
+            возвращаемаяУдочка.Вернуть();
 
         // Следующий заброс должен начать чистый цикл, без старой цели,
         // старого флага фиксации и повторного открытия окна.
