@@ -169,7 +169,21 @@ public class УправлениеПоплавком : MonoBehaviour
             // Не двигаем Rigidbody напрямую: Poplavok совмещает это притягивание
             // с расчётом высоты волны, чтобы поплавок не зависал над водой.
             if (poplavok != null)
-                poplavok.УстановитьГоризонтальнуюЦельМиниигры(новаяПозиция, 2f);
+            {
+                // На всём протяжении мини-игры поплавок должен оставаться
+                // под управлением системы волн и горизонтального притягивания.
+                if (поплавокRb != null)
+                {
+                    поплавокRb.velocity = Vector3.zero;
+                    поплавокRb.angularVelocity = Vector3.zero;
+                    поплавокRb.useGravity = false;
+                    поплавокRb.isKinematic = true;
+                }
+                if (удочка != null)
+                    удочка.столкнулсяСЗемлей = true;
+
+                poplavok.УстановитьГоризонтальнуюЦельМиниигры(новаяПозиция, 5f);
+            }
         }
 
     }
@@ -322,8 +336,15 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private void УстановитьЦельУБерега()
     {
-        if (поплавокRb == null || colliderОстрова == null || poplavok == null)
+        if (поплавокRb == null || poplavok == null)
             return;
+
+        НайтиКоллайдерОстрова();
+        if (colliderОстрова == null)
+        {
+            Debug.LogWarning("[УправлениеПоплавком] Не найден TerrainCollider/Collider объекта ОстровГлавный.");
+            return;
+        }
 
         Vector3 текущаяПозиция = поплавокRb.position;
         Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(текущаяПозиция);
