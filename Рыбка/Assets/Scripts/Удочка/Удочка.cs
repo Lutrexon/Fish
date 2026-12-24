@@ -137,27 +137,30 @@ public class Удочка : MonoBehaviour
         if (joint != null)
             joint.connectedAnchor = tipPoint.position;
 
-        if (инвентарь.Стоп)
+        // Автоматический возврат выполняется даже при заблокированном инвентаре:
+        // блокировка нужна, чтобы игрок не мог отменить завершение или сменить слот.
+        if (возвратАктивен && поплавокTransform != null)
         {
+            Vector3 target = ПолучитьПозициюВозврата();
+            поплавокTransform.position = Vector3.MoveTowards(
+                поплавокTransform.position,
+                target,
+                Mathf.Max(0.1f, плавноеСледование) * Time.deltaTime);
 
+            ОбновитьЛеску();
+
+            if (Vector3.Distance(поплавокTransform.position, target) <= 0.025f)
+            {
+                поплавокTransform.position = target;
+                возвратАктивен = false;
+            }
             return;
         }
 
-
-        if (возвратАктивен && поплавокTransform != null)
+        if (инвентарь != null && инвентарь.Стоп)
         {
-            Vector3 target = tipPoint.position
-                      - tipPoint.forward * минимальнаяДлинаЛески
-                      - tipPoint.right * смещениеВлево
-                      + tipPoint.right * смещениеВправо
-                      + Vector3.up * смещениеВверх
-                      + tipPoint.forward * смещениеВперед;
-
-            поплавокTransform.position = Vector3.Lerp(поплавокTransform.position, target, Time.deltaTime * плавноеСледование);
-
-            // Если почти дошёл — выключаем плавный возврат
-            if (Vector3.Distance(поплавокTransform.position, target) < 0.01f)
-                возвратАктивен = false;
+            ОбновитьЛеску();
+            return;
         }
       
         // ========== СИСТЕМА ЗАРЯДА ==========
@@ -191,9 +194,17 @@ public class Удочка : MonoBehaviour
             // Возвращаем удочку, если нажали снова
             if (Input.GetKeyDown(СкриптДляНажатияНаКлавиши.Instance.ActivateKey))
             {
-                анимация.Стойка();
+                УправлениеПоплавком менеджерЛовли = FindObjectOfType<УправлениеПоплавком>();
+                if (менеджерЛовли != null && менеджерЛовли.БлокироватьРучнойВозврат)
+                    return;
 
+                // Ручное сворачивание до завершения ловли — это отмена
+                // текущего заброса, а не успешное завершение поимки.
+                if (менеджерЛовли != null)
+                    менеджерЛовли.ОтменитьЛовлюПриРучномВозврате();
 
+                if (анимация != null)
+                    анимация.Стойка();
 
                 Вернуть();
             }
@@ -225,14 +236,6 @@ public class Удочка : MonoBehaviour
                 длинаЛески = Mathf.Clamp(длинаЛески, минимальнаяДлинаЛески, 10f);
                 joint.maxDistance = длинаЛески;
             }
-        }
-        // После касания воды поплавок передаётся системе волн и должен оставаться
-        // кинематическим. Иначе гравитация удочки снова включает падение вниз,
-        // а ScriptedShorelineWaves перестаёт управлять его высотой.
-        if (заброшено && поплавокRb.isKinematic && !столкнулсяСЗемлей)
-        {
-            поплавокRb.isKinematic = false;
-            поплавокRb.useGravity = true;
         }
     }
 
@@ -337,8 +340,20 @@ public class Удочка : MonoBehaviour
         return (target - start - 0.5f * g * (время * время)) / время;
     }
 
+    private Vector3 ПолучитьПозициюВозврата()
+    {
+        return tipPoint.position
+             - tipPoint.forward * минимальнаяДлинаЛески
+             - tipPoint.right * смещениеВлево
+             + tipPoint.right * смещениеВправо
+             + Vector3.up * смещениеВверх
+             + tipPoint.forward * смещениеВперед;
+    }
+
     public void Вернуть()
     {
+        возвратАктивен = true;
+        заряжается = false;
         пульс.Заглушка = false;
         прогибЛески = 0f;
 
