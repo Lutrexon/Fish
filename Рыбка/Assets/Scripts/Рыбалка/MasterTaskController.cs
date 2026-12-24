@@ -15,6 +15,20 @@ public class MasterTaskController : MonoBehaviour
     public float задержкаПоплавка = 0.4f;   // задержка перед началом движени
 
 
+    public void СброситьАнимацииСлайдеров()
+    {
+        StopCoroutine("АнимироватьПредслайдер");
+        StopCoroutine("АнимироватьПоплавок");
+        StopCoroutine("АнимироватьПредслайдер2");
+        StopCoroutine("АнимироватьПоплавок2");
+        StopCoroutine("АнимироватьШтрафПредслайдер");
+        StopCoroutine("АнимироватьШтрафПредслайдер2");
+
+        идетШтраф = false;
+        if (расчет != null)
+            расчет.блокироватьШтраф = false;
+    }
+
     public void УстановитьЦельСлайдеров(float целевоеЗначение)
     {
         if (идетШтраф) return;
