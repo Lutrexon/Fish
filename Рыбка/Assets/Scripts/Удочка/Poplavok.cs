@@ -44,6 +44,11 @@ public class Poplavok : MonoBehaviour
 
         if (rb == null)
             rb = GetComponent<Rigidbody>();
+
+        // Даже если на префабе осталось старое сериализованное значение +0.05,
+        // после входа в воду поплавок должен оставаться слегка погружённым.
+        смещениеНадВодой = Mathf.Min(смещениеНадВодой, -0.04f);
+
         источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
 
         // ---- поиск наблюдателя ----
