@@ -54,6 +54,32 @@ public class УправлениеПоплавком : MonoBehaviour
 
     public bool БлокироватьРучнойВозврат => окноУловаОткрыто || выполняетсяЗавершениеПоимки;
 
+    public string ПолучитьДиагностикуСостояния()
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder(1024);
+        sb.Append("object=").Append(name)
+          .Append(" active=").Append(gameObject.activeInHierarchy)
+          .Append(" enabled=").Append(enabled)
+          .Append(" Управление=").Append(Управление)
+          .Append(" Фикс=").Append(Фикс)
+          .Append(" поймать=").Append(поймать)
+          .Append(" окноУловаОткрыто=").Append(окноУловаОткрыто)
+          .Append(" выполняетсяЗавершениеПоимки=").Append(выполняетсяЗавершениеПоимки)
+          .Append(" цельБерегаРассчитана=").Append(цельБерегаРассчитана)
+          .Append(" цельБерега=").Append(цельБерега)
+          .Append(" предметов=").Append(пойманныеПредметы != null ? пойманныеПредметы.Count : -1)
+          .Append(" удочка=").Append(удочка != null ? удочка.name : "NULL")
+          .Append(" переходник=").Append(переходник != null ? переходник.name : "NULL")
+          .Append(" переходник.удочка=").Append(переходник != null && переходник.удочка != null ? переходник.удочка.name : "NULL")
+          .Append(" поплавокTransform=").Append(поплавокTransform != null ? поплавокTransform.name + " pos=" + поплавокTransform.position : "NULL")
+          .Append(" poplavok=").Append(poplavok != null ? poplavok.name + " active=" + poplavok.gameObject.activeInHierarchy + " enabled=" + poplavok.enabled + " Клев=" + poplavok.Клев + " КлевоеМесто=" + poplavok.КлевоеМесто : "NULL")
+          .Append(" poplavok.rb=").Append(poplavok != null && poplavok.rb != null ? "kinematic=" + poplavok.rb.isKinematic + " gravity=" + poplavok.rb.useGravity + " velocity=" + poplavok.rb.velocity + " angular=" + poplavok.rb.angularVelocity : "NULL")
+          .Append(" manager.rb=").Append(поплавокRb != null ? "kinematic=" + поплавокRb.isKinematic + " gravity=" + поплавокRb.useGravity + " velocity=" + поплавокRb.velocity + " angular=" + поплавокRb.angularVelocity : "NULL")
+          .Append(" стопУдочки=").Append(удочка != null && удочка.инвентарь != null ? удочка.инвентарь.Стоп.ToString() : "NULL")
+          .Append(" стопУлова=").Append(улов != null && улов.стоп != null ? улов.стоп.Стоп.ToString() : "NULL");
+        return sb.ToString();
+    }
+
     private void Awake()
     {
         НайтиКоллайдерОстрова();
