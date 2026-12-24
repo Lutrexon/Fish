@@ -52,10 +52,13 @@ public class ИнвентарьУлова : MonoBehaviour
 
     private void Update()
     {
-        if (панельУлова.activeSelf && Input.GetKeyDown(KeyCode.Escape))
-        {
-                StartCoroutine(ЗакрытьСАнимацией());
-        }
+        // Перелистывание карточек работает только пока окно улова открыто.
+        // После закрытия окна ввод не должен менять скрытую карточку во время возврата.
+        if (панельУлова == null || !панельУлова.activeSelf)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+            StartCoroutine(ЗакрытьСАнимацией());
 
         if (Input.GetKeyDown(KeyCode.D)) ПоказатьСледующий();
         if (Input.GetKeyDown(KeyCode.A)) ПоказатьПредыдущий();
