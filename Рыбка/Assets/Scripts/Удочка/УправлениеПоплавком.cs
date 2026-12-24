@@ -99,8 +99,12 @@ public class УправлениеПоплавком : MonoBehaviour
 
             poplavok = удочка.поплавок;
             poplavok.Клев = true;
-            поплавокRb.isKinematic = false;
+            // Поплавок остаётся кинематическим: его высотой управляет Poplavok,
+            // а горизонтальное притягивание совмещено с волнами в одном FixedUpdate.
+            поплавокRb.velocity = Vector3.zero;
+            поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
+            поплавокRb.isKinematic = true;
             Фикс = true;
            
 
@@ -125,16 +129,14 @@ public class УправлениеПоплавком : MonoBehaviour
             отОстрова.y = 0;
             float текDist = отОстрова.magnitude;
 
-            // ---- Если уже на цели, ничего не делаем ----
-            if (Mathf.Approximately(текDist, цельDist)) return;
-
-            // ---- Рассчитываем направление и шаг ----
-            Vector3 направление = отОстрова.normalized;
-            float шаг = 2f * Time.fixedDeltaTime;
-
-            // ---- Новая позиция ----
+            // ---- Новая горизонтальная цель ----
+            Vector3 направление = текDist > 0.001f ? отОстрова.normalized : Vector3.zero;
             Vector3 новаяПозиция = ближайшаяТочка + направление * цельDist;
-            поплавокRb.MovePosition(Vector3.MoveTowards(поплавокRb.position, новаяПозиция, шаг));
+
+            // Не двигаем Rigidbody напрямую: Poplavok совмещает это притягивание
+            // с расчётом высоты волны, чтобы поплавок не зависал над водой.
+            if (poplavok != null)
+                poplavok.УстановитьГоризонтальнуюЦельМиниигры(новаяПозиция, 2f);
         }
 
     }
@@ -251,6 +253,8 @@ public class УправлениеПоплавком : MonoBehaviour
         // --- 6. Пустышка нам больше нахрен не нужна ---
         Destroy(пустышка);
             Управление = false;
+        if (poplavok != null)
+            poplavok.СброситьГоризонтальнуюЦельМиниигры();
         // очищаем список
         пойманныеПредметы.Clear();
              поймать = true;
