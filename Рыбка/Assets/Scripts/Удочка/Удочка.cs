@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Text;
 using UnityEngine;
 
 public class Удочка : MonoBehaviour
@@ -534,6 +535,7 @@ public class Удочка : MonoBehaviour
     void OnEnable()
     {
         прогибЛески = 0f;
+        StartCoroutine(ЗаписатьДиагностикуПослеАктивации());
         if (анимация != null && анимация.animator != null)
             анимация.animator.Play(анимация.имяАнимацииСтойки);
 
@@ -544,6 +546,38 @@ public class Удочка : MonoBehaviour
            
         }
     }
+    private IEnumerator ЗаписатьДиагностикуПослеАктивации()
+    {
+        // OnEnable вызывается раньше Start: ждём кадр, чтобы Start успел создать поплавок.
+        yield return null;
+        ЗаписатьДиагностикуСостояния("УДОЧКА АКТИВИРОВАНА");
+    }
+
+    public void ЗаписатьДиагностикуСостояния(string этап)
+    {
+        УправлениеПоплавком менеджер = FindObjectOfType<УправлениеПоплавком>();
+        StringBuilder sb = new StringBuilder(2048);
+        sb.AppendLine("========== FISH / ДИАГНОСТИКА РЫБАЛКИ ==========");
+        sb.AppendLine("Этап: " + этап);
+        sb.AppendLine("Время: " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"));
+        sb.AppendLine("Удочка: " + name + " | activeInHierarchy=" + gameObject.activeInHierarchy + " | enabled=" + enabled);
+        sb.AppendLine("Удочка Transform: pos=" + transform.position + " rot=" + transform.eulerAngles + " scale=" + transform.lossyScale);
+        sb.AppendLine("tipPoint: " + (tipPoint != null ? tipPoint.name + " pos=" + tipPoint.position + " forward=" + tipPoint.forward : "NULL"));
+        sb.AppendLine("Состояние удочки: заброшено=" + заброшено + " заряжается=" + заряжается + " возвратАктивен=" + возвратАктивен + " столкнулсяСЗемлей=" + столкнулсяСЗемлей);
+        sb.AppendLine("Сила: текущая=" + текущаяСила.ToString("F3") + " min=" + минимальнаяСилаБроска.ToString("F3") + " max=" + максимальнаяСилаБроска.ToString("F3") + " смещениеВверх=" + смещениеВверх.ToString("F3") + " целевоеСмещениеВверх=" + целевоеСмещениеВверх.ToString("F3"));
+        sb.AppendLine("Леска: длина=" + длинаЛески.ToString("F3") + " min=" + минимальнаяДлинаЛески.ToString("F3") + " прогиб=" + прогибЛески.ToString("F3") + " точек=" + количествоТочекЛески + " LineRenderer=" + (нитка != null ? нитка.positionCount.ToString() : "NULL"));
+        sb.AppendLine("Поплавок Transform: " + (поплавокTransform != null ? поплавокTransform.name + " active=" + поплавокTransform.gameObject.activeInHierarchy + " pos=" + поплавокTransform.position + " rot=" + поплавокTransform.eulerAngles : "NULL"));
+        sb.AppendLine("Поплавок component: " + (поплавок != null ? поплавок.GetType().Name + " enabled=" + поплавок.enabled + " Клев=" + поплавок.Клев + " КлевоеМесто=" + поплавок.КлевоеМесто : "NULL"));
+        sb.AppendLine("Поплавок Rigidbody: " + (поплавокRb != null ? "isKinematic=" + поплавокRb.isKinematic + " useGravity=" + поплавокRb.useGravity + " velocity=" + поплавокRb.velocity + " angularVelocity=" + поплавокRb.angularVelocity + " mass=" + поплавокRb.mass + " constraints=" + поплавокRb.constraints : "NULL"));
+        sb.AppendLine("SpringJoint: " + (joint != null ? "enabled=" + joint.enabled + " spring=" + joint.spring + " damper=" + joint.damper + " maxDistance=" + joint.maxDistance + " connectedAnchor=" + joint.connectedAnchor : "NULL"));
+        sb.AppendLine("HookPoint: " + (hookPoint != null ? hookPoint.position.ToString() : "NULL") + " | Поплавская: " + (поплавская != null ? поплавская.position.ToString() : "NULL"));
+        sb.AppendLine("Инвентарь удочки: " + (инвентарь != null ? "Стоп=" + инвентарь.Стоп + " enabled=" + инвентарь.enabled : "NULL"));
+        sb.AppendLine("Анимация: " + (анимация != null ? "enabled=" + анимация.enabled + " animator=" + (анимация.animator != null ? анимация.animator.name : "NULL") : "NULL"));
+        sb.AppendLine("УправлениеПоплавком: " + (менеджер != null ? менеджер.ПолучитьДиагностикуСостояния() : "НЕ НАЙДЕНО"));
+        sb.AppendLine("========== КОНЕЦ ДИАГНОСТИКИ ==========");
+        Debug.Log(sb.ToString(), this);
+    }
+
     void OnDisable()
     {
         // Убирание удочки из активного слота считается отменой текущего заброса.
