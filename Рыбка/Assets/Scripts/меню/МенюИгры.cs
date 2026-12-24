@@ -69,17 +69,26 @@ public class МенюИгры : MonoBehaviour
         }
         else // Меню закрыто кнопкой «Продолжить» — снимаем стоп и запускаем время
         {
-            // Разрешаем вращение только после явного продолжения игры.
-            // Блокировку улова не трогаем: она снимается системой возврата поплавка.
-            ИгрокКамера.блокировкаВращенияПослеEscape = false;
-
-            стоп.Стоп = false;
-            Time.timeScale = 1f;
-            Cursor.visible = false;
-            Cursor.lockState = CursorLockMode.Locked;
-            точка.Запрет = false;
-            Чары.gameObject.SetActive(true);
-
+            ВосстановитьУправлениеПослеEscape();
         }
+    }
+
+    // Общий сброс состояния, которое Escape снимает при повторном нажатии.
+    // Вызывается также кнопкой OK после закрытия окна улова.
+    public void ВосстановитьУправлениеПослеEscape()
+    {
+        ИгрокКамера.блокировкаВращенияПослеEscape = false;
+
+        if (стоп != null)
+            стоп.Стоп = false;
+
+        Time.timeScale = 1f;
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+
+        if (точка != null)
+            точка.Запрет = false;
+        if (Чары != null)
+            Чары.SetActive(true);
     }
 }
