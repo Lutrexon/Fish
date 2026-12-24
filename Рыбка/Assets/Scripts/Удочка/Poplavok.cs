@@ -19,7 +19,7 @@ public class Poplavok : MonoBehaviour
 
     [Header("Следование за волнами")]
     [SerializeField, Tooltip("Вертикальное смещение относительно поверхности: отрицательное значение погружает поплавок в воду.")]
-    private float смещениеНадВодой = -0.04f;
+    private float смещениеНадВодой = -0.08f;
     [SerializeField, Min(0.03f), Tooltip("Время плавного следования за гребнями волн.")]
     private float плавностьСледованияЗаВолной = 0.14f;
     [SerializeField, Min(0.1f), Tooltip("Ограничение скорости вертикального следования, чтобы поплавок не дёргался.")]
@@ -27,6 +27,7 @@ public class Poplavok : MonoBehaviour
 
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
+    private bool выполняетсяАнимацияКлева;
     private float скоростьПоВертикали;
 
 
@@ -47,7 +48,7 @@ public class Poplavok : MonoBehaviour
 
         // Даже если на префабе осталось старое сериализованное значение +0.05,
         // после входа в воду поплавок должен оставаться слегка погружённым.
-        смещениеНадВодой = Mathf.Min(смещениеНадВодой, -0.04f);
+        смещениеНадВодой = Mathf.Min(смещениеНадВодой, -0.08f);
 
         источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
 
@@ -95,7 +96,7 @@ public class Poplavok : MonoBehaviour
 
     private void ОбновитьПоложениеПоВолнам()
     {
-        if (!находитсяНаВоде || Клев || КлевоеМесто || удочкаСсылка == null || !удочкаСсылка.заброшено)
+        if (!находитсяНаВоде || выполняетсяАнимацияКлева || удочкаСсылка == null || !удочкаСсылка.заброшено)
             return;
 
         if (источникВолн == null)
@@ -164,7 +165,9 @@ public class Poplavok : MonoBehaviour
 
         if (other.CompareTag("КлевоеМесто") && !КлевоеМесто)
         {
-            находитсяНаВоде = false;
+            // Поплавок остаётся на поверхности: вход в точку клёва не должен
+            // отключать следование за волнами или подбрасывать его над водой.
+            находитсяНаВоде = true;
             скоростьПоВертикали = 0f;
             КлевоеМесто = true;
 
@@ -193,9 +196,8 @@ public class Poplavok : MonoBehaviour
                     удочкаСсылка.joint = null;
                 }
 
-                Vector3 pos = rb.position;
-                pos.y += 0.05f;
-                удочкаСсылка.поплавокTransform.position = pos;
+                // Не смещаем поплавок вверх при входе в точку клёва.
+                // Его высотой продолжает управлять ScriptedShorelineWaves.
             }
 
             удочкаСсылка.столкнулсяСЗемлей = true;
@@ -340,7 +342,11 @@ public class Poplavok : MonoBehaviour
     private IEnumerator КлевCoroutine(float сила, int колВверхВниз, float интервал, System.Action поЗавершении)
     {
       
-        rb.isKinematic = false;
+        выполняетсяАнимацияКлева = true;
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.useGravity = false;
+        rb.isKinematic = true;
         Vector3 стартPos = rb.position;
 
         for (int i = 0; i < колВверхВниз; i++)
@@ -365,14 +371,19 @@ public class Poplavok : MonoBehaviour
         }
 
         rb.position = стартPos;
-       
-      
-        // вызываем callback после окончания дерганий
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.useGravity = false;
+        rb.isKinematic = true;
+        выполняетсяАнимацияКлева = false;
+
+        // После короткой анимации управление снова переходит к следованию за волнами.
         поЗавершении?.Invoke();
     }
     public void OnDisable()
     {
         находитсяНаВоде = false;
+        выполняетсяАнимацияКлева = false;
         скоростьПоВертикали = 0f;
         Слайдер.SetActive(false);
         стрелка.SetActive(false);
