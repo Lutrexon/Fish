@@ -74,7 +74,7 @@ public class Удочка : MonoBehaviour
     public float высотаБроска = 5f;
 
     public float текущаяСила;
-    private bool заряжается = false;
+    public bool заряжается = false;
     public bool столкнулсяСЗемлей = false;
 
     [Header("UI")]
@@ -82,7 +82,7 @@ public class Удочка : MonoBehaviour
 
     [Header("Доп. гравитация при полёте")]
     public float усилениеГравитации = 10f; // сила вниз, подбираешь под нужное падение
-    private bool возвратАктивен = false;
+    public bool возвратАктивен = false;
     [Header("Поплавок")]
     public Transform hookPoint;
     public Vector3 hookOffset;
