@@ -40,34 +40,38 @@ public class УправлениеПоплавком : MonoBehaviour
     public List<float> полученныеЦены;
     public СохранениеИгровыхОбъектов объектов;
 
+    [Header("Подплытие к берегу и возврат")]
+    [Min(0.1f)] public float скоростьПодплытияКБерегу = 3f;
+    [Min(0.05f)] public float допускОстановкиУБерега = 0.2f;
+    [Min(1f)] public float таймаутПодплытияКБерегу = 20f;
+
+    private bool окноУловаОткрыто;
+    private bool выполняетсяЗавершениеПоимки;
+
     void FixedUpdate()
     {
+        if (удочка == null)
+            return;
 
-        if (удочка == null) return;
-     
         if (удочка.заброшено)
         {
             УправлятьПоложениемПоплавка();
-
-           
         }
         else
         {
             удочка = null;
-
             Управление = false;
         }
 
-
-
-       
-
-        // Проверка слайдера на максимум с небольшим запасом
-        if (переходник.СлайдерПоплавка.value >= 0.99f)
+        // Не сбрасываем слайдер после победы: иначе на следующем кадре
+        // цель поплавка снова отодвинется от берега.
+        if (!окноУловаОткрыто && !выполняетсяЗавершениеПоимки &&
+            переходник != null && переходник.СлайдерПоплавка != null &&
+            переходник.СлайдерПоплавка.value >= 0.99f)
         {
-            Debug.Log("Слайдер достиг почти единицы, вызываем Победа!");
-            ПредПобеда();
-            переходник.СлайдерПоплавка.value = 0f; // сброс
+            окноУловаОткрыто = true;
+            Управление = false;
+            StartCoroutine(ПодплытьКБерегуИПоказатьУлов());
         }
     }
 
@@ -99,6 +103,11 @@ public class УправлениеПоплавком : MonoBehaviour
 
             poplavok = удочка.поплавок;
             poplavok.Клев = true;
+            // Новый заброс/мини-игра: разрешаем штатный цикл победы.
+            окноУловаОткрыто = false;
+            выполняетсяЗавершениеПоимки = false;
+            поймать = false;
+
             // Поплавок остаётся кинематическим: его высотой управляет Poplavok,
             // а горизонтальное притягивание совмещено с волнами в одном FixedUpdate.
             поплавокRb.velocity = Vector3.zero;
@@ -143,130 +152,195 @@ public class УправлениеПоплавком : MonoBehaviour
 
     public void ПредПобеда()
     {
+        // Сохранено для совместимости с вызовами из UI/других скриптов.
+        if (улов != null)
+            улов.ПоказатьУлов();
+    }
 
-        улов.ПоказатьУлов();
-     
+    private IEnumerator ПодплытьКБерегуИПоказатьУлов()
+    {
+        if (поплавокRb == null || colliderОстрова == null || poplavok == null)
+        {
+            Debug.LogWarning("[УправлениеПоплавком] Не назначен поплавок или Collider объекта ОстровГлавный.");
+            if (улов != null)
+                улов.ПоказатьУлов();
+            yield break;
+        }
 
+        УстановитьЦельУБерега();
+        yield return ПодождатьПокаПоплавокПодплывётКБерегу();
 
+        // Оставляем поплавок у берега на время просмотра пойманной добычи.
+        poplavok.СброситьГоризонтальнуюЦельМиниигры();
+
+        if (улов != null)
+            улов.ПоказатьУлов();
+        else
+            Debug.LogWarning("[УправлениеПоплавком] Не назначен ИнвентарьУлова.");
     }
 
     public void Победа()
     {
-        if (поймать)
-        {
+        if (поймать || выполняетсяЗавершениеПоимки)
             return;
-        }
-      
 
-      
-            if (поплавокRb == null || colliderОстрова == null) return;
-
-            // --- 1. Дотягиваем поплавок до минимальной дистанции ---
-            Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(поплавокRb.position);
-            ближайшаяТочка.y = поплавокRb.position.y;
-
-            Vector3 отОстрова = поплавокRb.position - ближайшаяТочка;
-            отОстрова.y = 0;
-
-            float текущаяDist = отОстрова.magnitude;
-
-            if (текущаяDist > минДистанция)
-            {
-                Vector3 dir = отОстрова.normalized;
-                Vector3 новая = ближайшаяТочка + dir * минДистанция;
-                поплавокRb.MovePosition(новая);
-            }
-
-            // --- 2. Пустышка как стартовая точка ---
-            GameObject пустышка = new GameObject("ПобедныйВыброс");
-            пустышка.transform.position = поплавокRb.position;
-
-            Vector3 центрОстрова = colliderОстрова.bounds.center;
-
-        foreach (Предмет предмет in пойманныеПредметы)
-        {
-            GameObject prefab = предмет.Рыба ? предмет.ОбщийпредметДляРыбалки : предмет.Общийпредмет;
-            if (prefab == null) continue;
-
-            GameObject instance = Instantiate(prefab, пустышка.transform.position, Quaternion.identity);
-
-
-          
-
-
-            Rigidbody rbInstance = instance.GetComponent<Rigidbody>();
-            if (rbInstance == null) rbInstance = instance.AddComponent<Rigidbody>();
-            rbInstance.useGravity = true;
-            rbInstance.isKinematic = false;
-
-            // ⚡ Присваиваем вес и цену
-            ПредметВМире предметВМире = instance.GetComponent<ПредметВМире>();
-            if (предметВМире != null)
-            {
-                int индекс = пойманныеПредметы.IndexOf(предмет);
-
-                float весПредмета = 0f;
-                float ценаПредмета = 0f;
-
-                if (индекс >= 0 && индекс < полученныеВесы.Count)
-                    весПредмета = полученныеВесы[индекс];
-
-                if (индекс >= 0 && индекс < полученныеЦены.Count)
-                    ценаПредмета = полученныеЦены[индекс];
-
-                предметВМире.вес = весПредмета;
-                предметВМире.цена = ценаПредмета;
-
-                
-            }
-
-            // --- Остальной код движения ---
-            Vector3 randomOffset = new Vector3(
-                Random.Range(-смещениеЦели, смещениеЦели),
-                0f,
-                Random.Range(-смещениеЦели, смещениеЦели)
-            );
-
-            Vector3 точкаНаГранице = colliderОстрова.ClosestPoint(
-                поплавокRb.position + (центрОстрова - поплавокRb.position).normalized * 10f
-            ) + randomOffset;
-
-            точкаНаГранице.y = colliderОстрова.bounds.min.y + 0.1f;
-
-            Vector3 скорость = РассчитатьСкорость_Идеальная(
-                пустышка.transform.position,
-                точкаНаГранице,
-                высотаБроска
-            ) * силаБроскаМножитель;
-
-            float уголX = Random.Range(-разбросУгол, разбросУгол);
-            float уголZ = Random.Range(-разбросУгол, разбросУгол);
-            Quaternion randomRotation = Quaternion.Euler(0f, уголX, уголZ);
-            скорость = randomRotation * скорость;
-
-            rbInstance.velocity = скорость;
-        }
-
-
-        объектов.СохранитьОбъекты();
-
-        // --- 6. Пустышка нам больше нахрен не нужна ---
-        Destroy(пустышка);
-            Управление = false;
-        if (poplavok != null)
-            poplavok.СброситьГоризонтальнуюЦельМиниигры();
-        // очищаем список
-        пойманныеПредметы.Clear();
-             поймать = true;
-            // возвращаем удочку
-            удочка.Вернуть();
-
-        
-       
+        выполняетсяЗавершениеПоимки = true;
+        Управление = false;
+        StartCoroutine(ЗавершитьПоимкуИВернутьПоплавок());
     }
 
+    private IEnumerator ЗавершитьПоимкуИВернутьПоплавок()
+    {
+        if (поплавокRb == null || colliderОстрова == null)
+        {
+            Debug.LogWarning("[УправлениеПоплавком] Невозможно завершить поимку: проверьте поплавок и Collider ОстровГлавный.");
+            выполняетсяЗавершениеПоимки = false;
+            yield break;
+        }
 
-  
+        // Даже если игрок закрыл окно сразу, сначала физически подплываем к берегу.
+        УстановитьЦельУБерега();
+        yield return ПодождатьПокаПоплавокПодплывётКБерегу();
+
+        if (poplavok != null)
+            poplavok.СброситьГоризонтальнуюЦельМиниигры();
+
+        // Добыча появляется именно у берега, а не в исходной точке заброса.
+        Vector3 точкаВыброса = поплавокRb.position;
+        GameObject пустышка = new GameObject("ПобедныйВыброс");
+        пустышка.transform.position = точкаВыброса;
+
+        Vector3 центрОстрова = colliderОстрова.bounds.center;
+
+        if (пойманныеПредметы != null)
+        {
+            for (int i = 0; i < пойманныеПредметы.Count; i++)
+            {
+                Предмет предмет = пойманныеПредметы[i];
+                if (предмет == null)
+                    continue;
+
+                GameObject prefab = предмет.Рыба
+                    ? предмет.ОбщийпредметДляРыбалки
+                    : предмет.Общийпредмет;
+                if (prefab == null)
+                    continue;
+
+                GameObject instance = Instantiate(prefab, точкаВыброса, Quaternion.identity);
+
+                Rigidbody rbInstance = instance.GetComponent<Rigidbody>();
+                if (rbInstance == null)
+                    rbInstance = instance.AddComponent<Rigidbody>();
+
+                rbInstance.useGravity = true;
+                rbInstance.isKinematic = false;
+
+                ПредметВМире предметВМире = instance.GetComponent<ПредметВМире>();
+                if (предметВМире != null)
+                {
+                    предметВМире.вес = полученныеВесы != null && i < полученныеВесы.Count
+                        ? полученныеВесы[i] : 0f;
+                    предметВМире.цена = полученныеЦены != null && i < полученныеЦены.Count
+                        ? полученныеЦены[i] : 0f;
+                }
+
+                Vector3 randomOffset = new Vector3(
+                    Random.Range(-смещениеЦели, смещениеЦели),
+                    0f,
+                    Random.Range(-смещениеЦели, смещениеЦели));
+
+                Vector3 кОстрову = центрОстрова - точкаВыброса;
+                кОстрову.y = 0f;
+                if (кОстрову.sqrMagnitude < 0.001f)
+                    кОстрову = Vector3.forward;
+
+                Vector3 точкаНаБерегу = colliderОстрова.ClosestPoint(
+                    точкаВыброса + кОстрову.normalized * 10f) + randomOffset;
+                точкаНаБерегу.y = colliderОстрова.bounds.min.y + 0.1f;
+
+                Vector3 скорость = РассчитатьСкорость_Идеальная(
+                    точкаВыброса,
+                    точкаНаБерегу,
+                    высотаБроска) * силаБроскаМножитель;
+
+                float уголX = Random.Range(-разбросУгол, разбросУгол);
+                float уголZ = Random.Range(-разбросУгол, разбросУгол);
+                скорость = Quaternion.Euler(0f, уголX, уголZ) * скорость;
+                rbInstance.velocity = скорость;
+            }
+        }
+
+        if (объектов != null)
+            объектов.СохранитьОбъекты();
+
+        Destroy(пустышка);
+        if (пойманныеПредметы != null)
+            пойманныеПредметы.Clear();
+
+        // Даём добыче начать полёт, затем штатно возвращаем поплавок к кончику удочки.
+        yield return new WaitForSeconds(0.25f);
+
+        поймать = true;
+        Управление = false;
+        if (poplavok != null)
+        {
+            poplavok.СброситьГоризонтальнуюЦельМиниигры();
+            poplavok.Клев = false;
+        }
+
+        if (удочка != null)
+            удочка.Вернуть();
+
+        выполняетсяЗавершениеПоимки = false;
+    }
+
+    private void УстановитьЦельУБерега()
+    {
+        if (поплавокRb == null || colliderОстрова == null || poplavok == null)
+            return;
+
+        Vector3 текущаяПозиция = поплавокRb.position;
+        Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(текущаяПозиция);
+        ближайшаяТочка.y = текущаяПозиция.y;
+
+        Vector3 отБерега = текущаяПозиция - ближайшаяТочка;
+        отБерега.y = 0f;
+
+        if (отБерега.sqrMagnitude < 0.001f)
+        {
+            отБерега = текущаяПозиция - colliderОстрова.bounds.center;
+            отБерега.y = 0f;
+        }
+
+        if (отБерега.sqrMagnitude < 0.001f)
+            отБерега = Vector3.forward;
+
+        Vector3 цель = ближайшаяТочка + отБерега.normalized * Mathf.Max(0.25f, минДистанция);
+        poplavok.УстановитьГоризонтальнуюЦельМиниигры(цель, скоростьПодплытияКБерегу);
+    }
+
+    private IEnumerator ПодождатьПокаПоплавокПодплывётКБерегу()
+    {
+        float прошедшееВремя = 0f;
+        float допуск = Mathf.Max(допускОстановкиУБерега, 0.05f);
+
+        while (поплавокRb != null && прошедшееВремя < таймаутПодплытияКБерегу)
+        {
+            Vector3 позиция = поплавокRb.position;
+            Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(позиция);
+            Vector2 горизонтальнаяРазница = new Vector2(
+                позиция.x - ближайшаяТочка.x,
+                позиция.z - ближайшаяТочка.z);
+
+            float нужнаяДистанция = Mathf.Max(0.25f, минДистанция);
+            if (Mathf.Abs(горизонтальнаяРазница.magnitude - нужнаяДистанция) <= допуск)
+                break;
+
+            прошедшееВремя += Time.fixedDeltaTime;
+            yield return new WaitForFixedUpdate();
+        }
+    }
+
     /// <summary>
     /// Рассчитывает стартовую скорость для параболического движения от start до end
     /// с заданной высотой apexHeight и временем полета time.
