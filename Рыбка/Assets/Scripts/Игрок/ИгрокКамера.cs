@@ -35,12 +35,10 @@ public class ИгрокКамера : MonoBehaviour
   
     public void HandleCameraEffects()
     {
-        // Escape включает блокировку вращения во всех обработчиках Player.
-        // Повторный клик снимает только Escape-блокировку, но не блокировку улова.
+        // Escape блокирует вращение до явного нажатия «Продолжить» в меню.
+        // Щелчок мыши только захватывает курсор и не должен разблокировать камеру.
         if (Input.GetKeyUp(KeyCode.Escape))
             блокировкаВращенияПослеEscape = true;
-        else if (Input.GetMouseButtonUp(0))
-            блокировкаВращенияПослеEscape = false;
 
         if (!canMove || ВращениеЗаблокировано) return;
 
