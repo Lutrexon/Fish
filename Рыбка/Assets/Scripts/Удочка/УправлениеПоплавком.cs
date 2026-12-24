@@ -14,7 +14,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
     [Header("Остров")]
     public Transform остров;
-    public TerrainCollider colliderОстрова; // позиция острова
+    public Collider colliderОстрова; // Collider объекта «ОстровГлавный»
     public float минДистанция = 2f;     // минимальное расстояние до острова
     public float максДистанция = 10f;
 
@@ -47,6 +47,30 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private bool окноУловаОткрыто;
     private bool выполняетсяЗавершениеПоимки;
+
+    private void Awake()
+    {
+        НайтиКоллайдерОстрова();
+    }
+
+    private void НайтиКоллайдерОстрова()
+    {
+        if (colliderОстрова != null)
+            return;
+
+        if (остров == null)
+        {
+            GameObject островГлавный = GameObject.Find("ОстровГлавный");
+            if (островГлавный != null)
+                остров = островГлавный.transform;
+        }
+
+        if (остров != null)
+            colliderОстрова = остров.GetComponent<Collider>();
+
+        if (colliderОстрова == null && остров != null)
+            colliderОстрова = остров.GetComponentInChildren<Collider>();
+    }
 
     void FixedUpdate()
     {
@@ -159,6 +183,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private IEnumerator ПодплытьКБерегуИПоказатьУлов()
     {
+        НайтиКоллайдерОстрова();
         if (поплавокRb == null || colliderОстрова == null || poplavok == null)
         {
             Debug.LogWarning("[УправлениеПоплавком] Не назначен поплавок или Collider объекта ОстровГлавный.");
@@ -191,6 +216,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private IEnumerator ЗавершитьПоимкуИВернутьПоплавок()
     {
+        НайтиКоллайдерОстрова();
         if (поплавокRb == null || colliderОстрова == null)
         {
             Debug.LogWarning("[УправлениеПоплавком] Невозможно завершить поимку: проверьте поплавок и Collider ОстровГлавный.");
