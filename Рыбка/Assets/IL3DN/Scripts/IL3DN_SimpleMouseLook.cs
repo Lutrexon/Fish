@@ -29,6 +29,17 @@
 
         public void LookRotation(Transform character, Transform camera)
         {
+            // Во время окна улова блокируем поворот всего корневого Player,
+            // а не только наклон камеры. Синхронизируем цели с текущими
+            // поворотами, чтобы после разблокировки не было рывка.
+            if (ИгрокКамера.блокировкаВращенияИзОкнаУлова)
+            {
+                m_CharacterTargetRot = character.localRotation;
+                m_CameraTargetRot = camera.localRotation;
+                UpdateCursorLock();
+                return;
+            }
+
             float yRot = Input.GetAxis("Mouse X") * XSensitivity;
             float xRot = Input.GetAxis("Mouse Y") * YSensitivity;
 
