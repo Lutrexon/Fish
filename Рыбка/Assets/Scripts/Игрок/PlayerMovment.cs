@@ -125,13 +125,9 @@ public class PlayerMovment : MonoBehaviour
             return;
 
         }
-        if (инвентарь.Стоп)
-        {
-            return;
-        }
+        // СтопДляИнвентаря не должен блокировать передвижение персонажа.
+        // Он используется только для переключения слотов и прокрутки инвентаря.
 
-
-       
 
         HandleMovement();
         HandleFootsteps();
