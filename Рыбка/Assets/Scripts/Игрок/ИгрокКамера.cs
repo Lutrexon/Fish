@@ -9,6 +9,13 @@ public class ИгрокКамера : MonoBehaviour
     // от того, какой экземпляр ИгрокКамера был найден UI-скриптом.
     public static bool блокировкаВращенияИзОкнаУлова;
 
+    // Escape использует тот же общий запрет вращения, но снимается отдельно
+    // при повторном захвате курсора. Блокировка улова при этом не затрагивается.
+    public static bool блокировкаВращенияПослеEscape;
+
+    public static bool ВращениеЗаблокировано =>
+        блокировкаВращенияИзОкнаУлова || блокировкаВращенияПослеEscape;
+
     public bool canMove = true;
     private float rotX = 0f;
     public float lookSpeed = 5f;
@@ -28,7 +35,14 @@ public class ИгрокКамера : MonoBehaviour
   
     public void HandleCameraEffects()
     {
-        if (!canMove || блокировкаВращенияИзОкнаУлова) return;
+        // Escape включает блокировку вращения во всех обработчиках Player.
+        // Повторный клик снимает только Escape-блокировку, но не блокировку улова.
+        if (Input.GetKeyUp(KeyCode.Escape))
+            блокировкаВращенияПослеEscape = true;
+        else if (Input.GetMouseButtonUp(0))
+            блокировкаВращенияПослеEscape = false;
+
+        if (!canMove || ВращениеЗаблокировано) return;
 
         // Rotation
         rotX += -Input.GetAxis("Mouse Y") * lookSpeed;
