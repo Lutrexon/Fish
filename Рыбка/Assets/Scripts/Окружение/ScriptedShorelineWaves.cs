@@ -34,7 +34,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [FormerlySerializedAs("shorelineClipOffset")] private float порогОбрезкиПоВысоте = 0.04f;
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
     [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
-
     [Header("Шторм во время дождя")]
     [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
     private float множительВысотыШторма = 1.8f;
@@ -328,7 +327,8 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     /// <summary>
     /// Вычисляет высоту волн непосредственно в мировой точке XZ.
-    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка.
+    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка,
+    /// но не зависит от частоты обновления Mesh (30 Гц по умолчанию).
     /// </summary>
     /// <summary>
     /// Возвращает ближайшую к мировой точке XZ ячейку суши на той же маске,
@@ -428,9 +428,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         целеваяИнтенсивностьШторма = активен ? 1f : 0f;
     }
 
-
-
-    private void LateUpdate()
+    private void FixedUpdate()
 
     {
         if (!initialized || waveMesh == null) return;
@@ -494,7 +492,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     }
 
-  
+
     private void LateUpdate()
     {
         if (!initialized || waveMesh == null ||
