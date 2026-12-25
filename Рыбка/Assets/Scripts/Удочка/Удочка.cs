@@ -74,6 +74,10 @@ public class Удочка : MonoBehaviour
     private Vector3 предыдущаяПозицияTip;
     private Vector3 сглаженнаяСкоростьTip;
 
+    // Данные движения используются только для покачивания поплавка до заброса.
+    private PlayerMovment игрокДвижение;
+    private float плавныйПереходБега;
+
 
 
     [Header("Доп. смещения")]
@@ -106,6 +110,13 @@ public class Удочка : MonoBehaviour
 
     void Start()
     {
+        игрокДвижение = playerCamera != null
+            ? playerCamera.GetComponentInParent<PlayerMovment>()
+            : null;
+
+        if (игрокДвижение == null)
+            игрокДвижение = FindObjectOfType<PlayerMovment>();
+
         смещениеВверх = минимальнаяВысотаБроска;
         прогибЛески = 0f;
 
@@ -743,8 +754,24 @@ public class Удочка : MonoBehaviour
         // руки. Перемещение самого игрока передаётся через родителя-камеру,
         // поэтому скорость персонажа больше не создаёт отставание поплавка.
         float deltaTime = Time.deltaTime;
-        float t = Time.time * скоростьПокачивания;
-        Vector3 покач = (tipPoint.right * Mathf.Sin(t) + tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f) * амплитудаПокачивания;
+
+        // При беге добавляем немного более заметную инерционную раскачку.
+        // Переход сглажен и действует только пока поплавок не заброшен.
+        float цельБега = игрокДвижение != null && игрокДвижение.isRunning ? 1f : 0f;
+        плавныйПереходБега = Mathf.MoveTowards(
+            плавныйПереходБега,
+            цельБега,
+            deltaTime * 4f);
+
+        float множительАмплитуды = Mathf.Lerp(1f, 1.4f, плавныйПереходБега);
+        float множительЧастоты = Mathf.Lerp(1f, 1.2f, плавныйПереходБега);
+        float t = Time.time * скоростьПокачивания * множительЧастоты;
+
+        Vector3 покач = (
+            tipPoint.right * Mathf.Sin(t) +
+            tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f
+        ) * амплитудаПокачивания * множительАмплитуды;
+
         Vector3 финальная = target + покач;
 
         Vector3 current = поплавокTransform.position;
