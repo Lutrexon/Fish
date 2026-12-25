@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+[DefaultExecutionOrder(10000)]
 public class Poplavok : MonoBehaviour
 {
     public Удочка удочкаСсылка;
@@ -127,7 +128,15 @@ public class Poplavok : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Поправка траектории нужна только во время физического полёта.
         ОбновитьПлавнуюПоправкуВПолёте();
+    }
+
+    private void LateUpdate()
+    {
+        // Поверхность воды обновляем после движения игрока, камеры и удочки.
+        // Так ни один из этих Update/LateUpdate не может затереть позицию поплавка
+        // в том же кадре. Сам поплавок не является дочерним объектом игрока.
         ОбновитьПоложениеПоВолнам();
     }
 
@@ -173,7 +182,7 @@ public class Poplavok : MonoBehaviour
             Vector3 следующаяГоризонталь = Vector3.MoveTowards(
                 текущаяГоризонталь,
                 целеваяГоризонталь,
-                Mathf.Max(0.1f, скоростьПритягиванияМиниигры) * Time.fixedDeltaTime);
+                Mathf.Max(0.1f, скоростьПритягиванияМиниигры) * Time.deltaTime);
             новаяПозиция.x = следующаяГоризонталь.x;
             новаяПозиция.z = следующаяГоризонталь.z;
         }
@@ -187,7 +196,7 @@ public class Poplavok : MonoBehaviour
             !источникВолн.TryGetSurfaceHeight(новаяПозиция, out float высотаВоды))
         {
             скоростьПоВертикали = 0f;
-            физика.MovePosition(новаяПозиция);
+            физика.position = новаяПозиция;
             return;
         }
 
@@ -198,9 +207,9 @@ public class Poplavok : MonoBehaviour
             ref скоростьПоВертикали,
             Mathf.Max(0.03f, плавностьСледованияЗаВолной),
             Mathf.Max(0.1f, максимальнаяСкоростьСледования),
-            Time.fixedDeltaTime);
+            Time.deltaTime);
 
-        физика.MovePosition(новаяПозиция);
+        физика.position = новаяПозиция;
     }
 
     void Update()
