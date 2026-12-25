@@ -34,6 +34,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [FormerlySerializedAs("shorelineClipOffset")] private float порогОбрезкиПоВысоте = 0.04f;
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
     [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
+
     [Header("Шторм во время дождя")]
     [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
     private float множительВысотыШторма = 1.8f;
@@ -327,8 +328,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     /// <summary>
     /// Вычисляет высоту волн непосредственно в мировой точке XZ.
-    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка,
-    /// но не зависит от частоты обновления Mesh (30 Гц по умолчанию).
+    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка.
     /// </summary>
     /// <summary>
     /// Возвращает ближайшую к мировой точке XZ ячейку суши на той же маске,
@@ -428,12 +428,10 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         целеваяИнтенсивностьШторма = активен ? 1f : 0f;
     }
 
-    // Вся симуляция волн работает в физическом времени.
-    // Poplavok имеет DefaultExecutionOrder(10000), поэтому его FixedUpdate
-    // считывает поверхность уже после обновления сетки и времени волн.
-    // Это исключает ситуацию, когда несколько физических шагов подряд
-    // используют одно и то же время волн из Update.
-    private void FixedUpdate()
+
+
+    private void LateUpdate()
+
     {
         if (!initialized || waveMesh == null) return;
 
@@ -459,8 +457,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             return;
         }
 
-        // Preserve the last physics state before calculating the next one.
-        // LateUpdate blends these snapshots for smooth rendering.
+
         int count = vertices.Length;
         Array.Copy(vertices, previousVertices, count);
         Array.Copy(normals, previousNormals, count);
@@ -497,9 +494,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     }
 
-    // RigidbodyInterpolation renders a body between its previous and current
-    // physics poses. Blend the water mesh with the same factor so the bobber
-    // does not move smoothly over a surface that changes in visible steps.
+  
     private void LateUpdate()
     {
         if (!initialized || waveMesh == null ||

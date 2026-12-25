@@ -72,6 +72,7 @@ public class Удочка : MonoBehaviour
     public float скоростьПокачивания = 2f;
     public float чувствительностьКДвижению = 0.5f;
     private Vector3 предыдущаяПозицияTip;
+    private Vector3 сглаженнаяСкоростьTip;
 
 
 
@@ -142,6 +143,7 @@ public class Удочка : MonoBehaviour
 
         поплавокRb.isKinematic = true;
         поплавокRb.useGravity = false;
+        поплавокRb.interpolation = RigidbodyInterpolation.None;
         Vector3 target = tipPoint.position
                   - tipPoint.forward * минимальнаяДлинаЛески
                   - tipPoint.right * смещениеВлево
@@ -180,19 +182,8 @@ public class Удочка : MonoBehaviour
         // блокировка нужна, чтобы игрок не мог отменить завершение или сменить слот.
         if (возвратАктивен && поплавокTransform != null)
         {
-            Vector3 target = ПолучитьПозициюВозврата();
-            поплавокTransform.position = Vector3.MoveTowards(
-                поплавокTransform.position,
-                target,
-                Mathf.Max(0.1f, скоростьАвтоматическогоВозврата) * Time.deltaTime);
-
+            // Перемещение выполняется в LateUpdate после обновления Animator.
             ОбновитьЛеску();
-
-            if (Vector3.Distance(поплавокTransform.position, target) <= 0.025f)
-            {
-                поплавокTransform.position = target;
-                возвратАктивен = false;
-            }
             return;
         }
 
@@ -265,9 +256,8 @@ public class Удочка : MonoBehaviour
             ОбновитьПростуюЛеску();
             return;
         }
-        // Плавное возвращение поплавка
-        if (!заброшено)
-            СледоватьЗаУдочкой();
+        // Положение поплавка у кончика удочки обновляется в LateUpdate,
+        // когда Animator уже выставил окончательную позу tipPoint.
 
         // Регулировка длины лески колёсиком
         if (заброшено && joint != null)
@@ -283,6 +273,67 @@ public class Удочка : MonoBehaviour
     }
 
  
+
+    private void LateUpdate()
+    {
+        if (tipPoint == null || поплавокTransform == null)
+            return;
+
+        if (возвратАктивен)
+        {
+            Vector3 target = ПолучитьПозициюВозврата();
+            Vector3 current = поплавокRb != null
+                ? поплавокRb.position
+                : поплавокTransform.position;
+
+            Vector3 next = Vector3.MoveTowards(
+                current,
+                target,
+                Mathf.Max(0.1f, скоростьАвтоматическогоВозврата) * Time.deltaTime);
+
+            УстановитьПозициюКинематическогоПоплавка(next);
+
+            if (Vector3.Distance(next, target) <= 0.025f)
+            {
+                УстановитьПозициюКинематическогоПоплавка(target);
+                возвратАктивен = false;
+                предыдущаяПозицияTip = tipPoint.position;
+                сглаженнаяСкоростьTip = Vector3.zero;
+            }
+
+            ОбновитьЛеску();
+            return;
+        }
+
+        if (!заброшено && !столкнулсяСЗемлей)
+        {
+            СледоватьЗаУдочкой();
+            ОбновитьЛеску();
+        }
+    }
+
+    private void УстановитьПозициюКинематическогоПоплавка(Vector3 position)
+    {
+        if (поплавокRb != null)
+        {
+            if (!поплавокRb.isKinematic)
+            {
+                поплавокRb.velocity = Vector3.zero;
+                поплавокRb.angularVelocity = Vector3.zero;
+                поплавокRb.useGravity = false;
+                поплавокRb.isKinematic = true;
+            }
+
+            if (поплавокRb.interpolation != RigidbodyInterpolation.None)
+                поплавокRb.interpolation = RigidbodyInterpolation.None;
+
+            поплавокRb.position = position;
+        }
+        else if (поплавокTransform != null)
+        {
+            поплавокTransform.position = position;
+        }
+    }
 
     public void Заброс()
     {
@@ -529,6 +580,7 @@ public class Удочка : MonoBehaviour
             поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
+            поплавокRb.interpolation = RigidbodyInterpolation.None;
         }
 
         смещениеВверх = минимальнаяВысотаБроска;
@@ -572,8 +624,8 @@ public class Удочка : MonoBehaviour
             поплавок = поплавокTransform.GetComponentInChildren<Poplavok>(true);
 
         Vector3 стартоваяПозиция = ПолучитьПозициюВозврата();
-        поплавокTransform.position = стартоваяПозиция;
         предыдущаяПозицияTip = tipPoint.position;
+        сглаженнаяСкоростьTip = Vector3.zero;
 
         if (поплавокRb == null)
             поплавокRb = поплавокTransform.GetComponent<Rigidbody>();
@@ -584,6 +636,12 @@ public class Удочка : MonoBehaviour
             поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
+            поплавокRb.interpolation = RigidbodyInterpolation.None;
+            поплавокRb.position = стартоваяПозиция;
+        }
+        else
+        {
+            поплавокTransform.position = стартоваяПозиция;
         }
 
         if (поплавок != null)
@@ -603,6 +661,8 @@ public class Удочка : MonoBehaviour
 
     void СледоватьЗаУдочкой()
     {
+        // Читаем tipPoint в LateUpdate: к этому моменту Animator уже обновил
+        // кости удочки, поэтому поплавок не следует за позой предыдущего кадра.
         Vector3 target = tipPoint.position
                   - tipPoint.forward * минимальнаяДлинаЛески
                   - tipPoint.right * смещениеВлево
@@ -610,16 +670,33 @@ public class Удочка : MonoBehaviour
                   + Vector3.up * смещениеВверх
                   + tipPoint.forward * смещениеВперед;
 
-        Vector3 скоростьTip = (Time.deltaTime > 0f) ? (tipPoint.position - предыдущаяПозицияTip) / Time.deltaTime : Vector3.zero;
+        float deltaTime = Time.deltaTime;
+        Vector3 rawTipVelocity = deltaTime > 0.0001f
+            ? (tipPoint.position - предыдущаяПозицияTip) / deltaTime
+            : Vector3.zero;
         предыдущаяПозицияTip = tipPoint.position;
+
+        // Сглаживаем скорость tipPoint, чтобы мелкая дрожь анимации ног/рук
+        // не превращалась в резкие боковые рывки поплавка.
+        сглаженнаяСкоростьTip = Vector3.Lerp(
+            сглаженнаяСкоростьTip,
+            rawTipVelocity,
+            1f - Mathf.Exp(-deltaTime / 0.08f));
 
         float t = Time.time * скоростьПокачивания;
         Vector3 покач = (tipPoint.right * Mathf.Sin(t) + tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f) * амплитудаПокачивания;
-        Vector3 влияние = -скоростьTip * чувствительностьКДвижению * 0.1f;
+        Vector3 влияние = -сглаженнаяСкоростьTip * чувствительностьКДвижению * 0.1f;
         Vector3 финальная = target + покач + влияние;
 
-        поплавокTransform.position = Vector3.Lerp(поплавокTransform.position, финальная, Time.deltaTime * плавноеСледование);
-        поплавокRb.velocity *= 0.9f;
+        Vector3 current = поплавокRb != null
+            ? поплавокRb.position
+            : поплавокTransform.position;
+        Vector3 next = Vector3.Lerp(
+            current,
+            финальная,
+            Mathf.Clamp01(deltaTime * Mathf.Max(0.1f, плавноеСледование)));
+
+        УстановитьПозициюКинематическогоПоплавка(next);
     }
 
     void ОбновитьЛеску()
