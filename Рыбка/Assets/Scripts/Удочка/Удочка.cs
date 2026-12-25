@@ -156,6 +156,10 @@ public class Удочка : MonoBehaviour
         поплавокRb.position = target;
         поплавокTransform.position = target;
 
+        // В состоянии покоя поплавок следует за игроком как дочерний объект камеры.
+        // При забросе он будет отвязан и продолжит движение независимо от игрока.
+        ПрикрепитьПоплавокККамере();
+
         предыдущаяПозицияTip = tipPoint.position;
         сглаженнаяСкоростьTip = Vector3.zero;
     }
@@ -305,6 +309,7 @@ public class Удочка : MonoBehaviour
                 возвратАктивен = false;
                 предыдущаяПозицияTip = tipPoint.position;
                 сглаженнаяСкоростьTip = Vector3.zero;
+                ПрикрепитьПоплавокККамере();
             }
 
             ОбновитьЛеску();
@@ -313,9 +318,53 @@ public class Удочка : MonoBehaviour
 
         if (!заброшено)
         {
+            // Родительская связь гарантирует следование за перемещением камеры/игрока
+            // даже в кадрах, когда анимация руки ещё не обновила tipPoint.
+            ПрикрепитьПоплавокККамере();
             СледоватьЗаУдочкой();
             ОбновитьЛеску();
         }
+    }
+
+    private Transform ПолучитьРодителяПоплавкаВПокое()
+    {
+        if (playerCamera != null)
+            return playerCamera.transform;
+
+        return tipPoint != null ? tipPoint.root : null;
+    }
+
+    private void ПрикрепитьПоплавокККамере()
+    {
+        if (поплавокTransform == null)
+            return;
+
+        Transform родитель = ПолучитьРодителяПоплавкаВПокое();
+        if (родитель != null && поплавокTransform.parent != родитель)
+            поплавокTransform.SetParent(родитель, true);
+
+        if (поплавокRb != null)
+        {
+            поплавокRb.velocity = Vector3.zero;
+            поплавокRb.angularVelocity = Vector3.zero;
+            поплавокRb.useGravity = false;
+            поплавокRb.isKinematic = true;
+            поплавокRb.interpolation = RigidbodyInterpolation.None;
+        }
+    }
+
+    private void ОтсоединитьПоплавокОтКамеры()
+    {
+        if (поплавокTransform == null)
+            return;
+
+        // Перед физическим забросом поплавок снова становится самостоятельным
+        // мировым объектом. Сначала сохраняем фактическую позицию Transform в Rigidbody.
+        if (поплавокTransform.parent != null)
+            поплавокTransform.SetParent(null, true);
+
+        if (поплавокRb != null)
+            поплавокRb.position = поплавокTransform.position;
     }
 
     private void УстановитьПозициюКинематическогоПоплавка(Vector3 position)
@@ -333,7 +382,15 @@ public class Удочка : MonoBehaviour
             if (поплавокRb.interpolation != RigidbodyInterpolation.None)
                 поплавокRb.interpolation = RigidbodyInterpolation.None;
 
-            поплавокRb.position = position;
+            Transform родительВПокое = ПолучитьРодителяПоплавкаВПокое();
+            bool прикрепленККамере = !заброшено && !возвратАктивен &&
+                родительВПокое != null && поплавокTransform != null &&
+                поплавокTransform.parent == родительВПокое;
+
+            if (прикрепленККамере)
+                поплавокTransform.position = position;
+            else
+                поплавокRb.position = position;
         }
         else if (поплавокTransform != null)
         {
@@ -387,6 +444,9 @@ public class Удочка : MonoBehaviour
             : null;
 
    
+
+        // Отделяем поплавок от камеры до настройки столкновений и включения физики.
+        ОтсоединитьПоплавокОтКамеры();
 
         // На каждом забросе синхронизируем ссылки: коррекция обязана менять
         // ровно тот Rigidbody, скорость и состояние которого задаёт Удочка.
@@ -569,6 +629,7 @@ public class Удочка : MonoBehaviour
     public void Вернуть()
     {
         ВосстановитьНачальноеПоложениеПоплавка();
+        ОтсоединитьПоплавокОтКамеры();
         возвратАктивен = true;
         заряжается = false;
         if (пульс != null)
@@ -645,6 +706,7 @@ public class Удочка : MonoBehaviour
             поплавокRb.isKinematic = true;
             поплавокRb.interpolation = RigidbodyInterpolation.None;
             поплавокRb.position = стартоваяПозиция;
+            поплавокTransform.position = стартоваяПозиция;
         }
         else
         {
@@ -677,14 +739,21 @@ public class Удочка : MonoBehaviour
                   + Vector3.up * смещениеВверх
                   + tipPoint.forward * смещениеВперед;
 
-        // Положение берём из текущей позы tipPoint каждый кадр.
-        // Не используем инерционное сглаживание: при ходьбе оно отставляло
-        // поплавок на заметное расстояние от удочки.
+        // Сохраняем лёгкое визуальное покачивание и плавное следование за позой
+        // руки. Перемещение самого игрока передаётся через родителя-камеру,
+        // поэтому скорость персонажа больше не создаёт отставание поплавка.
+        float deltaTime = Time.deltaTime;
         float t = Time.time * скоростьПокачивания;
         Vector3 покач = (tipPoint.right * Mathf.Sin(t) + tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f) * амплитудаПокачивания;
         Vector3 финальная = target + покач;
 
-        УстановитьПозициюКинематическогоПоплавка(финальная);
+        Vector3 current = поплавокTransform.position;
+        Vector3 next = Vector3.Lerp(
+            current,
+            финальная,
+            Mathf.Clamp01(deltaTime * Mathf.Max(0.1f, плавноеСледование)));
+
+        УстановитьПозициюКинематическогоПоплавка(next);
     }
 
     void ОбновитьЛеску()
@@ -732,7 +801,9 @@ public class Удочка : MonoBehaviour
         if (поплавокTransform != null)
         {
             поплавокTransform.gameObject.SetActive(true);
-           
+
+            if (!заброшено && !возвратАктивен)
+                ПрикрепитьПоплавокККамере();
         }
     }
  
@@ -782,8 +853,11 @@ public class Удочка : MonoBehaviour
     public void ПринудительноЗавершитьВозврат()
     {
        
+        Vector3 позицияВозврата = ПолучитьПозициюВозврата();
         if (поплавокTransform != null)
-            поплавокTransform.position = ПолучитьПозициюВозврата();
+            поплавокTransform.position = позицияВозврата;
+        if (поплавокRb != null)
+            поплавокRb.position = позицияВозврата;
 
         возвратАктивен = false;
         заряжается = false;
@@ -798,6 +872,7 @@ public class Удочка : MonoBehaviour
             поплавокRb.isKinematic = true;
         }
 
+        ПрикрепитьПоплавокККамере();
         ОбновитьЛеску();
     }
 
@@ -827,14 +902,18 @@ public class Удочка : MonoBehaviour
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
 
-            // Вернуть на позицию tipPoint
-            поплавокTransform.position = tipPoint.position
-                                         - tipPoint.forward * минимальнаяДлинаЛески
-                                         - tipPoint.right * смещениеВлево
-                                         + tipPoint.right * смещениеВправо
-                                         + Vector3.up * смещениеВверх
-                                         + tipPoint.forward * смещениеВперед;
+            // Вернуть на позицию tipPoint, сохранив одинаковую позу Transform и Rigidbody.
+            Vector3 позиция = tipPoint.position
+                              - tipPoint.forward * минимальнаяДлинаЛески
+                              - tipPoint.right * смещениеВлево
+                              + tipPoint.right * смещениеВправо
+                              + Vector3.up * смещениеВверх
+                              + tipPoint.forward * смещениеВперед;
+            поплавокTransform.position = позиция;
+            поплавокRb.position = позиция;
         }
+
+        ПрикрепитьПоплавокККамере();
 
         // Сброс UI
         if (слайдерМощности != null && слайдерМощности.слайдер != null)
