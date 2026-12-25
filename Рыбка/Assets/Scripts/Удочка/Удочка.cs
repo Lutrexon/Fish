@@ -342,35 +342,14 @@ public class Удочка : MonoBehaviour
             максимальнаяВысотаБроска,
             мощностьТекущегоПолёта);
 
-        // Направление заброса рассчитывается по центру камеры.
-        // Поправка после приводнения выполняется отдельно самим Poplavok.
+        // Горизонтальное направление заброса берём напрямую из направления
+        // взгляда камеры. Не ищем пересечение луча с окружностью дальности:
+        // при коротком броске смещение камеры относительно кончика удочки
+        // иначе заметно уводит поплавок в сторону.
         if (playerCamera != null)
         {
-            Ray aimRay = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            Vector3 rayOriginXZ = new Vector3(aimRay.origin.x - старт.x, 0f, aimRay.origin.z - старт.z);
-            Vector3 rayDirectionXZ = new Vector3(aimRay.direction.x, 0f, aimRay.direction.z);
-            float rayLengthXZ = rayDirectionXZ.magnitude;
-
-            if (rayLengthXZ > 0.0001f)
-            {
-                rayDirectionXZ /= rayLengthXZ;
-                float b = Vector3.Dot(rayOriginXZ, rayDirectionXZ);
-                float c = rayOriginXZ.sqrMagnitude - дистанция * дистанция;
-                float discriminant = b * b - c;
-                if (discriminant >= 0f)
-                {
-                    float root = Mathf.Sqrt(discriminant);
-                    float tNear = -b - root;
-                    float tFar = -b + root;
-                    float rayDistance = tFar > 0f ? tFar : tNear;
-                    if (rayDistance > 0f)
-                    {
-                        Vector3 targetOnCenterRay = aimRay.origin + aimRay.direction * (rayDistance / rayLengthXZ);
-                        Vector3 targetDirection = new Vector3(targetOnCenterRay.x - старт.x, 0f, targetOnCenterRay.z - старт.z);
-                        направлениеXZ = targetDirection.normalized;
-                    }
-                }
-            }
+            Vector3 направлениеКамеры = playerCamera.transform.forward;
+            направлениеXZ = new Vector3(направлениеКамеры.x, 0f, направлениеКамеры.z).normalized;
         }
         else
         {
