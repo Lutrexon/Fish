@@ -72,10 +72,6 @@ public class Удочка : MonoBehaviour
     public float чувствительностьКДвижению = 0.5f;
     private Vector3 предыдущаяПозицияTip;
 
-    [Header("Удержание поплавка в центре камеры во время полёта")]
-    public bool удерживатьПоплавокВЦентреКамерыВоВремяПолёта = true;
-    [Min(0f)] public float силаКоррекцииКЦентруКамеры = 80f;
-    [Min(0f)] public float демпфированиеКоррекцииКЦентру = 18f;
 
     [Header("Коррекция прицеливания заброса (не влияет на положение поплавка у удочки)")]
     public bool использоватьЦентрЭкранаДляЗаброса = true;
@@ -168,35 +164,6 @@ public class Удочка : MonoBehaviour
             поплавокRb.AddForce(Vector3.down * усилениеНаСпуске, ForceMode.Acceleration);
         }
 
-        // Мягко удерживаем поплавок на центральном луче камеры во время всего полёта.
-        // Корректируем только смещение поперёк взгляда камеры, не меняя скорость вперёд.
-        if (удерживатьПоплавокВЦентреКамерыВоВремяПолёта && заброшено &&
-            !столкнулсяСЗемлей && playerCamera != null &&
-            поплавокRb != null && !поплавокRb.isKinematic)
-        {
-            Vector3 cameraForward = playerCamera.transform.forward.normalized;
-            float cameraDepth = Vector3.Dot(
-                поплавокRb.position - playerCamera.transform.position,
-                cameraForward);
-
-            if (cameraDepth > 0.05f)
-            {
-                Vector3 centerPoint = playerCamera.ViewportToWorldPoint(
-                    new Vector3(0.5f + коррекцияПрицеливанияПоГоризонтали,
-                                0.5f + коррекцияПрицеливанияПоВертикали,
-                                cameraDepth));
-
-                Vector3 offsetToCenter = centerPoint - поплавокRb.position;
-                offsetToCenter -= cameraForward * Vector3.Dot(offsetToCenter, cameraForward);
-
-                Vector3 lateralVelocity = поплавокRb.velocity;
-                lateralVelocity -= cameraForward * Vector3.Dot(lateralVelocity, cameraForward);
-
-                Vector3 correctionAcceleration = offsetToCenter * силаКоррекцииКЦентруКамеры
-                                               - lateralVelocity * демпфированиеКоррекцииКЦентру;
-                поплавокRb.AddForce(correctionAcceleration, ForceMode.Acceleration);
-            }
-        }
     }
 
     void Update()
