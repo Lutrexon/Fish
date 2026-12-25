@@ -151,7 +151,13 @@ public class Удочка : MonoBehaviour
                   + Vector3.up * смещениеВверх
                   + tipPoint.forward * смещениеВперед;
 
+        // Сразу размещаем кинематический поплавок у кончика удочки.
+        // Не ждём первого LateUpdate и не оставляем его в стартовой точке Instantiate.
+        поплавокRb.position = target;
+        поплавокTransform.position = target;
+
         предыдущаяПозицияTip = tipPoint.position;
+        сглаженнаяСкоростьTip = Vector3.zero;
     }
 
     void FixedUpdate()
@@ -671,33 +677,14 @@ public class Удочка : MonoBehaviour
                   + Vector3.up * смещениеВверх
                   + tipPoint.forward * смещениеВперед;
 
-        float deltaTime = Time.deltaTime;
-        Vector3 rawTipVelocity = deltaTime > 0.0001f
-            ? (tipPoint.position - предыдущаяПозицияTip) / deltaTime
-            : Vector3.zero;
-        предыдущаяПозицияTip = tipPoint.position;
-
-        // Сглаживаем скорость tipPoint, чтобы мелкая дрожь анимации ног/рук
-        // не превращалась в резкие боковые рывки поплавка.
-        сглаженнаяСкоростьTip = Vector3.Lerp(
-            сглаженнаяСкоростьTip,
-            rawTipVelocity,
-            1f - Mathf.Exp(-deltaTime / 0.08f));
-
+        // Положение берём из текущей позы tipPoint каждый кадр.
+        // Не используем инерционное сглаживание: при ходьбе оно отставляло
+        // поплавок на заметное расстояние от удочки.
         float t = Time.time * скоростьПокачивания;
         Vector3 покач = (tipPoint.right * Mathf.Sin(t) + tipPoint.up * Mathf.Cos(t * 1.3f) * 0.6f) * амплитудаПокачивания;
-        Vector3 влияние = -сглаженнаяСкоростьTip * чувствительностьКДвижению * 0.1f;
-        Vector3 финальная = target + покач + влияние;
+        Vector3 финальная = target + покач;
 
-        Vector3 current = поплавокRb != null
-            ? поплавокRb.position
-            : поплавокTransform.position;
-        Vector3 next = Vector3.Lerp(
-            current,
-            финальная,
-            Mathf.Clamp01(deltaTime * Mathf.Max(0.1f, плавноеСледование)));
-
-        УстановитьПозициюКинематическогоПоплавка(next);
+        УстановитьПозициюКинематическогоПоплавка(финальная);
     }
 
     void ОбновитьЛеску()
