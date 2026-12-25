@@ -60,11 +60,7 @@ public class Poplavok : MonoBehaviour
         удочкаСсылка = владелец;
         rb = физикаПоплавка;
 
-        Debug.Log(
-            $"[Poplavok][Инициализация] Владелец={(удочкаСсылка != null ? удочкаСсылка.name : "NULL")}, " +
-            $"Rigidbody={(rb != null ? rb.GetInstanceID().ToString() : "NULL")}, " +
-            $"isKinematic={(rb != null && rb.isKinematic)}",
-            this);
+     
     }
 
     void Awake()
@@ -445,11 +441,7 @@ public class Poplavok : MonoBehaviour
                                    (предполагаемаяТочкаПриводнения - позицияКамеры);
         if (локальнаяПозиция.z <= 0f || вправоКамерыПриЗабросе.sqrMagnitude < 0.5f)
         {
-            Debug.LogWarning(
-                $"[Poplavok][Заброс #{номерДиагностическогоЗаброса}] Поправка НЕ запущена: " +
-                $"точка позади камеры или некорректен её right. localX={локальнаяПозиция.x:F3}, " +
-                $"localZ={локальнаяПозиция.z:F3}, Rigidbody={idRigidbody}, isKinematic={rb.isKinematic}",
-                this);
+         
             return;
         }
 
@@ -461,13 +453,7 @@ public class Poplavok : MonoBehaviour
         длительностьПоправкиВПолёте = Mathf.Max(0.05f, длительностьПолёта);
         выполняетсяПоправкаВПолёте = Mathf.Abs(целеваяПоправкаВМетрах) > 0.001f;
 
-        Debug.Log(
-            $"[Poplavok][Заброс #{номерДиагностическогоЗаброса}] Расчёт поправки: " +
-            $"localX={локальнаяПозиция.x:F3}, localZ={локальнаяПозиция.z:F3}, " +
-            $"доля={доляПоправкиКЦентруПриПриводнении:F3}, максимум={максимумПоправкиПриПриводнении:F3}, " +
-            $"цель={целеваяПоправкаВМетрах:F3} м, выполняется={выполняетсяПоправкаВПолёте}, " +
-            $"Rigidbody={idRigidbody}, isKinematic={rb.isKinematic}, время={длительностьПоправкиВПолёте:F3} с",
-            this);
+       
     }
 
     // Постепенно наращиваем боковое смещение на протяжении всего рассчитанного полёта.
@@ -496,13 +482,7 @@ public class Poplavok : MonoBehaviour
         if (!записанПервыйШагПоправки)
         {
             записанПервыйШагПоправки = true;
-            Debug.Log(
-                $"[Poplavok][Заброс #{номерДиагностическогоЗаброса}] Первый шаг коррекции: " +
-                $"шаг={шагПоправки:F5} м, применён={смещениеПрименено}, " +
-                $"накоплено={применённаяПоправкаВМетрах:F3} м, " +
-                $"Rigidbody={(rb != null ? rb.GetInstanceID().ToString() : "NULL")}, " +
-                $"isKinematic={(rb != null && rb.isKinematic)}",
-                this);
+          
         }
 
         if (t >= 1f)

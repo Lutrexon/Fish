@@ -26,12 +26,7 @@ public class УдочкаАнимация : MonoBehaviour
     public IEnumerator ЗабросСЗадержкой()
     {
         int диагностическийНомер = ++диагностическийНомерКорутиныЗаброса;
-        Debug.Log(
-            $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] СТАРТ. " +
-            $"Анимация={name} (ID={GetInstanceID()}), " +
-            $"Удочка={(удочка != null ? удочка.name + " (ID=" + удочка.GetInstanceID() + ")" : "NULL")}, " +
-            $"активна={gameObject.activeInHierarchy}, задержка={задержкаБроска:F3} с",
-            this);
+   
 
         if (удочка == null)
         {
@@ -46,18 +41,10 @@ public class УдочкаАнимация : MonoBehaviour
 
         yield return new WaitForSeconds(задержкаБроска);
 
-        Debug.Log(
-            $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] ЗАДЕРЖКА ЗАВЕРШЕНА. " +
-            $"Вызываю Удочка.Заброс(). Удочка={удочка.name} (ID={удочка.GetInstanceID()}), " +
-            $"активна={удочка.gameObject.activeInHierarchy}, enabled={удочка.enabled}, " +
-            $"поплавокTransform={(удочка.поплавокTransform != null ? удочка.поплавокTransform.name + " (ID=" + удочка.поплавокTransform.GetInstanceID() + ")" : "NULL")}",
-            this);
+     
 
         удочка.Заброс();
 
-        Debug.Log(
-            $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] Удочка.Заброс() ЗАВЕРШИЛСЯ.",
-            this);
     }
     public void Стойка()
     {

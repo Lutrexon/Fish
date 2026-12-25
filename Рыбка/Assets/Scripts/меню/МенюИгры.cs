@@ -86,11 +86,7 @@ public class МенюИгры : MonoBehaviour
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
         ИгрокКамера.блокировкаВращенияПослеEscape = false;
-        УправлениеПоплавком менеджерПоплавка = FindObjectOfType<УправлениеПоплавком>();
-
-        if (менеджерПоплавка != null && менеджерПоплавка.БлокироватьРучнойВозврат)
-            return;
-
+    
  
 
         if (стоп != null)

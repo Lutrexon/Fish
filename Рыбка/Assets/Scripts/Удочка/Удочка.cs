@@ -232,12 +232,7 @@ public class Удочка : MonoBehaviour
                 заряжается = false;
                 float t = Mathf.InverseLerp(минимальнаяСилаБроска, максимальнаяСилаБроска, текущаяСила);
                 целевоеСмещениеВверх = Mathf.Lerp(минимальнаяВысотаДугиЗаброса, максимальнаяВысотаБроска, t);
-                Debug.Log(
-                    $"[Удочка][Запрос броска] Удочка={name} (ID={GetInstanceID()}), " +
-                    $"анимация={(анимация != null ? анимация.name + " (ID=" + анимация.GetInstanceID() + ")" : "NULL")}, " +
-                    $"поплавокTransform={(поплавокTransform != null ? поплавокTransform.name + " (ID=" + поплавокTransform.GetInstanceID() + ")" : "NULL")}, " +
-                    $"Poplavok={(поплавок != null ? поплавок.name + " (ID=" + поплавок.GetInstanceID() + ")" : "NULL")}",
-                    this);
+              
                 StartCoroutine(анимация.ЗабросСЗадержкой());
             }
         }
@@ -292,13 +287,7 @@ public class Удочка : MonoBehaviour
     public void Заброс()
     {
         int диагностическийНомер = ++диагностическийНомерЗабросаУдочки;
-        Debug.Log(
-            $"[Удочка][Заброс #{диагностическийНомер}] ВХОД. Удочка={name} (ID={GetInstanceID()}), " +
-            $"active={gameObject.activeInHierarchy}, enabled={enabled}, " +
-            $"поплавокTransform={(поплавокTransform != null ? поплавокTransform.name + " (ID=" + поплавокTransform.GetInstanceID() + ")" : "NULL")}, " +
-            $"Rigidbody={(поплавокRb != null ? поплавокRb.GetInstanceID().ToString() : "NULL")}, " +
-            $"Poplavok={(поплавок != null ? поплавок.name + " (ID=" + поплавок.GetInstanceID() + ")" : "NULL")}",
-            this);
+      
 
         // Перед новым забросом гарантированно завершаем состояние возврата
         // и очищаем физику/состояние воды от предыдущего цикла.
@@ -340,17 +329,7 @@ public class Удочка : MonoBehaviour
             ? поплавокTransform.GetComponentInChildren<Rigidbody>(true)
             : null;
 
-        Debug.Log(
-            $"[Удочка][Заброс #{диагностическийНомер}] Ссылки после поиска. " +
-            $"УдочкаID={GetInstanceID()}, " +
-            $"Transform={(поплавокTransform != null ? поплавокTransform.name + " (ID=" + поплавокTransform.GetInstanceID() + ")" : "NULL")}, " +
-            $"PoplavokField={(поплавок != null ? поплавок.name + " (ID=" + поплавок.GetInstanceID() + ")" : "NULL")}, " +
-            $"PoplavokНаКорне={(компонентPoplavokНаКорне != null ? компонентPoplavokНаКорне.name + " (ID=" + компонентPoplavokНаКорне.GetInstanceID() + ")" : "NULL")}, " +
-            $"PoplavokВнутри={(компонентPoplavokВнутри != null ? компонентPoplavokВнутри.name + " (ID=" + компонентPoplavokВнутри.GetInstanceID() + ")" : "NULL")}, " +
-            $"RigidbodyField={(поплавокRb != null ? поплавокRb.GetInstanceID().ToString() : "NULL")}, " +
-            $"RigidbodyНаКорне={(rigidbodyНаКорне != null ? rigidbodyНаКорне.GetInstanceID().ToString() : "NULL")}, " +
-            $"RigidbodyВнутри={(rigidbodyВнутри != null ? rigidbodyВнутри.GetInstanceID().ToString() : "NULL")}",
-            this);
+   
 
         // На каждом забросе синхронизируем ссылки: коррекция обязана менять
         // ровно тот Rigidbody, скорость и состояние которого задаёт Удочка.
@@ -451,32 +430,16 @@ public class Удочка : MonoBehaviour
         // и плавно применяет её на протяжении полёта.
         if (поплавок != null)
         {
-            Debug.Log(
-                $"[Удочка][Заброс #{диагностическийНомер}] ВЫЗЫВАЮ коррекцию. " +
-                $"Poplavok={поплавок.name} (ID={поплавок.GetInstanceID()}), " +
-                $"его владелец={(поплавок.удочкаСсылка != null ? поплавок.удочкаСсылка.name + " (ID=" + поплавок.удочкаСсылка.GetInstanceID() + ")" : "NULL")}, " +
-                $"его Rigidbody={(поплавок.rb != null ? поплавок.rb.GetInstanceID().ToString() : "NULL")}, " +
-                $"RigidbodyУдочки={поплавокRb.GetInstanceID()}, камера={(playerCamera != null ? playerCamera.name : "NULL")}, " +
-                $"времяПолёта={времяПолёта:F3} с",
-                this);
+      
 
             поплавок.НачатьПлавнуюПоправкуВоВремяПолёта(
                 playerCamera, времяПолёта, предполагаемаяТочкаПриводнения);
 
-            Debug.Log(
-                $"[Удочка][Заброс #{диагностическийНомер}] Метод коррекции ВОЗВРАТИЛСЯ. " +
-                $"PoplavokID={поплавок.GetInstanceID()}, RigidbodyУдочки={поплавокRb.GetInstanceID()}",
-                this);
+          
         }
         else
         {
-            Debug.LogError(
-                $"[Удочка][Заброс #{диагностическийНомер}] КОРРЕКЦИЯ ПРОПУЩЕНА: Poplavok == NULL. " +
-                $"УдочкаID={GetInstanceID()}, " +
-                $"Transform={(поплавокTransform != null ? поплавокTransform.name + " (ID=" + поплавокTransform.GetInstanceID() + ")" : "NULL")}, " +
-                $"PoplavokНаКорне={(компонентPoplavokНаКорне != null ? компонентPoplavokНаКорне.name + " (ID=" + компонентPoplavokНаКорне.GetInstanceID() + ")" : "NULL")}, " +
-                $"PoplavokВнутри={(компонентPoplavokВнутри != null ? компонентPoplavokВнутри.name + " (ID=" + компонентPoplavokВнутри.GetInstanceID() + ")" : "NULL")}",
-                this);
+          
         }
 
         // Сразу задаём рассчитанную скорость. AddForce здесь не нужен:
