@@ -60,7 +60,47 @@ public class Poplavok : MonoBehaviour
         удочкаСсылка = владелец;
         rb = физикаПоплавка;
 
-     
+        // Заброшенный поплавок всегда является отдельным мировым объектом.
+        // Сохраняем его мировую позу, даже если его случайно создали с родителем.
+        if (rb != null && rb.transform.parent != null)
+            rb.transform.SetParent(null, true);
+
+        // CharacterController и дополнительные коллайдеры игрока не должны
+        // физически толкать Rigidbody поплавка во время броска или ловли.
+        ОтключитьСтолкновенияСИгроком();
+    }
+
+    private void ОтключитьСтолкновенияСИгроком()
+    {
+        if (rb == null)
+            return;
+
+        GameObject игрокОбъект = GameObject.FindGameObjectWithTag("Player");
+        if (игрокОбъект == null)
+            return;
+
+        Transform кореньИгрока = игрокОбъект.transform.root;
+        Transform кореньПоплавка = rb.transform.root;
+
+        if (кореньПоплавка == кореньИгрока || кореньПоплавка.IsChildOf(кореньИгрока))
+            return;
+
+        Collider[] коллайдерыИгрока = кореньИгрока.GetComponentsInChildren<Collider>(true);
+        Collider[] коллайдерыПоплавка = кореньПоплавка.GetComponentsInChildren<Collider>(true);
+
+        foreach (Collider коллайдерИгрока in коллайдерыИгрока)
+        {
+            if (коллайдерИгрока == null)
+                continue;
+
+            foreach (Collider коллайдерПоплавка in коллайдерыПоплавка)
+            {
+                if (коллайдерПоплавка == null || коллайдерПоплавка == коллайдерИгрока)
+                    continue;
+
+                Physics.IgnoreCollision(коллайдерИгрока, коллайдерПоплавка, true);
+            }
+        }
     }
 
     void Awake()
@@ -162,6 +202,11 @@ public class Poplavok : MonoBehaviour
             физика.isKinematic = true;
         }
 
+        // Перемещение кинематического Rigidbody должно проходить через физический
+        // шаг. Interpolate сглаживает отображение между FixedUpdate.
+        if (физика.interpolation != RigidbodyInterpolation.Interpolate)
+            физика.interpolation = RigidbodyInterpolation.Interpolate;
+
         // Во время мини-игры горизонтальное притягивание и вертикальное
         // следование за волнами выполняются здесь вместе, чтобы два скрипта
         // не перезаписывали друг другу позицию Rigidbody.
@@ -188,7 +233,7 @@ public class Poplavok : MonoBehaviour
             !источникВолн.TryGetSurfaceHeight(новаяПозиция, out float высотаВоды))
         {
             скоростьПоВертикали = 0f;
-            физика.position = новаяПозиция;
+            физика.MovePosition(новаяПозиция);
             return;
         }
 
@@ -201,7 +246,7 @@ public class Poplavok : MonoBehaviour
             Mathf.Max(0.1f, максимальнаяСкоростьСледования),
             Time.fixedDeltaTime);
 
-        физика.position = новаяПозиция;
+        физика.MovePosition(новаяПозиция);
     }
 
     void Update()
