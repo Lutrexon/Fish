@@ -67,75 +67,11 @@ public class УправлениеПоплавком : MonoBehaviour
     public bool БлокироватьРучнойВозврат =>
         окноУловаОткрыто || выполняетсяЗавершениеПоимки;
 
-    public bool миниИграАктивна;
+    public bool ловляУжеЗавершена;
     // =========================================================
     // ДИАГНОСТИКА
     // =========================================================
 
-    public string ПолучитьДиагностикуСостояния()
-    {
-        System.Text.StringBuilder sb =
-            new System.Text.StringBuilder(1024);
-
-        sb.Append("object=").Append(name)
-          .Append(" active=").Append(gameObject.activeInHierarchy)
-          .Append(" enabled=").Append(enabled)
-          .Append(" Управление=").Append(Управление)
-          .Append(" Фикс=").Append(Фикс)
-          .Append(" поймать=").Append(поймать)
-          .Append(" миниИграАктивна=").Append(миниИграАктивна)
-          .Append(" окноУловаОткрыто=").Append(окноУловаОткрыто)
-          .Append(" выполняетсяЗавершениеПоимки=").Append(выполняетсяЗавершениеПоимки)
-          .Append(" добычаУжеВыброшена=").Append(добычаУжеВыброшена)
-          .Append(" цельБерегаРассчитана=").Append(цельБерегаРассчитана)
-          .Append(" цельБерега=").Append(цельБерега)
-          .Append(" предметов=").Append(
-              пойманныеПредметы != null ? пойманныеПредметы.Count : -1)
-          .Append(" удочка=").Append(
-              удочка != null ? удочка.name : "NULL")
-          .Append(" переходник=").Append(
-              переходник != null ? переходник.name : "NULL")
-          .Append(" переходник.удочка=").Append(
-              переходник != null && переходник.удочка != null
-                  ? переходник.удочка.name
-                  : "NULL")
-          .Append(" поплавокTransform=").Append(
-              поплавокTransform != null
-                  ? поплавокTransform.name + " pos=" + поплавокTransform.position
-                  : "NULL")
-          .Append(" poplavok=").Append(
-              poplavok != null
-                  ? poplavok.name +
-                    " active=" + poplavok.gameObject.activeInHierarchy +
-                    " enabled=" + poplavok.enabled +
-                    " Клев=" + poplavok.Клев +
-                    " КлевоеМесто=" + poplavok.КлевоеМесто
-                  : "NULL")
-          .Append(" poplavok.rb=").Append(
-              poplavok != null && poplavok.rb != null
-                  ? "kinematic=" + poplavok.rb.isKinematic +
-                    " gravity=" + poplavok.rb.useGravity +
-                    " velocity=" + poplavok.rb.velocity +
-                    " angular=" + poplavok.rb.angularVelocity
-                  : "NULL")
-          .Append(" manager.rb=").Append(
-              поплавокRb != null
-                  ? "kinematic=" + поплавокRb.isKinematic +
-                    " gravity=" + поплавокRb.useGravity +
-                    " velocity=" + поплавокRb.velocity +
-                    " angular=" + поплавокRb.angularVelocity
-                  : "NULL")
-          .Append(" стопУдочки=").Append(
-              удочка != null && удочка.инвентарь != null
-                  ? удочка.инвентарь.Стоп.ToString()
-                  : "NULL")
-          .Append(" стопУлова=").Append(
-              улов != null && улов.стоп != null
-                  ? улов.стоп.Стоп.ToString()
-                  : "NULL");
-
-        return sb.ToString();
-    }
 
 
     // =========================================================
@@ -160,7 +96,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private void ОстановитьМиниИгру()
     {
-        миниИграАктивна = false;
+      
         Управление = false;
 
         if (расчет != null)
@@ -250,7 +186,7 @@ public class УправлениеПоплавком : MonoBehaviour
             return;
         }
 
-        if (миниИграАктивна &&
+        if (
             !окноУловаОткрыто &&
             !выполняетсяЗавершениеПоимки &&
             переходник != null &&
@@ -264,11 +200,16 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private void НачатьЗавершениеЛовли()
     {
-        // Защита от повторного события слайдера после завершения мини-игры.
-        if (!миниИграАктивна || окноУловаОткрыто || выполняетсяЗавершениеПоимки)
+        // Не разрешаем повторно завершать одну и ту же ловлю.
+        if (ловляУжеЗавершена)
             return;
 
-        миниИграАктивна = false;
+        if (окноУловаОткрыто || выполняетсяЗавершениеПоимки)
+            return;
+
+        // Запоминаем, что этот заброс уже завершает ловлю.
+        ловляУжеЗавершена = true;
+
         окноУловаОткрыто = true;
         выполняетсяЗавершениеПоимки = true;
 
@@ -411,11 +352,17 @@ public class УправлениеПоплавком : MonoBehaviour
         {
             улов.ПоказатьУлов();
         }
+
+        // Возвращение к берегу завершено.
+        // Теперь разрешаем ручной возврат поплавка в удочку.
+        
         else
         {
             Debug.LogWarning(
                 "[УправлениеПоплавком] Не назначен ИнвентарьУлова.");
         }
+        окноУловаОткрыто = false;
+        выполняетсяЗавершениеПоимки = false;
     }
 
 
@@ -623,7 +570,7 @@ public class УправлениеПоплавком : MonoBehaviour
     // Он только разрешает менеджеру начать следующий цикл рыбалки.
     public void СброситьСостояниеЦиклаПослеПобеды()
     {
-        миниИграАктивна = false;
+        
         добычаУжеВыброшена = false;
         поймать = false;
         Фикс = false;
@@ -673,7 +620,7 @@ public class УправлениеПоплавком : MonoBehaviour
             return;
 
         StopAllCoroutines();
-        миниИграАктивна = false;
+        
 
         ОстановитьМиниИгру();
 
@@ -687,7 +634,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
         окноУловаОткрыто = false;
         выполняетсяЗавершениеПоимки = false;
-        миниИграАктивна = false;
+       
         цельБерегаРассчитана = false;
 
         поймать = false;
