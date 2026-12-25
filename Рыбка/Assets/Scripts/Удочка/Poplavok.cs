@@ -6,6 +6,7 @@ public class Poplavok : MonoBehaviour
 {
     public Удочка удочкаСсылка;
     public МоделлерЛовли моделлер;
+    public УправлениеПоплавком управление;
     public Rigidbody rb;
  
     public GameObject стрелка;
@@ -58,6 +59,8 @@ public class Poplavok : MonoBehaviour
 
         // ---- поиск наблюдателя ----
         моделлер = FindObjectOfType<МоделлерЛовли>();
+
+        управление = FindObjectOfType<УправлениеПоплавком>();
 
         // ---- автоматический поиск интерфейсов ----
         if (Интерфейс == null)
@@ -238,7 +241,7 @@ public class Poplavok : MonoBehaviour
             моделлер?.моделлер.Подсекание();
 
 
-
+            управление.удочка = удочкаСсылка;
 
 
 
@@ -336,7 +339,7 @@ public class Poplavok : MonoBehaviour
         }
       
         удочкаСсылка.столкнулсяСЗемлей = true;
-      
+        управление.удочка = удочкаСсылка;
         // ---- старт ловли ----
         моделлер?.НачатьЛовлю();
     }

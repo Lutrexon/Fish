@@ -13,7 +13,7 @@ public class МоделлерЛовли : MonoBehaviour
 
     private Coroutine поклевкаКор;
     public МодделерПодсекания моделлер;
-
+    public УправлениеПоплавком управление;
   
 
     void Update()
@@ -40,14 +40,16 @@ public class МоделлерЛовли : MonoBehaviour
 
     public void НачатьЛовлю()
     {
+    
         if (ловляНачалась) return;
 
-     
+        
 
         float времяДоПоклёвки = хар != null ? ВычислитьВремяПоклёвки() : 10f;
         поклевкаКор = StartCoroutine(ОжиданиеПоклёвки(времяДоПоклёвки));
 
-        ловляНачалась = true;
+        ловляНачалась = true; 
+     
         Debug.Log("началась ловля");
     }
 
@@ -63,7 +65,7 @@ public class МоделлерЛовли : MonoBehaviour
             StopCoroutine(поклевкаКор);
             поклевкаКор = null;
         }
-
+       
         Debug.Log("ловля прекращена");
     }
 

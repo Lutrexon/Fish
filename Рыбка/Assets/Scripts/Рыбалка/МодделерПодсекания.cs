@@ -26,7 +26,7 @@ public class МодделерПодсекания : MonoBehaviour
     public GameObject Слайдер2;
 
     public ПереходникРыбалки переходник;
-
+    public УправлениеПоплавком управление;
 
 
     void Awake()
@@ -92,6 +92,7 @@ public class МодделерПодсекания : MonoBehaviour
 
     public void Подсекание()
     {
+        удочка = управление.удочка;
         ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ВниманиеЛовля", transform.position);
 
         МузыкальныйМенеджер.Instance.Музыка("Бой");
@@ -148,6 +149,7 @@ public class МодделерПодсекания : MonoBehaviour
             {
                 ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("Сорвалась");
                 Debug.Log("Но ничего по тиру ты поймать не можешь 👀");
+              
             }
         });
     }

@@ -371,6 +371,7 @@ public class Удочка : MonoBehaviour
 
     private Vector3 ПолучитьПозициюВозврата()
     {
+        ВосстановитьНачальноеПоложениеПоплавка();
         return tipPoint.position
              - tipPoint.forward * минимальнаяДлинаЛески
              - tipPoint.right * смещениеВлево
@@ -381,6 +382,7 @@ public class Удочка : MonoBehaviour
 
     public void Вернуть()
     {
+        ВосстановитьНачальноеПоложениеПоплавка();
         возвратАктивен = true;
         заряжается = false;
         if (пульс != null)
@@ -570,6 +572,7 @@ public class Удочка : MonoBehaviour
     // завершить движение за отведённое время, фиксируем поплавок в точке возврата.
     public void ПринудительноЗавершитьВозврат()
     {
+       
         if (поплавокTransform != null)
             поплавокTransform.position = ПолучитьПозициюВозврата();
 
