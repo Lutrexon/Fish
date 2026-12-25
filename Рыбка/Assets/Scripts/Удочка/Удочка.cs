@@ -73,10 +73,6 @@ public class Удочка : MonoBehaviour
     private Vector3 предыдущаяПозицияTip;
 
 
-    [Header("Коррекция прицеливания заброса (не влияет на положение поплавка у удочки)")]
-    public bool использоватьЦентрЭкранаДляЗаброса = true;
-    [Range(-0.2f, 0.2f)] public float коррекцияПрицеливанияПоГоризонтали = 0f;
-    [Range(-0.2f, 0.2f)] public float коррекцияПрицеливанияПоВертикали = 0f;
 
     [Header("Доп. смещения")]
     public float смещениеВлево = 0.3f;       // по X влево
@@ -346,16 +342,11 @@ public class Удочка : MonoBehaviour
             максимальнаяВысотаБроска,
             мощностьТекущегоПолёта);
 
-        // Для каждой дальности находим пересечение центрального луча камеры
-        // с горизонтальной окружностью радиуса «дистанция» вокруг старта поплавка.
-        // Так учитывается боковое смещение между камерой и кончиком удочки:
-        // короткий и длинный забросы попадают на центральную линию экрана.
-        if (использоватьЦентрЭкранаДляЗаброса && playerCamera != null)
+        // Направление заброса рассчитывается по центру камеры.
+        // Поправка после приводнения выполняется отдельно самим Poplavok.
+        if (playerCamera != null)
         {
-            float viewportX = 0.5f + коррекцияПрицеливанияПоГоризонтали;
-            float viewportY = 0.5f + коррекцияПрицеливанияПоВертикали;
-            Ray aimRay = playerCamera.ViewportPointToRay(new Vector3(viewportX, viewportY, 0f));
-
+            Ray aimRay = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             Vector3 rayOriginXZ = new Vector3(aimRay.origin.x - старт.x, 0f, aimRay.origin.z - старт.z);
             Vector3 rayDirectionXZ = new Vector3(aimRay.direction.x, 0f, aimRay.direction.z);
             float rayLengthXZ = rayDirectionXZ.magnitude;
@@ -366,14 +357,12 @@ public class Удочка : MonoBehaviour
                 float b = Vector3.Dot(rayOriginXZ, rayDirectionXZ);
                 float c = rayOriginXZ.sqrMagnitude - дистанция * дистанция;
                 float discriminant = b * b - c;
-
                 if (discriminant >= 0f)
                 {
                     float root = Mathf.Sqrt(discriminant);
                     float tNear = -b - root;
                     float tFar = -b + root;
                     float rayDistance = tFar > 0f ? tFar : tNear;
-
                     if (rayDistance > 0f)
                     {
                         Vector3 targetOnCenterRay = aimRay.origin + aimRay.direction * (rayDistance / rayLengthXZ);
@@ -385,7 +374,7 @@ public class Удочка : MonoBehaviour
         }
         else
         {
-            Vector3 направление = (playerCamera != null ? playerCamera.transform.forward : tipPoint.forward).normalized;
+            Vector3 направление = tipPoint.forward.normalized;
             направлениеXZ = new Vector3(направление.x, 0f, направление.z).normalized;
         }
 
