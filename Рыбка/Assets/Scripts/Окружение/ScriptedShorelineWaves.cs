@@ -35,7 +35,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
     [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
     [SerializeField, Range(10, 60), Tooltip("Сколько раз в секунду пересчитывается поверхность воды. Выше значение — плавнее движение, но больше нагрузка.")]
-    [FormerlySerializedAs("updatesPerSecond")] private int частотаОбновленияВолн = 30;
 
     [Header("Шторм во время дождя")]
     [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
@@ -78,7 +77,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private float localHeightScale;
     private float localXScale;
     private float localZScale;
-    private float nextWaveUpdate;
     private float времяВолн;
     private float builtGap = float.NaN;
     private float builtFade = float.NaN;
@@ -245,7 +243,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         builtFade = дальностьЗатуханияВолн;
         builtClip = порогОбрезкиПоВысоте;
         builtResolution = детализацияСетки;
-        nextWaveUpdate = 0f;
     }
 
     private bool IsDryLand(float worldX, float worldZ, Vector3 terrainPosition,
@@ -316,8 +313,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     /// <summary>
     /// Вычисляет высоту волн непосредственно в мировой точке XZ.
-    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка,
-    /// но не зависит от частоты обновления Mesh (30 Гц по умолчанию).
+    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка.
     /// </summary>
     /// <summary>
     /// Возвращает ближайшую к мировой точке XZ ячейку суши на той же маске,
@@ -417,7 +413,10 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         целеваяИнтенсивностьШторма = активен ? 1f : 0f;
     }
 
-    private void Update()
+    // Сетка и поплавок обновляются в одном отображаемом кадре.
+    // Poplavok имеет DefaultExecutionOrder(10000), поэтому его LateUpdate
+    // выполняется после этого метода и получает ту же фазу волны, что видит камера.
+    private void LateUpdate()
     {
         if (!initialized || waveMesh == null) return;
 
@@ -444,10 +443,8 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             return;
         }
 
-        float interval = 1f / Mathf.Clamp(частотаОбновленияВолн, 10, 60);
-        if (Time.time < nextWaveUpdate) return;
-        nextWaveUpdate = Time.time + interval;
 
+        // Поверхность пересчитывается каждый отображаемый кадр без throttling.
         int count = vertices.Length;
         for (int i = 0; i < count; i++)
         {
