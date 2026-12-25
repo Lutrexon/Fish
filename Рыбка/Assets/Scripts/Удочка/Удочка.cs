@@ -112,6 +112,18 @@ public class Удочка : MonoBehaviour
     private float времяТекущегоВозврата;
     private const float ДлительностьПлавногоВозврата = 0.45f;
 
+    [Header("Диагностика застывания поплавка")]
+    public bool включитьДиагностикуЗастывания = true;
+    [Min(0.5f)] public float времяДоОтчетаОЗастывании = 3f;
+    [Min(0.01f)] public float радиусДопустимогоКолебанияПоплавка = 0.18f;
+    [Min(0.1f)] public float радиусПоискаОбъектовРядомСПоплавком = 2.5f;
+
+    private float таймерНаблюденияПоплавка;
+    private Vector3 центрНаблюденияПоплавка;
+    private Vector3 минимумПозицииПоплавка;
+    private Vector3 максимумПозицииПоплавка;
+    private int количествоЗамеровПоплавка;
+
 
 
     [Header("Доп. смещения")]
@@ -338,6 +350,8 @@ public class Удочка : MonoBehaviour
         if (tipPoint == null || поплавокTransform == null)
             return;
 
+        ДиагностироватьЗастываниеПоплавка();
+
         if (возвратАктивен)
         {
             // Цель хранится как локальное смещение от tipPoint: поплавок приходит
@@ -376,6 +390,144 @@ public class Удочка : MonoBehaviour
             СледоватьЗаУдочкой();
             ОбновитьЛеску();
         }
+    }
+
+    private void ДиагностироватьЗастываниеПоплавка()
+    {
+        if (!включитьДиагностикуЗастывания || !заброшено || возвратАктивен ||
+            поплавокTransform == null)
+        {
+            таймерНаблюденияПоплавка = 0f;
+            количествоЗамеровПоплавка = 0;
+            return;
+        }
+
+        Vector3 position = поплавокRb != null ? поплавокRb.position : поплавокTransform.position;
+        if (количествоЗамеровПоплавка == 0)
+        {
+            центрНаблюденияПоплавка = position;
+            минимумПозицииПоплавка = position;
+            максимумПозицииПоплавка = position;
+        }
+
+        минимумПозицииПоплавка = Vector3.Min(минимумПозицииПоплавка, position);
+        максимумПозицииПоплавка = Vector3.Max(максимумПозицииПоплавка, position);
+        количествоЗамеровПоплавка++;
+        таймерНаблюденияПоплавка += Time.deltaTime;
+
+        if (таймерНаблюденияПоплавка < Mathf.Max(0.5f, времяДоОтчетаОЗастывании))
+            return;
+
+        float максимальноеОтклонение = Mathf.Max(
+            Vector3.Distance(центрНаблюденияПоплавка, минимумПозицииПоплавка),
+            Vector3.Distance(центрНаблюденияПоплавка, максимумПозицииПоплавка));
+
+        // Учитываем не только полную неподвижность, но и небольшое покачивание:
+        // если весь диапазон движения остаётся внутри заданного радиуса, считаем поплавок застывшим.
+        if (максимальноеОтклонение <= Mathf.Max(0.01f, радиусДопустимогоКолебанияПоплавка))
+            ВывестиОтчетОЗастыванииПоплавка(position, максимальноеОтклонение);
+
+        таймерНаблюденияПоплавка = 0f;
+        количествоЗамеровПоплавка = 0;
+    }
+
+    private void ВывестиОтчетОЗастыванииПоплавка(Vector3 position, float максимальноеОтклонение)
+    {
+        StringBuilder report = new StringBuilder(2048);
+        report.AppendLine("[ДИАГНОСТИКА ПОПЛАВКА] Поплавок почти не менял положение в течение ")
+            .Append(времяДоОтчетаОЗастывании.ToString("F1")).AppendLine(" сек.");
+        report.Append("Позиция: ").Append(position.ToString("F3"))
+            .Append("; диапазон X/Y/Z: ")
+            .Append((максимумПозицииПоплавка - минимумПозицииПоплавка).ToString("F3"))
+            .Append("; макс. отклонение от начала окна: ")
+            .Append(максимальноеОтклонение.ToString("F3")).AppendLine(" м.");
+        report.Append("Состояние удочки: заброшено=").Append(заброшено)
+            .Append(", возвратАктивен=").Append(возвратАктивен)
+            .Append(", столкнулсяСЗемлей=").Append(столкнулсяСЗемлей)
+            .Append(", joint=").Append(joint != null ? joint.GetType().Name : "null")
+            .Append(", длинаЛески=").Append(длинаЛески.ToString("F2")).AppendLine(".");
+        report.Append("Rigidbody: ").Append(поплавокRb != null
+            ? "kinematic=" + поплавокRb.isKinematic +
+              ", gravity=" + поплавокRb.useGravity +
+              ", velocity=" + поплавокRb.velocity.ToString("F3") +
+              ", angularVelocity=" + поплавокRb.angularVelocity.ToString("F3") +
+              ", interpolation=" + поплавокRb.interpolation
+            : "null").AppendLine(".");
+        report.Append("Transform: parent=")
+            .Append(поплавокTransform.parent != null ? поплавокTransform.parent.name : "null")
+            .Append(", active=").Append(поплавокTransform.gameObject.activeInHierarchy)
+            .Append(", layer=").Append(LayerMask.LayerToName(поплавокTransform.gameObject.layer))
+            .AppendLine(".");
+
+        if (игрокДвижение != null)
+        {
+            CharacterController controller = игрокДвижение.cc;
+            report.Append("Игрок: position=").Append(игрокДвижение.transform.position.ToString("F2"))
+                .Append(", isRunning=").Append(игрокДвижение.isRunning)
+                .Append(", isGrounded=").Append(игрокДвижение.isGrounded)
+                .Append(", speedMagnitude=").Append(игрокДвижение.speedMagnitude.ToString("F2"))
+                .Append(", move=").Append(игрокДвижение.move.ToString("F2"))
+                .Append(", controllerVelocity=")
+                .Append(controller != null ? controller.velocity.ToString("F2") : "null")
+                .AppendLine(".");
+        }
+        else
+        {
+            report.AppendLine("Игрок: PlayerMovment не найден.");
+        }
+
+        Collider[] nearby = Physics.OverlapSphere(
+            position,
+            Mathf.Max(0.1f, радиусПоискаОбъектовРядомСПоплавком),
+            ~0,
+            QueryTriggerInteraction.Collide);
+
+        report.Append("Объекты рядом (радиус ")
+            .Append(радиусПоискаОбъектовРядомСПоплавком.ToString("F1"))
+            .Append(" м), коллайдеров найдено: ").Append(nearby.Length).AppendLine(":");
+
+        int limit = Mathf.Min(nearby.Length, 20);
+        for (int i = 0; i < limit; i++)
+        {
+            Collider col = nearby[i];
+            if (col == null) continue;
+
+            Rigidbody nearbyBody = col.attachedRigidbody;
+            report.Append("  - ").Append(col.name)
+                .Append(" [").Append(col.GetType().Name).Append("]")
+                .Append(", tag=").Append(col.tag)
+                .Append(", layer=").Append(LayerMask.LayerToName(col.gameObject.layer))
+                .Append(", enabled=").Append(col.enabled)
+                .Append(", trigger=").Append(col.isTrigger)
+                .Append(", active=").Append(col.gameObject.activeInHierarchy)
+                .Append(", distance=").Append(Vector3.Distance(position, col.ClosestPoint(position)).ToString("F2"))
+                .Append(", rigidbody=");
+
+            if (nearbyBody != null)
+            {
+                report.Append(nearbyBody.GetType().Name)
+                    .Append("(kinematic=").Append(nearbyBody.isKinematic)
+                    .Append(", gravity=").Append(nearbyBody.useGravity)
+                    .Append(", velocity=").Append(nearbyBody.velocity.ToString("F2")).Append(")");
+            }
+            else report.Append("none");
+
+            report.Append(", components=");
+            Component[] components = col.GetComponents<Component>();
+            int componentLimit = Mathf.Min(components.Length, 8);
+            for (int c = 0; c < componentLimit; c++)
+            {
+                if (components[c] == null) continue;
+                if (c > 0) report.Append("/");
+                report.Append(components[c].GetType().Name);
+            }
+            report.AppendLine();
+        }
+
+        if (nearby.Length > limit)
+            report.Append("  ... ещё ").Append(nearby.Length - limit).AppendLine(" коллайдеров.");
+
+        Debug.LogWarning(report.ToString(), this);
     }
 
     private Transform ПолучитьРодителяПоплавкаВПокое()
