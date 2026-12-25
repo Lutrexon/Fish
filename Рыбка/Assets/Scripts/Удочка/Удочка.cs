@@ -327,8 +327,8 @@ public class Удочка : MonoBehaviour
 
 
 
-        Vector3 rightOffset = tipPoint.right * (смещениеВправо - смещениеВлево);
-        Vector3 forwardOffset = tipPoint.forward * смещениеВперед;
+        // Заброс направляем строго по горизонтальному направлению центра камеры.
+        // Смещения удочки не должны уводить точку приводнения вправо или влево.
 
 
 
@@ -357,7 +357,7 @@ public class Удочка : MonoBehaviour
         if (направлениеXZ.sqrMagnitude < 0.001f)
             направлениеXZ = Vector3.forward;
 
-        Vector3 цель = старт + направлениеXZ * дистанция + rightOffset + forwardOffset;
+        Vector3 цель = старт + направлениеXZ * дистанция;
         цель.y = старт.y;
 
         float g = Mathf.Max(0.1f, Mathf.Abs(Physics.gravity.y));
