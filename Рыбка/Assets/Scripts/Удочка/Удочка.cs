@@ -111,7 +111,7 @@ public class Удочка : MonoBehaviour
         var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
         поплавокTransform = obj.transform;
         поплавокRb = obj.GetComponent<Rigidbody>();
-        поплавок = obj.GetComponent<Poplavok>();
+        поплавок = obj.GetComponentInChildren<Poplavok>(true);
 
         // Poplavok создаётся без родителя, поэтому Awake не может надёжно
         // определить владельца. Передаём ему точные ссылки сразу после Instantiate.
@@ -309,7 +309,7 @@ public class Удочка : MonoBehaviour
             {
                 var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
                 поплавокTransform = obj.transform;
-                поплавок = obj.GetComponent<Poplavok>();
+                поплавок = obj.GetComponentInChildren<Poplavok>(true);
             }
 
             поплавокRb = поплавокTransform.GetComponent<Rigidbody>();
@@ -322,7 +322,7 @@ public class Удочка : MonoBehaviour
         }
 
         if (поплавок == null)
-            поплавок = поплавокTransform.GetComponent<Poplavok>();
+            поплавок = поплавокTransform.GetComponentInChildren<Poplavok>(true);
 
         // Диагностика расположения компонентов. GetComponentInChildren используется
         // только для проверки: существующую логику выбора компонентов не меняем.
@@ -605,7 +605,7 @@ public class Удочка : MonoBehaviour
             return;
 
         if (поплавок == null)
-            поплавок = поплавокTransform.GetComponent<Poplavok>();
+            поплавок = поплавокTransform.GetComponentInChildren<Poplavok>(true);
 
         Vector3 стартоваяПозиция = ПолучитьПозициюВозврата();
         поплавокTransform.position = стартоваяПозиция;
