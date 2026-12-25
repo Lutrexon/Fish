@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Text;
 using UnityEngine;
 
 public class Удочка : MonoBehaviour
@@ -111,23 +110,6 @@ public class Удочка : MonoBehaviour
     private Vector3 смещениеВозвратаВЛокальныхКоординатахTip;
     private float времяТекущегоВозврата;
     private const float ДлительностьПлавногоВозврата = 0.45f;
-
-    [Header("Диагностика застывания поплавка")]
-    public bool включитьДиагностикуЗастывания = true;
-    [Min(0.05f)] public float времяДоОтчетаОЗастывании = 3f;
-    [Min(0.01f)] public float радиусДопустимогоКолебанияПоплавка = 0.18f;
-    [Min(0.1f)] public float радиусПоискаОбъектовРядомСПоплавком = 2.5f;
-
-    private float таймерНаблюденияПоплавка;
-    private Vector3 центрНаблюденияПоплавка;
-    private Vector3 минимумПозицииПоплавка;
-    private Vector3 максимумПозицииПоплавка;
-    private int количествоЗамеровПоплавка;
-    private float максимальноеОтклонениеВТекущемОкне;
-    private bool диагностикаЗабросаАктивна;
-    private bool отчетОЗастыванииУжеВыведен;
-
-
 
     [Header("Доп. смещения")]
     public float смещениеВлево = 0.3f;       // по X влево
@@ -361,8 +343,9 @@ public class Удочка : MonoBehaviour
 
             времяТекущегоВозврата += Time.deltaTime;
             float t = Mathf.Clamp01(времяТекущегоВозврата / ДлительностьПлавногоВозврата);
-            // SmoothStep даёт плавный разгон и мягкую остановку без долгого хвоста SmoothDamp.
-            float плавныйT = t * t * (3f - 2f * t);
+            // Quintic smootherstep плавно соединяет оба этапа возврата:
+            // нулевая скорость и ускорение в начале и в конце перехода.
+            float плавныйT = t * t * t * (t * (t * 6f - 15f) + 10f);
             Vector3 next = Vector3.Lerp(позицияНачалаВозврата, target, плавныйT);
 
             УстановитьПозициюКинематическогоПоплавка(next);
@@ -391,193 +374,6 @@ public class Удочка : MonoBehaviour
             СледоватьЗаУдочкой();
             ОбновитьЛеску();
         }
-    }
-
-    // Вызывается из Poplavok.LateUpdate: сам поплавок продолжает диагностику,
-    // даже если объект/компонент удочки временно отключён.
-    public void ДиагностироватьЗастываниеПоплавка(float deltaTime)
-    {
-        if (!включитьДиагностикуЗастывания ||
-            !диагностикаЗабросаАктивна ||
-            возвратАктивен ||
-            поплавокTransform == null ||
-            !поплавокTransform.gameObject.activeInHierarchy)
-        {
-            таймерНаблюденияПоплавка = 0f;
-            количествоЗамеровПоплавка = 0;
-            максимальноеОтклонениеВТекущемОкне = 0f;
-            отчетОЗастыванииУжеВыведен = false;
-            return;
-        }
-
-        if (deltaTime <= 0f)
-            return;
-
-        Vector3 position = поплавокRb != null ? поплавокRb.position : поплавокTransform.position;
-        float допустимоеОтклонение = Mathf.Max(0.01f, радиусДопустимогоКолебанияПоплавка);
-        float интервал = Mathf.Max(0.05f, времяДоОтчетаОЗастывании);
-
-        if (количествоЗамеровПоплавка == 0)
-        {
-            центрНаблюденияПоплавка = position;
-            минимумПозицииПоплавка = position;
-            максимумПозицииПоплавка = position;
-            максимальноеОтклонениеВТекущемОкне = 0f;
-            таймерНаблюденияПоплавка = 0f;
-            отчетОЗастыванииУжеВыведен = false;
-        }
-        else
-        {
-            float отклонениеОтКонтрольнойТочки =
-                Vector3.Distance(центрНаблюденияПоплавка, position);
-
-            // Пока поплавок продолжает уходить дальше заданного радиуса,
-            // переносим контрольную точку на его новую позицию и начинаем
-            // отсчёт заново прямо в этот кадр, не дожидаясь конца интервала.
-            if (отклонениеОтКонтрольнойТочки > допустимоеОтклонение)
-            {
-                центрНаблюденияПоплавка = position;
-                минимумПозицииПоплавка = position;
-                максимумПозицииПоплавка = position;
-                максимальноеОтклонениеВТекущемОкне = 0f;
-                таймерНаблюденияПоплавка = 0f;
-                количествоЗамеровПоплавка = 1;
-                отчетОЗастыванииУжеВыведен = false;
-                return;
-            }
-        }
-
-        // После одного подробного отчёта ждём нового заметного перемещения.
-        // Это не позволяет засыпать Console одинаковыми отчётами каждые N секунд.
-        if (отчетОЗастыванииУжеВыведен)
-            return;
-
-        минимумПозицииПоплавка = Vector3.Min(минимумПозицииПоплавка, position);
-        максимумПозицииПоплавка = Vector3.Max(максимумПозицииПоплавка, position);
-        максимальноеОтклонениеВТекущемОкне = Mathf.Max(
-            максимальноеОтклонениеВТекущемОкне,
-            Vector3.Distance(центрНаблюденияПоплавка, position));
-
-        количествоЗамеровПоплавка++;
-        таймерНаблюденияПоплавка += deltaTime;
-
-        if (таймерНаблюденияПоплавка < интервал)
-            return;
-
-        ВывестиОтчетОЗастыванииПоплавка(
-            position,
-            максимальноеОтклонениеВТекущемОкне);
-
-        отчетОЗастыванииУжеВыведен = true;
-    }
-
-    private void СброситьДиагностикуЗастыванияПоплавка()
-    {
-        диагностикаЗабросаАктивна = false;
-        таймерНаблюденияПоплавка = 0f;
-        количествоЗамеровПоплавка = 0;
-        максимальноеОтклонениеВТекущемОкне = 0f;
-        отчетОЗастыванииУжеВыведен = false;
-    }
-
-    private void ВывестиОтчетОЗастыванииПоплавка(Vector3 position, float максимальноеОтклонение)
-    {
-        StringBuilder report = new StringBuilder(2048);
-        report.AppendLine("[ДИАГНОСТИКА ПОПЛАВКА] Поплавок почти не менял положение в течение ")
-            .Append(времяДоОтчетаОЗастывании.ToString("F1")).AppendLine(" сек.");
-        report.Append("Позиция: ").Append(position.ToString("F3"))
-            .Append("; диапазон X/Y/Z: ")
-            .Append((максимумПозицииПоплавка - минимумПозицииПоплавка).ToString("F3"))
-            .Append("; макс. отклонение от начала окна: ")
-            .Append(максимальноеОтклонение.ToString("F3")).AppendLine(" м.");
-        report.Append("Состояние удочки: диагностикаАктивна=").Append(диагностикаЗабросаАктивна)
-            .Append(", заброшено=").Append(заброшено)
-            .Append(", возвратАктивен=").Append(возвратАктивен)
-            .Append(", столкнулсяСЗемлей=").Append(столкнулсяСЗемлей)
-            .Append(", joint=").Append(joint != null ? joint.GetType().Name : "null")
-            .Append(", длинаЛески=").Append(длинаЛески.ToString("F2")).AppendLine(".");
-        report.Append("Rigidbody: ").Append(поплавокRb != null
-            ? "kinematic=" + поплавокRb.isKinematic +
-              ", gravity=" + поплавокRb.useGravity +
-              ", velocity=" + поплавокRb.velocity.ToString("F3") +
-              ", angularVelocity=" + поплавокRb.angularVelocity.ToString("F3") +
-              ", interpolation=" + поплавокRb.interpolation
-            : "null").AppendLine(".");
-        report.Append("Transform: parent=")
-            .Append(поплавокTransform.parent != null ? поплавокTransform.parent.name : "null")
-            .Append(", active=").Append(поплавокTransform.gameObject.activeInHierarchy)
-            .Append(", layer=").Append(LayerMask.LayerToName(поплавокTransform.gameObject.layer))
-            .AppendLine(".");
-
-        if (игрокДвижение != null)
-        {
-            CharacterController controller = игрокДвижение.cc;
-            report.Append("Игрок: position=").Append(игрокДвижение.transform.position.ToString("F2"))
-                .Append(", isRunning=").Append(игрокДвижение.isRunning)
-                .Append(", isGrounded=").Append(игрокДвижение.isGrounded)
-                .Append(", speedMagnitude=").Append(игрокДвижение.speedMagnitude.ToString("F2"))
-                .Append(", move=").Append(игрокДвижение.move.ToString("F2"))
-                .Append(", controllerVelocity=")
-                .Append(controller != null ? controller.velocity.ToString("F2") : "null")
-                .AppendLine(".");
-        }
-        else
-        {
-            report.AppendLine("Игрок: PlayerMovment не найден.");
-        }
-
-        Collider[] nearby = Physics.OverlapSphere(
-            position,
-            Mathf.Max(0.1f, радиусПоискаОбъектовРядомСПоплавком),
-            ~0,
-            QueryTriggerInteraction.Collide);
-
-        report.Append("Объекты рядом (радиус ")
-            .Append(радиусПоискаОбъектовРядомСПоплавком.ToString("F1"))
-            .Append(" м), коллайдеров найдено: ").Append(nearby.Length).AppendLine(":");
-
-        int limit = Mathf.Min(nearby.Length, 20);
-        for (int i = 0; i < limit; i++)
-        {
-            Collider col = nearby[i];
-            if (col == null) continue;
-
-            Rigidbody nearbyBody = col.attachedRigidbody;
-            report.Append("  - ").Append(col.name)
-                .Append(" [").Append(col.GetType().Name).Append("]")
-                .Append(", tag=").Append(col.tag)
-                .Append(", layer=").Append(LayerMask.LayerToName(col.gameObject.layer))
-                .Append(", enabled=").Append(col.enabled)
-                .Append(", trigger=").Append(col.isTrigger)
-                .Append(", active=").Append(col.gameObject.activeInHierarchy)
-                .Append(", distance=").Append(Vector3.Distance(position, col.ClosestPoint(position)).ToString("F2"))
-                .Append(", rigidbody=");
-
-            if (nearbyBody != null)
-            {
-                report.Append(nearbyBody.GetType().Name)
-                    .Append("(kinematic=").Append(nearbyBody.isKinematic)
-                    .Append(", gravity=").Append(nearbyBody.useGravity)
-                    .Append(", velocity=").Append(nearbyBody.velocity.ToString("F2")).Append(")");
-            }
-            else report.Append("none");
-
-            report.Append(", components=");
-            Component[] components = col.GetComponents<Component>();
-            int componentLimit = Mathf.Min(components.Length, 8);
-            for (int c = 0; c < componentLimit; c++)
-            {
-                if (components[c] == null) continue;
-                if (c > 0) report.Append("/");
-                report.Append(components[c].GetType().Name);
-            }
-            report.AppendLine();
-        }
-
-        if (nearby.Length > limit)
-            report.Append("  ... ещё ").Append(nearby.Length - limit).AppendLine(" коллайдеров.");
-
-        Debug.LogWarning(report.ToString(), this);
     }
 
     private Transform ПолучитьРодителяПоплавкаВПокое()
@@ -612,13 +408,22 @@ public class Удочка : MonoBehaviour
         if (поплавокTransform == null)
             return;
 
-        // Перед физическим забросом поплавок снова становится самостоятельным
-        // мировым объектом. Сначала сохраняем фактическую позицию Transform в Rigidbody.
+        // Сначала запоминаем визуальную позу, которую игрок действительно видит.
+        // При плавучести Transform может отставать от физической позиции Rigidbody
+        // из-за Interpolate. Синхронизация до отключения интерполяции убирает
+        // скачок в самом начале ручного возврата.
+        Vector3 визуальнаяПозиция = поплавокTransform.position;
+        Quaternion визуальныйПоворот = поплавокTransform.rotation;
+
         if (поплавокTransform.parent != null)
             поплавокTransform.SetParent(null, true);
 
         if (поплавокRb != null)
-            поплавокRb.position = поплавокTransform.position;
+        {
+            поплавокRb.position = визуальнаяПозиция;
+            поплавокRb.rotation = визуальныйПоворот;
+            поплавокTransform.SetPositionAndRotation(визуальнаяПозиция, визуальныйПоворот);
+        }
     }
 
     private void УстановитьПозициюКинематическогоПоплавка(Vector3 position)
@@ -655,7 +460,6 @@ public class Удочка : MonoBehaviour
     public void Заброс()
     {
         int диагностическийНомер = ++диагностическийНомерЗабросаУдочки;
-        СброситьДиагностикуЗастыванияПоплавка();
       
 
         // Перед новым забросом гарантированно завершаем состояние возврата
@@ -841,22 +645,7 @@ public class Удочка : MonoBehaviour
 
       
         заброшено = true;
-        диагностикаЗабросаАктивна = true;
-        таймерНаблюденияПоплавка = 0f;
-        количествоЗамеровПоплавка = 0;
-        максимальноеОтклонениеВТекущемОкне = 0f;
-        отчетОЗастыванииУжеВыведен = false;
         прогибЛески = 0.2f;
-
-        if (включитьДиагностикуЗастывания)
-        {
-            Debug.Log(
-                "[ДИАГНОСТИКА ПОПЛАВКА] Наблюдение запущено. Интервал=" +
-                времяДоОтчетаОЗастывании.ToString("F2") + " сек., радиус колебаний=" +
-                радиусДопустимогоКолебанияПоплавка.ToString("F2") + " м, радиус поиска=" +
-                радиусПоискаОбъектовРядомСПоплавком.ToString("F1") + " м.",
-                this);
-        }
     }
 
     Vector3 ВычислитьСкоростьДляПараболы(Vector3 start, Vector3 target, float время)
@@ -901,7 +690,6 @@ public class Удочка : MonoBehaviour
         if (возвратАктивен)
             return;
 
-        СброситьДиагностикуЗастыванияПоплавка();
 
         if (поплавокTransform == null && поплавокRb != null)
             поплавокTransform = поплавокRb.transform;
@@ -911,9 +699,16 @@ public class Удочка : MonoBehaviour
         // Возврат начинается из фактической позиции поплавка и заканчивается
         // в исходной точке покоя относительно кончика удочки с учётом всех смещений.
         ОтсоединитьПоплавокОтКамеры();
-        позицияНачалаВозврата = поплавокRb != null
-            ? поплавокRb.position
-            : поплавокTransform.position;
+        позицияНачалаВозврата = поплавокTransform.position;
+
+        // Уравниваем визуальную и физическую позиции до переключения режима.
+        // Это исключает рывок из-за последнего интерполированного шага волн.
+        if (поплавокRb != null)
+        {
+            поплавокRb.position = позицияНачалаВозврата;
+            поплавокRb.rotation = поплавокTransform.rotation;
+        }
+
         смещениеВозвратаВЛокальныхКоординатахTip =
             tipPoint.InverseTransformPoint(ПолучитьПозициюВозврата());
         времяТекущегоВозврата = 0f;
@@ -974,7 +769,6 @@ public class Удочка : MonoBehaviour
     // после завершения улова поплавок должен гарантированно оказаться у удочки.
     public void ВосстановитьНачальноеПоложениеПоплавка()
     {
-        СброситьДиагностикуЗастыванияПоплавка();
         заряжается = false;
         возвратАктивен = false;
         времяТекущегоВозврата = 0f;
@@ -1326,7 +1120,6 @@ public class Удочка : MonoBehaviour
     // завершить движение за отведённое время, фиксируем поплавок в точке возврата.
     public void ПринудительноЗавершитьВозврат()
     {
-        СброситьДиагностикуЗастыванияПоплавка();
        
         Vector3 позицияВозврата = ПолучитьПозициюВозврата();
         if (поплавокTransform != null)
@@ -1355,7 +1148,6 @@ public class Удочка : MonoBehaviour
 
     void СброситьДоДефолтных()
     {
-        СброситьДиагностикуЗастыванияПоплавка();
         // Сбрасываем параметры броска
         текущаяСила = минимальнаяСилаБроска;
         заброшено = false;
