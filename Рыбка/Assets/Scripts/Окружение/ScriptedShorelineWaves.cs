@@ -34,7 +34,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [FormerlySerializedAs("shorelineClipOffset")] private float порогОбрезкиПоВысоте = 0.04f;
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
     [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
-    [SerializeField, Range(10, 60), Tooltip("Сколько раз в секунду пересчитывается поверхность воды. Выше значение — плавнее движение, но больше нагрузка.")]
 
     [Header("Шторм во время дождя")]
     [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
