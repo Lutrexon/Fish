@@ -72,6 +72,12 @@ public class Удочка : MonoBehaviour
     public float чувствительностьКДвижению = 0.5f;
     private Vector3 предыдущаяПозицияTip;
 
+    [Header("Коррекция прицеливания заброса (не влияет на положение поплавка у удочки)")]
+    public bool использоватьЦентрЭкранаДляЗаброса = true;
+    [Min(1f)] public float дистанцияПрицеливанияЗаброса = 50f;
+    [Range(-0.2f, 0.2f)] public float коррекцияПрицеливанияПоГоризонтали = 0f;
+    [Range(-0.2f, 0.2f)] public float коррекцияПрицеливанияПоВертикали = 0f;
+
     [Header("Доп. смещения")]
     public float смещениеВлево = 0.3f;       // по X влево
     public float смещениеВправо = 0f;        // по X вправо
@@ -319,19 +325,8 @@ public class Удочка : MonoBehaviour
         поплавокTransform.position = старт;
         Physics.SyncTransforms();
 
-        // Направление броска (камера или tipPoint)
-        Vector3 направление = (playerCamera != null ? playerCamera.transform.forward : tipPoint.forward).normalized;
-
-        // Проекция на XZ для ориентации в горизонтальной плоскости
-        Vector3 направлениеXZ = new Vector3(направление.x, 0f, направление.z).normalized;
-
-
-
-        // Заброс направляем строго по горизонтальному направлению центра камеры.
-        // Смещения удочки не должны уводить точку приводнения вправо или влево.
-
-
-
+        // Направление будет рассчитано ниже после определения дальности заброса.
+        Vector3 направлениеXZ = Vector3.zero;
 
         // Мощность нормализуется один раз для этого полёта.
         float норм = Mathf.InverseLerp(минимальнаяСилаБроска, максимальнаяСилаБроска, текущаяСила);
@@ -350,10 +345,30 @@ public class Удочка : MonoBehaviour
             максимальнаяВысотаБроска,
             мощностьТекущегоПолёта);
 
-        // Направление движения только по горизонтали: наклон камеры не должен
-        // сам по себе задирать поплавок в небо.
+        // Заброс наводится из центра экрана. Так как поплавок стартует у tipPoint,
+        // направление строится ОТ стартовой точки К лучу камеры: это компенсирует
+        // боковое положение удочки/руки и не использует смещения поплавка у удочки.
+        if (использоватьЦентрЭкранаДляЗаброса && playerCamera != null)
+        {
+            float viewportX = 0.5f + коррекцияПрицеливанияПоГоризонтали;
+            float viewportY = 0.5f + коррекцияПрицеливанияПоВертикали;
+            Ray aimRay = playerCamera.ViewportPointToRay(new Vector3(viewportX, viewportY, 0f));
+            Vector3 aimPoint = aimRay.GetPoint(Mathf.Max(1f, дистанцияПрицеливанияЗаброса));
+            Vector3 toAimPoint = aimPoint - старт;
+            направлениеXZ = new Vector3(toAimPoint.x, 0f, toAimPoint.z).normalized;
+        }
+        else
+        {
+            Vector3 направление = (playerCamera != null ? playerCamera.transform.forward : tipPoint.forward).normalized;
+            направлениеXZ = new Vector3(направление.x, 0f, направление.z).normalized;
+        }
+
+        // Резервное направление, если камера смотрит почти вертикально
+        // или центр экрана совпал со стартовой точкой по горизонтали.
         if (направлениеXZ.sqrMagnitude < 0.001f)
-            направлениеXZ = new Vector3(tipPoint.forward.x, 0f, tipPoint.forward.z).normalized;
+            направлениеXZ = new Vector3(playerCamera != null ? playerCamera.transform.forward.x : tipPoint.forward.x,
+                                       0f,
+                                       playerCamera != null ? playerCamera.transform.forward.z : tipPoint.forward.z).normalized;
         if (направлениеXZ.sqrMagnitude < 0.001f)
             направлениеXZ = Vector3.forward;
 
