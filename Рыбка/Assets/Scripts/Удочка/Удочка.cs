@@ -109,7 +109,7 @@ public class Удочка : MonoBehaviour
     private Vector3 позицияНачалаВозврата;
     private Vector3 смещениеВозвратаВЛокальныхКоординатахTip;
     private float времяТекущегоВозврата;
-    private const float ДлительностьПлавногоВозврата = 0.45f;
+    private const float ДлительностьПлавногоВозврата = 0.35f;
 
     [Header("Доп. смещения")]
     public float смещениеВлево = 0.3f;       // по X влево
