@@ -290,8 +290,12 @@ public class Удочка : MonoBehaviour
         ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗабросилиУдочку", transform.position);
         прогибЛески = 0.2f;
 
-        // Начальная позиция поплавка
+        // Начальная позиция поплавка. Важно переместить сам Rigidbody
+        // в эту точку: одной лишь передачи start в расчёт траектории недостаточно.
         Vector3 старт = tipPoint.position + Vector3.up * (высотаБроска + смещениеВверх);
+        поплавокRb.position = старт;
+        поплавокTransform.position = старт;
+        Physics.SyncTransforms();
 
         // Направление броска (камера или tipPoint)
         Vector3 направление = (playerCamera != null ? playerCamera.transform.forward : tipPoint.forward).normalized;
@@ -325,7 +329,7 @@ public class Удочка : MonoBehaviour
 
         float вертикальныйБуст = Mathf.Lerp(1f, 3f, (текущаяСила - минимальнаяСилаБроска) / (максимальнаяСилаБроска - минимальнаяСилаБроска));
 
-        Vector3 force = playerCamera.transform.forward * текущаяСила
+        Vector3 force = направление * текущаяСила
                       + Vector3.up * вертикальныйБуст;
 
         поплавокRb.AddForce(force, ForceMode.Impulse);
@@ -553,10 +557,8 @@ public class Удочка : MonoBehaviour
             столкнулсяСЗемлей = true;
     }
 
-    void OnBecameVisible()
-{
-    СброситьДоДефолтных();
-}
+    // Не сбрасываем состояние поплавка при попадании Renderer в кадр.
+    // OnBecameVisible вызывается камерой и не должен влиять на физику рыбалки.
     void OnEnable()
     {
         прогибЛески = 0f;
