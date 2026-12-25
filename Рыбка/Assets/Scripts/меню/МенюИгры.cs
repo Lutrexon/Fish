@@ -13,6 +13,11 @@ public class МенюИгры : MonoBehaviour
     public АдаптерДляАктивированногоПредмета адаптер;
     public bool Переключатель;
     public GameObject Чары;
+
+    public void Start()
+    {
+        ВосстановитьУправлениеПослеEscape();
+    }
     void Update()
     {
         if (ЛучМагазина.EscapeЗанят)
