@@ -231,8 +231,9 @@ public class Poplavok : MonoBehaviour
 
         // Горизонтальное притягивание к берегу работает и без системы волн.
         // Отсутствие ScriptedShorelineWaves больше не блокирует движение.
+        float высотаВоды = 0f;
         bool поверхностьНайдена = источникВолн != null &&
-            источникВолн.TryGetSurfaceHeight(новаяПозиция, out float высотаВоды);
+            источникВолн.TryGetSurfaceHeight(новаяПозиция, out высотаВоды);
 
         if (поверхностьНайдена)
         {
