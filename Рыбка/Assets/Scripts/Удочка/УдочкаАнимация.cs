@@ -19,16 +19,45 @@ public class УдочкаАнимация : MonoBehaviour
     public float задержкаБроска = 0.5f;
     public float задержкаПодсекания = 0.4f;
     private bool подсечено = false;
+    private int диагностическийНомерКорутиныЗаброса;
 
     public Пульс пульс;
 
     public IEnumerator ЗабросСЗадержкой()
     {
+        int диагностическийНомер = ++диагностическийНомерКорутиныЗаброса;
+        Debug.Log(
+            $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] СТАРТ. " +
+            $"Анимация={name} (ID={GetInstanceID()}), " +
+            $"Удочка={(удочка != null ? удочка.name + " (ID=" + удочка.GetInstanceID() + ")" : "NULL")}, " +
+            $"активна={gameObject.activeInHierarchy}, задержка={задержкаБроска:F3} с",
+            this);
+
+        if (удочка == null)
+        {
+            Debug.LogError(
+                $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] ОТМЕНА: ссылка на Удочка == NULL.",
+                this);
+            yield break;
+        }
+
         if (animator != null && !string.IsNullOrEmpty(имяАнимацииБроска))
             animator.Play(имяАнимацииБроска);
 
         yield return new WaitForSeconds(задержкаБроска);
+
+        Debug.Log(
+            $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] ЗАДЕРЖКА ЗАВЕРШЕНА. " +
+            $"Вызываю Удочка.Заброс(). Удочка={удочка.name} (ID={удочка.GetInstanceID()}), " +
+            $"активна={удочка.gameObject.activeInHierarchy}, enabled={удочка.enabled}, " +
+            $"поплавокTransform={(удочка.поплавокTransform != null ? удочка.поплавокTransform.name + " (ID=" + удочка.поплавокTransform.GetInstanceID() + ")" : "NULL")}",
+            this);
+
         удочка.Заброс();
+
+        Debug.Log(
+            $"[УдочкаАнимация][Корутина заброса #{диагностическийНомер}] Удочка.Заброс() ЗАВЕРШИЛСЯ.",
+            this);
     }
     public void Стойка()
     {
