@@ -253,23 +253,42 @@ public class Удочка : MonoBehaviour
 
     public void Заброс()
     {
-
+        // Перед новым забросом гарантированно завершаем состояние возврата
+        // и очищаем физику/состояние воды от предыдущего цикла.
         возвратАктивен = false;
+
+        if (поплавокRb == null)
+        {
+            if (поплавокTransform == null)
+            {
+                var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
+                поплавокTransform = obj.transform;
+            }
+
+            поплавокRb = поплавокTransform.GetComponent<Rigidbody>();
+        }
+
+        if (поплавокRb == null)
+        {
+            Debug.LogError("[Удочка] Невозможно выполнить заброс: у поплавка отсутствует Rigidbody.", this);
+            return;
+        }
+
+        if (поплавок == null)
+            поплавок = поплавокTransform.GetComponent<Poplavok>();
+
+        if (поплавок != null)
+            поплавок.СброситьСостояниеЛовли();
+
+        поплавокRb.velocity = Vector3.zero;
+        поплавокRb.angularVelocity = Vector3.zero;
         поплавокRb.isKinematic = false;
         поплавокRb.useGravity = true;
+        столкнулсяСЗемлей = false;
+        заброшено = false;
 
         ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗабросилиУдочку", transform.position);
         прогибЛески = 0.2f;
-       
-        if (поплавокRb == null)
-        {
-            var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
-            поплавокTransform = obj.transform;
-            поплавокRb = obj.GetComponent<Rigidbody>();
-        }
-
-        поплавокRb.isKinematic = false;
-        поплавокRb.useGravity = true;
 
         // Начальная позиция поплавка
         Vector3 старт = tipPoint.position + Vector3.up * (высотаБроска + смещениеВверх);
@@ -371,12 +390,13 @@ public class Удочка : MonoBehaviour
 
     private Vector3 ПолучитьПозициюВозврата()
     {
-        ВосстановитьНачальноеПоложениеПоплавка();
+        // Чистый расчёт позиции: этот метод вызывается из восстановления,
+        // поэтому здесь нельзя повторно вызывать ВосстановитьНачальноеПоложениеПоплавка().
         return tipPoint.position
              - tipPoint.forward * минимальнаяДлинаЛески
              - tipPoint.right * смещениеВлево
              + tipPoint.right * смещениеВправо
-             + Vector3.up * смещениеВверх
+             + Vector3.up * минимальнаяВысотаБроска
              + tipPoint.forward * смещениеВперед;
     }
 
