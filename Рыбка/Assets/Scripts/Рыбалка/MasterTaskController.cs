@@ -17,12 +17,7 @@ public class MasterTaskController : MonoBehaviour
 
     public void СброситьАнимацииСлайдеров()
     {
-        StopCoroutine("АнимироватьПредслайдер");
-        StopCoroutine("АнимироватьПоплавок");
-        StopCoroutine("АнимироватьПредслайдер2");
-        StopCoroutine("АнимироватьПоплавок2");
-        StopCoroutine("АнимироватьШтрафПредслайдер");
-        StopCoroutine("АнимироватьШтрафПредслайдер2");
+        StopAllCoroutines();
 
         идетШтраф = false;
         if (расчет != null)
