@@ -189,7 +189,7 @@ public class Удочка : MonoBehaviour
                 Vector3 offsetToCenter = centerPoint - поплавокRb.position;
                 offsetToCenter -= cameraForward * Vector3.Dot(offsetToCenter, cameraForward);
 
-                Vector3 lateralVelocity = poplavokRb.velocity;
+                Vector3 lateralVelocity = поплавокRb.velocity;
                 lateralVelocity -= cameraForward * Vector3.Dot(lateralVelocity, cameraForward);
 
                 Vector3 correctionAcceleration = offsetToCenter * силаКоррекцииКЦентруКамеры
