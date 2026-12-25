@@ -344,15 +344,42 @@ public class Удочка : MonoBehaviour
             максимальнаяВысотаБроска,
             мощностьТекущегоПолёта);
 
-        // Берём само направление луча камеры, а не вектор от поплавка к
-        // условной точке на фиксированной дистанции. Поэтому боковая коррекция
-        // задаёт один и тот же угол при минимальной, средней и максимальной силе.
+        // Для каждой дальности находим пересечение центрального луча камеры
+        // с горизонтальной окружностью радиуса «дистанция» вокруг старта поплавка.
+        // Так учитывается боковое смещение между камерой и кончиком удочки:
+        // короткий и длинный забросы попадают на центральную линию экрана.
         if (использоватьЦентрЭкранаДляЗаброса && playerCamera != null)
         {
             float viewportX = 0.5f + коррекцияПрицеливанияПоГоризонтали;
             float viewportY = 0.5f + коррекцияПрицеливанияПоВертикали;
             Ray aimRay = playerCamera.ViewportPointToRay(new Vector3(viewportX, viewportY, 0f));
-            направлениеXZ = new Vector3(aimRay.direction.x, 0f, aimRay.direction.z).normalized;
+
+            Vector3 rayOriginXZ = new Vector3(aimRay.origin.x - старт.x, 0f, aimRay.origin.z - старт.z);
+            Vector3 rayDirectionXZ = new Vector3(aimRay.direction.x, 0f, aimRay.direction.z);
+            float rayLengthXZ = rayDirectionXZ.magnitude;
+
+            if (rayLengthXZ > 0.0001f)
+            {
+                rayDirectionXZ /= rayLengthXZ;
+                float b = Vector3.Dot(rayOriginXZ, rayDirectionXZ);
+                float c = rayOriginXZ.sqrMagnitude - дистанция * дистанция;
+                float discriminant = b * b - c;
+
+                if (discriminant >= 0f)
+                {
+                    float root = Mathf.Sqrt(discriminant);
+                    float tNear = -b - root;
+                    float tFar = -b + root;
+                    float rayDistance = tFar > 0f ? tFar : tNear;
+
+                    if (rayDistance > 0f)
+                    {
+                        Vector3 targetOnCenterRay = aimRay.origin + aimRay.direction * (rayDistance / rayLengthXZ);
+                        Vector3 targetDirection = new Vector3(targetOnCenterRay.x - старт.x, 0f, targetOnCenterRay.z - старт.z);
+                        направлениеXZ = targetDirection.normalized;
+                    }
+                }
+            }
         }
         else
         {
