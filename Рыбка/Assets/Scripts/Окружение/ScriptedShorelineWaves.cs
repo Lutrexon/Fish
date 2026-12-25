@@ -34,7 +34,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [FormerlySerializedAs("shorelineClipOffset")] private float порогОбрезкиПоВысоте = 0.04f;
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
     [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
-
     [Header("Шторм во время дождя")]
     [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
     private float множительВысотыШторма = 1.8f;
@@ -63,6 +62,12 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private Mesh waveMesh;
     private Vector3[] vertices;
     private Vector3[] normals;
+    // Physics snapshots let the rendered water surface interpolate in sync
+    // with RigidbodyInterpolation between fixed physics steps.
+    private Vector3[] previousVertices;
+    private Vector3[] previousNormals;
+    private Vector3[] renderVertices;
+    private Vector3[] renderNormals;
     private Vector2[] uvs;
     private Vector2[] worldXZ;
     private bool[] landMask;
@@ -146,6 +151,10 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
         vertices = new Vector3[vertexCount];
         normals = new Vector3[vertexCount];
+        previousVertices = new Vector3[vertexCount];
+        previousNormals = new Vector3[vertexCount];
+        renderVertices = new Vector3[vertexCount];
+        renderNormals = new Vector3[vertexCount];
         uvs = new Vector2[vertexCount];
         worldXZ = new Vector2[vertexCount];
         landMask = new bool[vertexCount];
@@ -174,6 +183,12 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
                 landMask[index] = IsDryLand(world.x, world.z, terrainPosition, terrainScale, terrainSize, terrainData);
             }
         }
+
+        // A rebuilt surface starts with identical previous/current states.
+        Array.Copy(vertices, previousVertices, vertexCount);
+        Array.Copy(normals, previousNormals, vertexCount);
+        Array.Copy(vertices, renderVertices, vertexCount);
+        Array.Copy(normals, renderNormals, vertexCount);
 
         BuildDistanceField(resolution);
         for (int i = 0; i < vertexCount; i++)
@@ -312,7 +327,8 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
     /// <summary>
     /// Вычисляет высоту волн непосредственно в мировой точке XZ.
-    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка.
+    /// Использует тот же спектр, фазу и затухание у берега, что и визуальная сетка,
+    /// но не зависит от частоты обновления Mesh (30 Гц по умолчанию).
     /// </summary>
     /// <summary>
     /// Возвращает ближайшую к мировой точке XZ ячейку суши на той же маске,
@@ -412,27 +428,28 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         целеваяИнтенсивностьШторма = активен ? 1f : 0f;
     }
 
-    // Сетка и поплавок обновляются в одном отображаемом кадре.
-    // Poplavok имеет DefaultExecutionOrder(10000), поэтому его LateUpdate
-    // выполняется после этого метода и получает ту же фазу волны, что видит камера.
-    private void LateUpdate()
+    // Вся симуляция волн работает в физическом времени.
+    // Poplavok имеет DefaultExecutionOrder(10000), поэтому его FixedUpdate
+    // считывает поверхность уже после обновления сетки и времени волн.
+    // Это исключает ситуацию, когда несколько физических шагов подряд
+    // используют одно и то же время волн из Update.
+    private void FixedUpdate()
     {
         if (!initialized || waveMesh == null) return;
 
-        // Шторм плавно усиливает текущий спектр и возвращает его к базовым значениям.
         интенсивностьШторма = Mathf.SmoothDamp(
             интенсивностьШторма,
             целеваяИнтенсивностьШторма,
             ref скоростьСглаживанияШторма,
             Mathf.Max(0.1f, времяПереходаШторма),
             Mathf.Infinity,
-            Time.deltaTime);
+            Time.fixedDeltaTime);
 
         float множительСкорости = Mathf.Lerp(1f, Mathf.Max(1f, множительСкоростиШторма), интенсивностьШторма);
         float множительВысоты = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
-        времяВолн += Time.deltaTime * множительСкорости;
+        времяВолн += Time.fixedDeltaTime * множительСкорости;
 
-        // Inspector edits during Play rebuild the shoreline once, not every frame.
+        // Проверяем настройки берега в каждом физическом цикле.
         if (!Mathf.Approximately(builtGap, смещениеВодыОтБерега) ||
             !Mathf.Approximately(builtFade, дальностьЗатуханияВолн) ||
             !Mathf.Approximately(builtClip, порогОбрезкиПоВысоте) ||
@@ -442,9 +459,12 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             return;
         }
 
-
-        // Поверхность пересчитывается каждый отображаемый кадр без throttling.
+        // Preserve the last physics state before calculating the next one.
+        // LateUpdate blends these snapshots for smooth rendering.
         int count = vertices.Length;
+        Array.Copy(vertices, previousVertices, count);
+        Array.Copy(normals, previousNormals, count);
+
         for (int i = 0; i < count; i++)
         {
             if (distanceToLand[i] < смещениеВодыОтБерега) continue;
@@ -475,8 +495,37 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
                 -slopeZ * shore * localZScale / localHeightScale).normalized;
         }
 
-        waveMesh.vertices = vertices;
-        waveMesh.normals = normals;
+    }
+
+    // RigidbodyInterpolation renders a body between its previous and current
+    // physics poses. Blend the water mesh with the same factor so the bobber
+    // does not move smoothly over a surface that changes in visible steps.
+    private void LateUpdate()
+    {
+        if (!initialized || waveMesh == null ||
+            previousVertices == null || vertices == null ||
+            previousNormals == null || normals == null)
+            return;
+
+        float alpha = Time.fixedDeltaTime > 0.000001f
+            ? Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime)
+            : 1f;
+
+        int count = vertices.Length;
+        for (int i = 0; i < count; i++)
+        {
+            renderVertices[i] = Vector3.LerpUnclamped(
+                previousVertices[i], vertices[i], alpha);
+
+            Vector3 normal = Vector3.LerpUnclamped(
+                previousNormals[i], normals[i], alpha);
+            renderNormals[i] = normal.sqrMagnitude > 0.000001f
+                ? normal.normalized
+                : Vector3.up;
+        }
+
+        waveMesh.vertices = renderVertices;
+        waveMesh.normals = renderNormals;
     }
 
     private void OnDestroy()
