@@ -89,6 +89,45 @@ public class СистемаМастера : MonoBehaviour
         ОбрабатыватьЗадание();
     }
 
+    /// <summary>
+    /// Останавливает весь цикл заданий, включая корутины компонентов мини-игры.
+    /// </summary>
+    public void ОстановитьВсеЗадания()
+    {
+        активна = false;
+        StopAllCoroutines();
+
+        if (masterTask != null)
+            masterTask.СброситьАнимацииСлайдеров();
+
+        if (таскП != null)
+        {
+            таскП.StopAllCoroutines();
+            таскП.сделаноПрыжков = 0;
+        }
+
+        if (таскВытягивания != null)
+        {
+            таскВытягивания.StopAllCoroutines();
+            таскВытягивания.СброситьСтартовыеУглы();
+        }
+
+        if (направления != null)
+            направления.StopAllCoroutines();
+
+        if (анимация != null)
+            анимация.StopAllCoroutines();
+
+        if (стрелки != null)
+            стрелки.StopAllCoroutines();
+
+        прогрессЗадания = 0f;
+        таймерПотериДействия = 0f;
+        таймерЗадания = 0f;
+        таймерКулада = 0f;
+    }
+
+
     public void НачатьЛовить(List<float> веса, List<float> цены)
     {
         полученныеВесы = веса;
