@@ -164,6 +164,12 @@ public class Poplavok : MonoBehaviour
 
     }
 
+    void LateUpdate()
+    {
+        if (удочкаСсылка != null)
+            удочкаСсылка.ДиагностироватьЗастываниеПоплавка(Time.unscaledDeltaTime);
+    }
+
     void FixedUpdate()
     {
         // И поправка полёта, и следование за водой изменяют Rigidbody.
