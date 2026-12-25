@@ -74,7 +74,6 @@ public class Удочка : MonoBehaviour
 
     [Header("Коррекция прицеливания заброса (не влияет на положение поплавка у удочки)")]
     public bool использоватьЦентрЭкранаДляЗаброса = true;
-    [Min(1f)] public float дистанцияПрицеливанияЗаброса = 50f;
     [Range(-0.2f, 0.2f)] public float коррекцияПрицеливанияПоГоризонтали = 0f;
     [Range(-0.2f, 0.2f)] public float коррекцияПрицеливанияПоВертикали = 0f;
 
@@ -345,17 +344,15 @@ public class Удочка : MonoBehaviour
             максимальнаяВысотаБроска,
             мощностьТекущегоПолёта);
 
-        // Заброс наводится из центра экрана. Так как поплавок стартует у tipPoint,
-        // направление строится ОТ стартовой точки К лучу камеры: это компенсирует
-        // боковое положение удочки/руки и не использует смещения поплавка у удочки.
+        // Берём само направление луча камеры, а не вектор от поплавка к
+        // условной точке на фиксированной дистанции. Поэтому боковая коррекция
+        // задаёт один и тот же угол при минимальной, средней и максимальной силе.
         if (использоватьЦентрЭкранаДляЗаброса && playerCamera != null)
         {
             float viewportX = 0.5f + коррекцияПрицеливанияПоГоризонтали;
             float viewportY = 0.5f + коррекцияПрицеливанияПоВертикали;
             Ray aimRay = playerCamera.ViewportPointToRay(new Vector3(viewportX, viewportY, 0f));
-            Vector3 aimPoint = aimRay.GetPoint(Mathf.Max(1f, дистанцияПрицеливанияЗаброса));
-            Vector3 toAimPoint = aimPoint - старт;
-            направлениеXZ = new Vector3(toAimPoint.x, 0f, toAimPoint.z).normalized;
+            направлениеXZ = new Vector3(aimRay.direction.x, 0f, aimRay.direction.z).normalized;
         }
         else
         {
