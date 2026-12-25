@@ -360,6 +360,8 @@ public class Poplavok : MonoBehaviour
         if (other.CompareTag("Пол"))
         {
             находитсяНаВоде = false;
+            if (удочкаСсылка != null)
+                удочкаСсылка.столкнулсяСЗемлей = true;
             скоростьПоВертикали = 0f;
          
             

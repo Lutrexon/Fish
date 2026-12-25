@@ -305,7 +305,7 @@ public class Удочка : MonoBehaviour
             return;
         }
 
-        if (!заброшено && !столкнулсяСЗемлей)
+        if (!заброшено)
         {
             СледоватьЗаУдочкой();
             ОбновитьЛеску();
@@ -394,6 +394,7 @@ public class Удочка : MonoBehaviour
         поплавокRb.angularVelocity = Vector3.zero;
         поплавокRb.isKinematic = false;
         поплавокRb.useGravity = true;
+        поплавокRb.interpolation = RigidbodyInterpolation.Interpolate;
         столкнулсяСЗемлей = false;
         заброшено = false;
 
@@ -730,12 +731,6 @@ public class Удочка : MonoBehaviour
         нитка.positionCount = 2;
         нитка.SetPosition(0, tipPoint.position);
         нитка.SetPosition(1, hookPoint != null ? hookPoint.position : поплавокTransform.position);
-    }
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (collision.gameObject.CompareTag("Ground"))
-            столкнулсяСЗемлей = true;
     }
 
     // Не сбрасываем состояние поплавка при попадании Renderer в кадр.
