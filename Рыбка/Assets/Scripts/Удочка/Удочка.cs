@@ -112,6 +112,11 @@ public class Удочка : MonoBehaviour
         поплавокRb = obj.GetComponent<Rigidbody>();
         поплавок = obj.GetComponent<Poplavok>();
 
+        // Poplavok создаётся без родителя, поэтому Awake не может надёжно
+        // определить владельца. Передаём ему точные ссылки сразу после Instantiate.
+        if (поплавок != null && поплавокRb != null)
+            поплавок.Инициализировать(this, поплавокRb);
+
         // Если хочешь, можно создать пустой хукпоинт вручную, если нет в префабе
         if (hookPoint == null)
         {
@@ -288,6 +293,7 @@ public class Удочка : MonoBehaviour
             {
                 var obj = Instantiate(поплавокPrefab, tipPoint.position, Quaternion.identity);
                 поплавокTransform = obj.transform;
+                поплавок = obj.GetComponent<Poplavok>();
             }
 
             поплавокRb = поплавокTransform.GetComponent<Rigidbody>();
@@ -302,8 +308,13 @@ public class Удочка : MonoBehaviour
         if (поплавок == null)
             поплавок = поплавокTransform.GetComponent<Poplavok>();
 
+        // На каждом забросе синхронизируем ссылки: коррекция обязана менять
+        // ровно тот Rigidbody, скорость и состояние которого задаёт Удочка.
         if (поплавок != null)
+        {
+            поплавок.Инициализировать(this, поплавокRb);
             поплавок.СброситьСостояниеЛовли();
+        }
 
         поплавокRb.velocity = Vector3.zero;
         поплавокRb.angularVelocity = Vector3.zero;
