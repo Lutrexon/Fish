@@ -34,9 +34,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     [FormerlySerializedAs("shorelineClipOffset")] private float порогОбрезкиПоВысоте = 0.04f;
     [Tooltip("Положительное значение отодвигает воду от берега. Отрицательное заводит воду под край суши. Метры; диапазон от -10 до 10. Изменение во время Play перестраивает край воды.")]
     [SerializeField, Range(-10f, 10f)] [FormerlySerializedAs("shorelineWaterGap")] private float смещениеВодыОтБерега = 1.5f;
-    [SerializeField, Range(10, 60), Tooltip("Сколько раз в секунду пересчитывается поверхность воды. Выше значение — плавнее движение, но больше нагрузка.")]
-    [FormerlySerializedAs("updatesPerSecond")] private int частотаОбновленияВолн = 30;
-
     [Header("Шторм во время дождя")]
     [SerializeField, Min(1f), Tooltip("Во сколько раз увеличивается высота базового спектра во время дождя. 1.8 = на 80% выше.")]
     private float множительВысотыШторма = 1.8f;
@@ -78,7 +75,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private float localHeightScale;
     private float localXScale;
     private float localZScale;
-    private float nextWaveUpdate;
     private float времяВолн;
     private float builtGap = float.NaN;
     private float builtFade = float.NaN;
@@ -245,7 +241,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         builtFade = дальностьЗатуханияВолн;
         builtClip = порогОбрезкиПоВысоте;
         builtResolution = детализацияСетки;
-        nextWaveUpdate = 0f;
     }
 
     private bool IsDryLand(float worldX, float worldZ, Vector3 terrainPosition,
@@ -417,24 +412,28 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         целеваяИнтенсивностьШторма = активен ? 1f : 0f;
     }
 
-    private void Update()
+    // Вся симуляция волн работает в физическом времени.
+    // Poplavok имеет DefaultExecutionOrder(10000), поэтому его FixedUpdate
+    // считывает поверхность уже после обновления сетки и времени волн.
+    // Это исключает ситуацию, когда несколько физических шагов подряд
+    // используют одно и то же время волн из Update.
+    private void FixedUpdate()
     {
         if (!initialized || waveMesh == null) return;
 
-        // Шторм плавно усиливает текущий спектр и возвращает его к базовым значениям.
         интенсивностьШторма = Mathf.SmoothDamp(
             интенсивностьШторма,
             целеваяИнтенсивностьШторма,
             ref скоростьСглаживанияШторма,
             Mathf.Max(0.1f, времяПереходаШторма),
             Mathf.Infinity,
-            Time.deltaTime);
+            Time.fixedDeltaTime);
 
         float множительСкорости = Mathf.Lerp(1f, Mathf.Max(1f, множительСкоростиШторма), интенсивностьШторма);
         float множительВысоты = Mathf.Lerp(1f, Mathf.Max(1f, множительВысотыШторма), интенсивностьШторма);
-        времяВолн += Time.deltaTime * множительСкорости;
+        времяВолн += Time.fixedDeltaTime * множительСкорости;
 
-        // Inspector edits during Play rebuild the shoreline once, not every frame.
+        // Проверяем настройки берега в каждом физическом цикле.
         if (!Mathf.Approximately(builtGap, смещениеВодыОтБерега) ||
             !Mathf.Approximately(builtFade, дальностьЗатуханияВолн) ||
             !Mathf.Approximately(builtClip, порогОбрезкиПоВысоте) ||
@@ -444,10 +443,8 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
             return;
         }
 
-        float interval = 1f / Mathf.Clamp(частотаОбновленияВолн, 10, 60);
-        if (Time.time < nextWaveUpdate) return;
-        nextWaveUpdate = Time.time + interval;
-
+        // Не ограничиваем обновление сетки отдельными 30 Гц:
+        // поверхность пересчитывается на каждом физическом шаге.
         int count = vertices.Length;
         for (int i = 0; i < count; i++)
         {
