@@ -138,6 +138,17 @@ public class Удочка : MonoBehaviour
         предыдущаяПозицияTip = tipPoint.position;
     }
 
+    void FixedUpdate()
+    {
+        // Дополнительная гравитация включается только после вершины дуги.
+        // Чем выше была набрана мощность/высота, тем сильнее ускорение при падении.
+        if (заброшено && поплавокRb != null && !поплавокRb.isKinematic && поплавокRb.velocity.y < 0f)
+        {
+            float усилениеНаСпуске = Mathf.Lerp(0f, усилениеГравитации, мощностьТекущегоПолёта);
+            поплавокRb.AddForce(Vector3.down * усилениеНаСпуске, ForceMode.Acceleration);
+        }
+    }
+
     void Update()
     {
       
@@ -233,13 +244,6 @@ public class Удочка : MonoBehaviour
             ОбновитьПростуюЛеску();
             return;
         }
-        // Дополнительная гравитация включается только после вершины дуги.
-        // Чем выше была набрана мощность/высота, тем сильнее ускорение при падении.
-        if (заброшено && поплавокRb != null && !поплавокRb.isKinematic && поплавокRb.velocity.y < 0f)
-        {
-            float усилениеНаСпуске = Mathf.Lerp(0f, усилениеГравитации, мощностьТекущегоПолёта);
-            поплавокRb.AddForce(Vector3.down * усилениеНаСпуске, ForceMode.Acceleration);
-        }
         // Плавное возвращение поплавка
         if (!заброшено)
             СледоватьЗаУдочкой();
@@ -315,7 +319,6 @@ public class Удочка : MonoBehaviour
 
         Vector3 rightOffset = tipPoint.right * (смещениеВправо - смещениеВлево);
         Vector3 forwardOffset = tipPoint.forward * смещениеВперед;
-        Vector3 upOffset = Vector3.up * смещениеВверх;
 
 
 
