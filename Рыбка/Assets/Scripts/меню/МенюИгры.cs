@@ -82,9 +82,16 @@ public class МенюИгры : MonoBehaviour
     // Вызывается также кнопкой OK после закрытия окна улова.
     public void ВосстановитьУправлениеПослеEscape()
     {
-       
-
+        Time.timeScale = 1f;
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
         ИгрокКамера.блокировкаВращенияПослеEscape = false;
+        УправлениеПоплавком менеджерПоплавка = FindObjectOfType<УправлениеПоплавком>();
+
+        if (менеджерПоплавка != null && менеджерПоплавка.БлокироватьРучнойВозврат)
+            return;
+
+ 
 
         if (стоп != null)
         {
@@ -96,9 +103,6 @@ public class МенюИгры : MonoBehaviour
            
         }
 
-        Time.timeScale = 1f;
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
 
        
 
