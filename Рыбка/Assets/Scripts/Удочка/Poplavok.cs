@@ -45,10 +45,6 @@ public class Poplavok : MonoBehaviour
     private Vector3 позицияКамерыПриЗабросе;
     private Vector3 вправоКамерыПриЗабросе;
     private Quaternion поворотКамерыПриЗабросе;
-    private float fovКамерыПриЗабросе;
-    private float aspectКамерыПриЗабросе;
-    private float orthographicSizeПриЗабросе;
-    private bool камераОртографическаяПриЗабросе;
 
 
 
@@ -188,10 +184,6 @@ public class Poplavok : MonoBehaviour
                 позицияКамерыПриЗабросе = камераЗаброса.transform.position;
                 поворотКамерыПриЗабросе = камераЗаброса.transform.rotation;
                 вправоКамерыПриЗабросе = камераЗаброса.transform.right;
-                fovКамерыПриЗабросе = камераЗаброса.fieldOfView;
-                aspectКамерыПриЗабросе = камераЗаброса.aspect;
-                orthographicSizeПриЗабросе = камераЗаброса.orthographicSize;
-                камераОртографическаяПриЗабросе = камераЗаброса.orthographic;
             }
             былЗапущенПолёт = true;
         }
