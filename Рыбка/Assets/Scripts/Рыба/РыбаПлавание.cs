@@ -136,16 +136,19 @@ public class РыбаПлавание : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationY;
 
-        Vector3 направление = transform.position - центрОстрова;
-        направление.y = 0f;
+        Vector3 направлениеОтОстрова = transform.position - центрОстрова;
+        направлениеОтОстрова.y = 0f;
 
-        if (направление.sqrMagnitude > 0.001f)
-        {
-            transform.rotation = Quaternion.LookRotation(направление.normalized, Vector3.up);
-            transform.rotation *= Quaternion.Euler(0f, 0f, 90f);
-        }
+        // Локальная ось Z модели (нос рыбы) направляется строго вниз.
+        // Горизонтальное направление от острова задаёт ориентацию спины/боков рыбы.
+        Vector3 ориентирВверх = направлениеОтОстрова.sqrMagnitude > 0.001f
+            ? направлениеОтОстрова.normalized
+            : Vector3.forward;
 
-        перевернули = true;
+        transform.rotation = Quaternion.LookRotation(Vector3.down, ориентирВверх);
+
+        // Не вращаем весь корпус вокруг Z: это снова укладывало рыбу плашмя.
+        перевернули = false;
         фаза = 0f;
 
         целеваяВысота = искатьДно
