@@ -208,9 +208,9 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
                 Mathf.Lerp(локальныйМинимум.y, локальныйМаксимум.y, (i / детализацияСетки) / (float)(детализацияСетки - 1)),
                 0f));
 
-            float высота = высотаЦентра;
-            if (!волны.TryGetSurfaceHeight(мироваяТочка, out высота) && !центрНаВоде)
-                высота = transform.position.y;
+            float высота;
+            if (!волны.TryGetSurfaceHeight(мироваяТочка, out высота))
+                высота = центрНаВоде ? высотаЦентра : transform.position.y;
 
             мироваяТочка.y = высота + смещениеНадВодой;
             вершины[i] = transform.InverseTransformPoint(мироваяТочка);
