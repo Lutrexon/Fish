@@ -84,7 +84,7 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
 
         // SpriteRenderer остаётся включённым как источник кадров для Animator,
         // но рисует только MeshRenderer, чтобы не было двойного изображения.
-        исходныйСпрайт.enabled = false;
+        исходныйСпрайт.forceRenderingOff = true;
         ОбновитьКадрСпрайта(true);
         сеткаСоздана = true;
     }
@@ -227,7 +227,7 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
     private void OnDestroy()
     {
         if (исходныйСпрайт != null)
-            исходныйСпрайт.enabled = true;
+            исходныйСпрайт.forceRenderingOff = false;
 
         if (фильтр != null && фильтр.sharedMesh == меш)
             фильтр.sharedMesh = null;
