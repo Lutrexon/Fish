@@ -226,7 +226,11 @@ public class Рыба : MonoBehaviour
         "краболовка",
         "Рыба",
         "Предмет",
-        "Враг"
+        "Враг",
+        "Игрок",
+        "Player",
+        "МагазинЛуч",
+        "Untagged"
     };
 
     private static bool ЭтоПоверхностьОстрова(Collider collider)

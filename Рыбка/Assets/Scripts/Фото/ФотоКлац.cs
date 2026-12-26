@@ -171,7 +171,7 @@ public class ФотоКлац : MonoBehaviour
                 continue;
             }
 
-            if (ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Дубинка")))
+            if (ЕстьСлойВИерархии(корень, LayerMask.NameToLayer("Рыба")))
             {
                 СтанЭффектРыбаКраб эффект = корень.GetComponentInChildren<СтанЭффектРыбаКраб>(true);
                 if (эффект != null)
