@@ -11,17 +11,12 @@ public class Волна : MonoBehaviour
     [Header("Точка выброса")]
     public Transform точкаВыброса;
     public СохранениеИгровыхОбъектов объектов;
+    [Header("Остановка у острова")]
+    [Min(0f), Tooltip("На каком расстоянии от поверхности Terrain Collider остановить волну, выбросить предметы и начать погружение.")]
+    public float радиусОстановкиОтОстрова = 2f;
+    private TerrainCollider terrainColliderОстрова;
 
-    [Header("Касание острова")]
-    [Tooltip("Необязательная точка на переднем крае воды. Если не назначена, используется позиция волны.")]
-    public Transform точкаКасанияОстрова;
-    [Min(0f), Tooltip("Насколько близко точка воды должна подойти к поверхности острова, чтобы волна начала погружаться.")]
-    public float допускКасанияОстрова = 0.2f;
-    private Collider colliderОстрова;
-    private bool ожидаетКасанияОстрова;
-
-
-    [Header("Параметры выброса")]
+[Header("Параметры выброса")]
     public float дистанцияПараболы = 5f; // Длина полёта предмета
     public float targetHeight = 2f;      // Высота параболы
     [Header("Угловой разброс")]
@@ -67,6 +62,8 @@ public class Волна : MonoBehaviour
     public float maxVolume = 1f;
     private void Awake()
     {
+        НайтиTerrainColliderОстрова();
+
         if (объектов == null)
         {
             GameObject go = GameObject.Find("Сохранение");
@@ -164,27 +161,44 @@ public class Волна : MonoBehaviour
             return;
         }
 
-        if (остров == null || достиглаОстрова) return;
+        if (достиглаОстрова) return;
 
-        // Триггер у волны может быть больше видимой кромки воды.
-        // После первого пересечения с островом продолжаем движение и ждём,
-        // пока сама контрольная точка воды действительно подойдёт к поверхности.
-        if (ожидаетКасанияОстрова)
+        if (terrainColliderОстрова == null)
+            НайтиTerrainColliderОстрова();
+
+        if (остров == null || terrainColliderОстрова == null)
+            return;
+
+        Vector3 цель = new Vector3(остров.position.x, transform.position.y, остров.position.z);
+        Vector3 направление = цель - transform.position;
+        направление.y = 0f;
+
+        if (направление.sqrMagnitude < 0.0001f)
         {
-            if (colliderОстрова == null)
-            {
-                ожидаетКасанияОстрова = false;
-            }
-            else if (ПроверитьКасаниеОстрова())
+            ЗавершитьПодходКОстрову();
+            return;
+        }
+
+        направление.Normalize();
+
+        // Проверяем фактическую геометрию Terrain Collider перед волной.
+        Ray лучКОстрову = new Ray(transform.position, направление);
+        if (terrainColliderОстрова.Raycast(лучКОстрову, out RaycastHit попадание, Vector3.Distance(transform.position, цель) + 100f))
+        {
+            float безопаснаяДистанция = попадание.distance - радиусОстановкиОтОстрова;
+            if (безопаснаяДистанция <= 0f)
             {
                 ЗавершитьПодходКОстрову();
                 return;
             }
-        }
 
-        Vector3 цель = new Vector3(остров.position.x, высота, остров.position.z);
-        Vector3 направление = (цель - transform.position).normalized;
-        transform.position += направление * скорость * Time.deltaTime;
+            float шаг = Mathf.Min(скорость * Time.deltaTime, безопаснаяДистанция);
+            transform.position += направление * шаг;
+        }
+        else
+        {
+            transform.position += направление * скорость * Time.deltaTime;
+        }
 
         // ====== ВЕРТИКАЛЬ ======
 
@@ -242,41 +256,27 @@ public class Волна : MonoBehaviour
         ОбновитьГромкостьПоДистанции();
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void НайтиTerrainColliderОстрова()
     {
-        if (other.CompareTag("Пол") && !достиглаОстрова && !ожидаетКасанияОстрова)
+        GameObject объектОстрова = GameObject.Find("ОстровГлавный");
+        if (объектОстрова == null)
         {
-            colliderОстрова = other;
-            ожидаетКасанияОстрова = true;
-
-            // Если контрольная точка уже касается поверхности, завершаем сразу.
-            if (ПроверитьКасаниеОстрова())
-                ЗавершитьПодходКОстрову();
+            Debug.LogError("[Волна] Не найден игровой объект 'ОстровГлавный'. Волна не сможет проверить берег.");
+            return;
         }
-    }
 
-    private bool ПроверитьКасаниеОстрова()
-    {
-        if (colliderОстрова == null)
-            return false;
+        terrainColliderОстрова = объектОстрова.GetComponent<TerrainCollider>();
+        if (terrainColliderОстрова == null)
+            terrainColliderОстрова = объектОстрова.GetComponentInChildren<TerrainCollider>();
 
-        // По умолчанию используем уже назначенную точку выброса:
-        // она расположена непосредственно на визуальной волне. При необходимости
-        // можно назначить отдельную точку на её передней кромке.
-        Vector3 точкаВоды = точкаКасанияОстрова != null
-            ? точкаКасанияОстрова.position
-            : точкаВыброса != null
-                ? точкаВыброса.position
-                : transform.position;
+        if (terrainColliderОстрова == null)
+        {
+            Debug.LogError("[Волна] На объекте 'ОстровГлавный' и его дочерних объектах не найден TerrainCollider.");
+            return;
+        }
 
-        Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(точкаВоды);
-
-        // Для касания важна горизонтальная дистанция: высота поверхности
-        // TerrainCollider может отличаться от высоты визуальной воды.
-        точкаВоды.y = 0f;
-        ближайшаяТочка.y = 0f;
-
-        return Vector3.Distance(точкаВоды, ближайшаяТочка) <= допускКасанияОстрова;
+        if (остров == null)
+            остров = объектОстрова.transform;
     }
 
     private void ЗавершитьПодходКОстрову()
