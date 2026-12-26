@@ -59,22 +59,10 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
         визуал = GetComponent<MeshRenderer>();
         if (визуал == null) визуал = gameObject.AddComponent<MeshRenderer>();
 
-        // Для MeshRenderer в URP используем обычный Unlit с прозрачностью.
-        // Если URP-шейдер недоступен, сохраняем исходный материал SpriteRenderer.
-        Shader urpUnlit = Shader.Find("Universal Render Pipeline/Unlit");
-        if (urpUnlit != null)
-        {
-            материал = new Material(urpUnlit);
-            материал.SetFloat("_Surface", 1f);
-            материал.SetFloat("_Blend", 0f);
-            материал.SetFloat("_ZWrite", 0f);
-            материал.SetFloat("_Cull", 0f);
-            материал.SetFloat("_AlphaClip", 0f);
-            материал.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            материал.SetOverrideTag("RenderType", "Transparent");
-            материал.renderQueue = (int)RenderQueue.Transparent;
-        }
-        else if (исходныйСпрайт.sharedMaterial != null)
+        // Используем тот же шейдер, что и исходный SpriteRenderer.
+        // Так MeshRenderer получает корректную альфа-прозрачность PNG-кадров
+        // и не пытается отображать Sprite через другой URP-шейдер.
+        if (исходныйСпрайт.sharedMaterial != null)
         {
             материал = new Material(исходныйСпрайт.sharedMaterial);
         }
@@ -166,6 +154,9 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
             меш.uv = uv;
 
             визуал.GetPropertyBlock(свойстваМатериала);
+            // Обновляем и сам материал, и MaterialPropertyBlock:
+            // это важно для шейдеров SpriteRenderer, которые читают _MainTex.
+            материал.mainTexture = texture;
             свойстваМатериала.SetTexture(MainTex, texture);
             свойстваМатериала.SetTexture(BaseMap, texture);
             свойстваМатериала.SetColor(ColorId, исходныйСпрайт.color);
