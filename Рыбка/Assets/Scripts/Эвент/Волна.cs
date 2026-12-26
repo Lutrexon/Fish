@@ -4,24 +4,35 @@ using UnityEngine;
 
 public class Волна : MonoBehaviour
 {
-    [HideInInspector] public Transform остров; // Назначаем при спавне
-    [HideInInspector] public float скорость;   // Назначаем при спавне
-    [HideInInspector] public float высота;     // Конечная высота
-    [HideInInspector] public bool достиглаОстрова = false; // Флаг
+    [HideInInspector] public Transform остров;
+    [HideInInspector] public float скорость;
+    [HideInInspector] public float высота;
+    [HideInInspector] public bool достиглаОстрова = false;
+
     [Header("Точка выброса")]
     public Transform точкаВыброса;
     public СохранениеИгровыхОбъектов объектов;
+
     [Header("Остановка у острова")]
-    [Min(0f), Tooltip("На каком расстоянии от поверхности Terrain Collider остановить волну, выбросить предметы и начать погружение.")]
+    [Min(0f), Tooltip("Расстояние от фактической границы суши TerrainCollider, на котором волна остановится.")]
     public float радиусОстановкиОтОстрова = 2f;
+    [Min(0f), Tooltip("Сколько секунд волна ждёт после выброса предметов перед погружением.")]
+    public float задержкаПередПогружением = 1.5f;
+
     private TerrainCollider terrainColliderОстрова;
+    private TerrainData данныеТеррейна;
+    private Transform transformТеррейна;
+    private Vector3 точкаБерега;
+    private Vector3 направлениеКБерегу;
+    private bool естьЦельБерега;
+    private float следующийПоискБерега;
 
-[Header("Параметры выброса")]
-    public float дистанцияПараболы = 5f; // Длина полёта предмета
-    public float targetHeight = 2f;      // Высота параболы
+    [Header("Параметры выброса")]
+    public float дистанцияПараболы = 5f;
+    public float targetHeight = 2f;
+
     [Header("Угловой разброс")]
-    public float уголРазброса = 15f; // градусов влево/вправо
-
+    public float уголРазброса = 15f;
 
     [Header("Тиры предметов")]
     public List<GameObject> обычные;
@@ -41,25 +52,27 @@ public class Волна : MonoBehaviour
     private Характеристики характеристики;
 
     [Header("Исчезновение волны")]
-    public float глубинаПогружения = 20f; // на сколько вниз
+    public float глубинаПогружения = 20f;
     public float скоростьПогружения = 3f;
 
     private bool уходит = false;
     private float targetY;
+
     [Header("Покачивание волны")]
-    public float амплитудаПогружения = 0.4f; // насколько ныряет вниз
-    public float скоростьПокачивания = 2f;  // скорость колебания
+    public float амплитудаПогружения = 0.4f;
+    public float скоростьПокачивания = 2f;
     private float базоваяВысота;
     private float таймерПокачивания;
     private bool началаПокачиваться = false;
-    public AudioSource sourcel;
 
+    public AudioSource sourcel;
 
     [Header("3D звук волны")]
     public Transform игрок;
-    public float maxDistance = 30f; // дальше — почти не слышно
-    public float minDistance = 5f;  // ближе — максимальная громкость
+    public float maxDistance = 30f;
+    public float minDistance = 5f;
     public float maxVolume = 1f;
+
     private void Awake()
     {
         НайтиTerrainColliderОстрова();
@@ -68,14 +81,30 @@ public class Волна : MonoBehaviour
         {
             GameObject go = GameObject.Find("Сохранение");
             if (go != null)
-            {
                 объектов = go.GetComponent<СохранениеИгровыхОбъектов>();
-            }
             else
-            {
                 Debug.LogError("Объект 'Сохранение' не найден в сцене!");
-            }
         }
+    }
+
+    private void Start()
+    {
+        базоваяВысота = высота;
+
+        GameObject модМоре = GameObject.Find("Мод+Море");
+        if (модМоре != null)
+            характеристики = модМоре.GetComponent<Характеристики>();
+
+        if (игрок == null)
+        {
+            GameObject go = GameObject.FindGameObjectWithTag("Player");
+            if (go != null) игрок = go.transform;
+        }
+
+        // Ищем ближайший участок суши по реальной высоте TerrainData.
+        // Не используем transform.position острова: у Terrain это часто угол,
+        // а не центр и не берег.
+        ОбновитьЦельБерега();
     }
 
     public void ЗапуститьЗвукВолны(AudioClip clip)
@@ -84,53 +113,10 @@ public class Волна : MonoBehaviour
 
         sourcel.clip = clip;
         sourcel.loop = true;
-        sourcel.spatialBlend = 0f; // ВАЖНО — мы сами управляем громкостью
+        sourcel.spatialBlend = 0f;
         sourcel.volume = 0f;
         sourcel.Play();
     }
-
-    private void ОбновитьГромкостьПоДистанции()
-    {
-        if (sourcel == null || игрок == null || !sourcel.isPlaying) return;
-
-        float dist = Vector3.Distance(transform.position, игрок.position);
-
-        float t = Mathf.InverseLerp(maxDistance, minDistance, dist);
-        float targetVolume = Mathf.Lerp(0f, maxVolume, t);
-
-        // сглаживание, чтобы не дёргалось
-        sourcel.volume = Mathf.MoveTowards(
-            sourcel.volume,
-            targetVolume,
-            Time.deltaTime
-        );
-    }
-    private void Start()
-    {
-        базоваяВысота = высота;
-        GameObject модМоре = GameObject.Find("Мод+Море");
-        if (модМоре != null)
-        {
-            характеристики = модМоре.GetComponent<Характеристики>();
-        }
-
-        if (игрок == null)
-        {
-            GameObject go = GameObject.FindGameObjectWithTag("Player");
-            if (go != null) игрок = go.transform;
-        }
-    }
-
-    private float ПолучитьМножительУдачи()
-    {
-        if (характеристики == null) return 1f;
-
-        float удача = характеристики.Удача; // 0 = дефолт
-        float норм = Mathf.Clamp01(удача / 250f);
-
-        return 1f + норм * 0.3f; // максимум +20%
-    }
-    // Треугольный разброс
 
     private void Update()
     {
@@ -139,121 +125,90 @@ public class Волна : MonoBehaviour
             Debug.Log("Ручной выброс предметов");
             ВыброситьПредмет();
         }
+
         if (уходит)
         {
-            float newY = Mathf.MoveTowards(
-                transform.position.y,
-                targetY,
-                скоростьПогружения * Time.deltaTime
-            );
-
-            transform.position = new Vector3(
-                transform.position.x,
-                newY,
-                transform.position.z
-            );
+            float newY = Mathf.MoveTowards(transform.position.y, targetY, скоростьПогружения * Time.deltaTime);
+            transform.position = new Vector3(transform.position.x, newY, transform.position.z);
 
             if (Mathf.Abs(newY - targetY) < 0.01f)
-            {
                 Destroy(gameObject);
-            }
 
             return;
         }
 
-        if (достиглаОстрова) return;
-
-        if (terrainColliderОстрова == null)
-            НайтиTerrainColliderОстрова();
-
-        if (остров == null || terrainColliderОстрова == null)
+        if (достиглаОстрова)
             return;
 
-        Vector3 цель = new Vector3(остров.position.x, transform.position.y, остров.position.z);
-        Vector3 направление = цель - transform.position;
-        направление.y = 0f;
+        if (!естьЦельБерега && Time.time >= следующийПоискБерега)
+        {
+            следующийПоискБерега = Time.time + 1f;
+            ОбновитьЦельБерега();
+        }
 
-        if (направление.sqrMagnitude < 0.0001f)
+        // Если рельеф не найден, безопаснее остановиться, чем ехать в центр острова.
+        if (!естьЦельБерега)
+        {
+            ОбновитьГромкостьПоДистанции();
+            return;
+        }
+
+        Vector3 кБерегу = точкаБерега - transform.position;
+        кБерегу.y = 0f;
+        float расстояниеДоБерега = кБерегу.magnitude;
+
+        if (расстояниеДоБерега <= радиусОстановкиОтОстрова + 0.01f)
         {
             ЗавершитьПодходКОстрову();
             return;
         }
 
-        направление.Normalize();
-
-        // Проверяем фактическую геометрию Terrain Collider перед волной.
-        Ray лучКОстрову = new Ray(transform.position, направление);
-        if (terrainColliderОстрова.Raycast(лучКОстрову, out RaycastHit попадание, Vector3.Distance(transform.position, цель) + 100f))
-        {
-            float безопаснаяДистанция = попадание.distance - радиусОстановкиОтОстрова;
-            if (безопаснаяДистанция <= 0f)
-            {
-                ЗавершитьПодходКОстрову();
-                return;
-            }
-
-            float шаг = Mathf.Min(скорость * Time.deltaTime, безопаснаяДистанция);
-            transform.position += направление * шаг;
-        }
-        else
-        {
-            transform.position += направление * скорость * Time.deltaTime;
-        }
+        направлениеКБерегу = кБерегу.normalized;
+        float безопасныйШаг = расстояниеДоБерега - радиусОстановкиОтОстрова;
+        float шаг = Mathf.Min(Mathf.Max(0f, скорость) * Time.deltaTime, безопасныйШаг);
+        transform.position += направлениеКБерегу * шаг;
 
         // ====== ВЕРТИКАЛЬ ======
-
         if (!началаПокачиваться)
         {
-            // ФАЗА 1 — просто подъём
-            float newY = Mathf.MoveTowards(
-                transform.position.y,
-                базоваяВысота,
-                скорость * Time.deltaTime
-            );
+            float newY = Mathf.MoveTowards(transform.position.y, базоваяВысота, скорость * Time.deltaTime);
+            transform.position = new Vector3(transform.position.x, newY, transform.position.z);
 
-            transform.position = new Vector3(
-                transform.position.x,
-                newY,
-                transform.position.z
-            );
-
-            // почти дошли — включаем покачивание
             if (Mathf.Abs(newY - базоваяВысота) < 0.02f)
             {
                 началаПокачиваться = true;
-                таймерПокачивания = 0f; // важно!
+                таймерПокачивания = 0f;
             }
         }
         else
         {
-            // ФАЗА 2 — плавное окунание
             таймерПокачивания += Time.deltaTime * скоростьПокачивания;
-
-            // синус ТОЛЬКО вниз
-            float смещениеY =
-      -Mathf.Abs(Mathf.Sin(таймерПокачивания)) * амплитудаПогружения;
-
+            float смещениеY = -Mathf.Abs(Mathf.Sin(таймерПокачивания)) * амплитудаПогружения;
             float целеваяВысота = базоваяВысота + смещениеY;
 
             transform.position = new Vector3(
                 transform.position.x,
-                Mathf.MoveTowards(
-                    transform.position.y,
-                    целеваяВысота,
-                    скорость * Time.deltaTime
-                ),
+                Mathf.MoveTowards(transform.position.y, целеваяВысота, скорость * Time.deltaTime),
                 transform.position.z
             );
         }
-        // поворот к острову
-        Vector3 lookDirection = остров.position - transform.position;
-        lookDirection.y = 0;
-        if (lookDirection != Vector3.zero)
+
+        if (направлениеКБерегу.sqrMagnitude > 0.0001f)
         {
-            transform.rotation = Quaternion.LookRotation(lookDirection);
-            transform.rotation *= Quaternion.Euler(90f, 0f, 0f);
+            transform.rotation = Quaternion.LookRotation(направлениеКБерегу) * Quaternion.Euler(90f, 0f, 0f);
         }
+
         ОбновитьГромкостьПоДистанции();
+    }
+
+    private void ОбновитьГромкостьПоДистанции()
+    {
+        if (sourcel == null || игрок == null || !sourcel.isPlaying) return;
+
+        float dist = Vector3.Distance(transform.position, игрок.position);
+        float t = Mathf.InverseLerp(maxDistance, minDistance, dist);
+        float targetVolume = Mathf.Lerp(0f, maxVolume, t);
+        sourcel.volume = Mathf.MoveTowards(sourcel.volume, targetVolume, Time.deltaTime);
     }
 
     private void НайтиTerrainColliderОстрова()
@@ -261,7 +216,13 @@ public class Волна : MonoBehaviour
         GameObject объектОстрова = GameObject.Find("ОстровГлавный");
         if (объектОстрова == null)
         {
-            Debug.LogError("[Волна] Не найден игровой объект 'ОстровГлавный'. Волна не сможет проверить берег.");
+            try { объектОстрова = GameObject.FindGameObjectWithTag("Пол"); }
+            catch (UnityException) { }
+        }
+
+        if (объектОстрова == null)
+        {
+            Debug.LogError("[Волна] Не найден 'ОстровГлавный' и объект с тегом 'Пол'. Волна остановлена.");
             return;
         }
 
@@ -271,32 +232,150 @@ public class Волна : MonoBehaviour
 
         if (terrainColliderОстрова == null)
         {
-            Debug.LogError("[Волна] На объекте 'ОстровГлавный' и его дочерних объектах не найден TerrainCollider.");
+            Debug.LogError("[Волна] На 'ОстровГлавный' и его дочерних объектах не найден TerrainCollider.");
             return;
         }
 
-        if (остров == null)
-            остров = объектОстрова.transform;
+        данныеТеррейна = terrainColliderОстрова.terrainData;
+        transformТеррейна = terrainColliderОстрова.transform;
+
+        if (данныеТеррейна == null)
+            Debug.LogError("[Волна] У TerrainCollider отсутствует TerrainData.");
+    }
+
+    private bool ПолучитьВысотуТеррейна(Vector3 мироваяТочка, out float высотаПоверхности)
+    {
+        высотаПоверхности = 0f;
+        if (данныеТеррейна == null || transformТеррейна == null) return false;
+
+        Vector3 локальная = transformТеррейна.InverseTransformPoint(мироваяТочка);
+        float nx = локальная.x / данныеТеррейна.size.x;
+        float nz = локальная.z / данныеТеррейна.size.z;
+
+        if (nx < 0f || nx > 1f || nz < 0f || nz > 1f)
+            return false;
+
+        float локальнаяВысота = данныеТеррейна.GetInterpolatedHeight(nx, nz);
+        высотаПоверхности = transformТеррейна.TransformPoint(
+            new Vector3(локальная.x, локальнаяВысота, локальная.z)
+        ).y;
+
+        return true;
+    }
+
+    private bool ЭтоСуша(Vector3 мироваяТочка)
+    {
+        if (!ПолучитьВысотуТеррейна(мироваяТочка, out float высотаПоверхности))
+            return false;
+
+        float уровеньВоды = Mathf.Max(transform.position.y, базоваяВысота);
+        return высотаПоверхности >= уровеньВоды;
+    }
+
+    private void ОбновитьЦельБерега()
+    {
+        if (данныеТеррейна == null)
+        {
+            НайтиTerrainColliderОстрова();
+            if (данныеТеррейна == null) return;
+        }
+
+        Bounds bounds = terrainColliderОстрова.bounds;
+        float максимальнаяДистанция = Vector3.Distance(transform.position, bounds.center) + bounds.extents.magnitude + 5f;
+        const float шагПоиска = 0.5f;
+        const int количествоНаправлений = 72;
+
+        float лучшееРасстояние = float.MaxValue;
+        Vector3 лучшаяТочка = Vector3.zero;
+
+        // Проверяем круг вокруг волны, а не движемся к pivot острова.
+        for (int i = 0; i < количествоНаправлений; i++)
+        {
+            float угол = i * (Mathf.PI * 2f / количествоНаправлений);
+            Vector3 направление = new Vector3(Mathf.Cos(угол), 0f, Mathf.Sin(угол));
+
+            float предыдущаяДистанция = 0f;
+            for (float дистанция = шагПоиска; дистанция <= максимальнаяДистанция; дистанция += шагПоиска)
+            {
+                Vector3 проба = transform.position + направление * дистанция;
+                if (!ЭтоСуша(проба))
+                {
+                    предыдущаяДистанция = дистанция;
+                    continue;
+                }
+
+                float низ = предыдущаяДистанция;
+                float верх = дистанция;
+
+                // Уточняем берег между последней водной и первой сухой пробой.
+                for (int итерация = 0; итерация < 7; итерация++)
+                {
+                    float середина = (низ + верх) * 0.5f;
+                    Vector3 средняяПроба = transform.position + направление * середина;
+                    if (ЭтоСуша(средняяПроба))
+                        верх = середина;
+                    else
+                        низ = середина;
+                }
+
+                if (верх < лучшееРасстояние)
+                {
+                    лучшееРасстояние = верх;
+                    лучшаяТочка = transform.position + направление * верх;
+                }
+
+                break;
+            }
+        }
+
+        if (лучшееРасстояние == float.MaxValue)
+        {
+            естьЦельБерега = false;
+            Debug.LogWarning("[Волна] Не удалось найти сушу выше уровня воды в зоне TerrainCollider. Волна не будет двигаться вслепую.");
+            return;
+        }
+
+        точкаБерега = лучшаяТочка;
+        Vector3 направлениеКТочке = точкаБерега - transform.position;
+        направлениеКТочке.y = 0f;
+        направлениеКБерегу = направлениеКТочке.normalized;
+        естьЦельБерега = true;
+
+        Debug.Log($"[Волна] Найден край острова. Дистанция до суши: {лучшееРасстояние:F2} м; остановка за {радиусОстановкиОтОстрова:F2} м.");
     }
 
     private void ЗавершитьПодходКОстрову()
     {
-        if (достиглаОстрова)
-            return;
+        if (достиглаОстрова) return;
 
         достиглаОстрова = true;
-
-        Debug.Log("Вода волны коснулась острова");
+        Debug.Log("[Волна] Остановилась у края TerrainCollider. Выбрасываю предметы.");
 
         УменьшитьГромкостьПлавно(1.5f);
         ВыброситьПредмет();
+        StartCoroutine(ПогрузитьсяПослеПаузы());
+    }
+
+    private IEnumerator ПогрузитьсяПослеПаузы()
+    {
+        yield return new WaitForSeconds(задержкаПередПогружением);
         НачатьУход();
     }
+
     private void НачатьУход()
     {
         уходит = true;
         targetY = transform.position.y - глубинаПогружения;
     }
+
+    private float ПолучитьМножительУдачи()
+    {
+        if (характеристики == null) return 1f;
+        float удача = характеристики.Удача;
+        float норм = Mathf.Clamp01(удача / 250f);
+        return 1f + норм * 0.3f;
+    }
+
     private void ВыброситьПредмет()
     {
         for (int i = 0; i < максимумПредметов; i++)
@@ -305,7 +384,9 @@ public class Волна : MonoBehaviour
             if (prefab == null) continue;
 
             СпавнИБросок(prefab, i, максимумПредметов);
-            ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗвукВолны", transform.position);
+
+            if (ЗвуковойЭфект.Instance != null)
+                ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ЗвукВолны", transform.position);
         }
     }
 
@@ -314,20 +395,15 @@ public class Волна : MonoBehaviour
         float множитель = ПолучитьМножительУдачи();
         float roll = Random.Range(0f, 100f);
 
-        if (roll <= шансУльтра * множитель && ультрамарин.Count > 0)
+        if (roll <= шансУльтра * множитель && ультрамарин != null && ультрамарин.Count > 0)
             return ультрамарин[Random.Range(0, ультрамарин.Count)];
-
-        if (roll <= шансАлмаз * множитель && алмазные.Count > 0)
+        if (roll <= шансАлмаз * множитель && алмазные != null && алмазные.Count > 0)
             return алмазные[Random.Range(0, алмазные.Count)];
-
-        if (roll <= шансЗолото * множитель && золотые.Count > 0)
+        if (roll <= шансЗолото * множитель && золотые != null && золотые.Count > 0)
             return золотые[Random.Range(0, золотые.Count)];
-
-        if (roll <= шансСеребро * множитель && серебряные.Count > 0)
+        if (roll <= шансСеребро * множитель && серебряные != null && серебряные.Count > 0)
             return серебряные[Random.Range(0, серебряные.Count)];
-
-        // обычный — гарант
-        if (обычные.Count > 0)
+        if (обычные != null && обычные.Count > 0)
             return обычные[Random.Range(0, обычные.Count)];
 
         return null;
@@ -335,89 +411,75 @@ public class Волна : MonoBehaviour
 
     private void СпавнИБросок(GameObject prefab, int index, int count)
     {
-        Vector3 spawnPos = точкаВыброса != null
-            ? точкаВыброса.position
-            : transform.position;
-
+        Vector3 spawnPos = точкаВыброса != null ? точкаВыброса.position : transform.position;
         GameObject предмет = Instantiate(prefab, spawnPos, Quaternion.identity);
-        объектов.СохранитьОбъекты();
-
+        if (объектов != null) объектов.СохранитьОбъекты();
 
         ВрагПоявление появление = предмет.GetComponent<ВрагПоявление>();
         if (появление != null)
-        {
             StartCoroutine(ЗапуститьПоявлениеСЗадержкой(появление, 0.3f));
-        }
 
         Rigidbody rb = предмет.GetComponent<Rigidbody>();
         if (rb == null) rb = предмет.AddComponent<Rigidbody>();
 
-        // Предмет должен перейти из кинематического режима префаба
-        // в обычную физику, иначе назначенная скорость не запустит его в полёт.
         rb.isKinematic = false;
         rb.useGravity = true;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
-
-        // Зафиксировать вращение, чтобы Rigidbody не крутился.
         rb.freezeRotation = true;
 
-        // Направление на остров
-        Vector3 forward = остров.position - spawnPos;
-        forward.y = 0;
-        forward.Normalize();
+        Vector3 forward = направлениеКБерегу;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.0001f && остров != null)
+        {
+            forward = остров.position - spawnPos;
+            forward.y = 0f;
+        }
+        if (forward.sqrMagnitude < 0.0001f)
+            forward = transform.forward;
 
-        // Перпендикуляр
+        forward.Normalize();
         Vector3 right = Vector3.Cross(Vector3.up, forward);
 
-        // Нормализованная позиция в веере (-1 .. 1)
-        float t = (count == 1) ? 0f : (float)index / (count - 1);
+        float t = count == 1 ? 0f : (float)index / (count - 1);
         t = Mathf.Lerp(-1f, 1f, t);
 
-        // УГОЛ веера
         float angleRad = уголРазброса * Mathf.Deg2Rad;
-        Vector3 finalDir =
-            (forward + right * Mathf.Tan(angleRad) * t).normalized;
-
-        // Точка приземления
+        Vector3 finalDir = (forward + right * Mathf.Tan(angleRad) * t).normalized;
         Vector3 targetPos = spawnPos + finalDir * дистанцияПараболы;
 
         Vector3 dir = targetPos - spawnPos;
-        dir.y = 0;
+        dir.y = 0f;
 
         float g = Mathf.Abs(Physics.gravity.y);
         float vy = Mathf.Sqrt(2f * g * targetHeight);
         float totalTime = (vy / g) * 2f;
-
-        Vector3 vxz = dir / totalTime;
-        Vector3 velocity = vxz + Vector3.up * vy;
+        Vector3 velocity = dir / totalTime + Vector3.up * vy;
 
         rb.velocity = velocity;
-
-        // Если нужен визуальный поворот предмета — задавай его отдельно,
-        // а Rigidbody не будет его трогать
         предмет.transform.rotation = Quaternion.identity;
     }
+
     private IEnumerator ЗапуститьПоявлениеСЗадержкой(ВрагПоявление появление, float задержка)
     {
         yield return new WaitForSeconds(задержка);
-
-        // объект мог быть уничтожен
         if (появление != null)
-        {
             появление.ЗапуститьПоявление();
-        }
     }
+
     public void УменьшитьГромкостьПлавно(float время)
     {
-        StartCoroutine(FadeOut(sourcel, время));
+        if (sourcel != null)
+            StartCoroutine(FadeOut(sourcel, время));
     }
 
-    IEnumerator FadeOut(AudioSource source, float duration)
+    private IEnumerator FadeOut(AudioSource source, float duration)
     {
-        float startVolume = source.volume;
+        if (source == null) yield break;
 
+        float startVolume = source.volume;
         float t = 0f;
+
         while (t < duration)
         {
             t += Time.deltaTime;
@@ -426,8 +488,6 @@ public class Волна : MonoBehaviour
         }
 
         source.volume = 0f;
-        source.Stop(); // если нужно полностью остановить звук
+        source.Stop();
     }
 }
-
-    
