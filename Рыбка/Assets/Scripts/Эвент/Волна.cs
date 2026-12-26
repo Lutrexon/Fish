@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class Волна : MonoBehaviour
 {
@@ -17,7 +18,7 @@ public class Волна : MonoBehaviour
     [Min(0f), Tooltip("Расстояние от фактической границы суши TerrainCollider, на котором волна остановится.")]
     public float радиусОстановкиОтОстрова = 2f;
     [Min(0f), Tooltip("Сколько секунд волна ждёт после выброса предметов перед погружением.")]
-    public float задержкаПередПогружением = 1.5f;
+    public float задержкаПередПогружением = 0.5f;
 
     private TerrainCollider terrainColliderОстрова;
     private TerrainData данныеТеррейна;
@@ -27,12 +28,18 @@ public class Волна : MonoBehaviour
     private bool естьЦельБерега;
     private float следующийПоискБерега;
 
-    [Header("Параметры выброса")]
-    public float дистанцияПараболы = 5f;
-    public float targetHeight = 2f;
+    [Header("Бросок предметов на сушу")]
+    [FormerlySerializedAs("дистанцияПараболы")]
+    [Min(1f), Tooltip("Горизонтальная дальность броска от точки выброса до места приземления на острове.")]
+    public float дальностьБроскаНаОстров = 8f;
 
-    [Header("Угловой разброс")]
-    public float уголРазброса = 15f;
+    [FormerlySerializedAs("targetHeight")]
+    [Min(0.5f), Tooltip("Высота дуги предмета над самой высокой точкой между выбросом и приземлением.")]
+    public float высотаДугиБроска = 3.5f;
+
+    [FormerlySerializedAs("уголРазброса")]
+    [Range(0f, 35f), Tooltip("Половина угла веера. Три предмета разлетаются влево, прямо и вправо, но все цели выбираются на суше.")]
+    public float уголВеераБроска = 12f;
 
     [Header("Тиры предметов")]
     public List<GameObject> обычные;
@@ -52,11 +59,12 @@ public class Волна : MonoBehaviour
     private Характеристики характеристики;
 
     [Header("Исчезновение волны")]
-    public float глубинаПогружения = 20f;
-    public float скоростьПогружения = 3f;
+    [Min(0.1f)] public float глубинаПогружения = 20f;
+    [Min(0.1f)] public float скоростьПогружения = 4f;
 
     private bool уходит = false;
     private float targetY;
+    private bool выбросУжеВыполнен = false;
 
     [Header("Покачивание волны")]
     public float амплитудаПогружения = 0.4f;
@@ -358,14 +366,16 @@ public class Волна : MonoBehaviour
 
     private IEnumerator ПогрузитьсяПослеПаузы()
     {
-        yield return new WaitForSeconds(задержкаПередПогружением);
+        yield return new WaitForSecondsRealtime(Mathf.Max(0f, задержкаПередПогружением));
         НачатьУход();
     }
 
     private void НачатьУход()
     {
+        if (уходит) return;
         уходит = true;
-        targetY = transform.position.y - глубинаПогружения;
+        targetY = transform.position.y - Mathf.Max(0.1f, глубинаПогружения);
+        Debug.Log($"[Волна] Начинаю погружение на {глубинаПогружения:F1} м.");
     }
 
     private float ПолучитьМножительУдачи()
@@ -378,6 +388,8 @@ public class Волна : MonoBehaviour
 
     private void ВыброситьПредмет()
     {
+        if (выбросУжеВыполнен) return;
+        выбросУжеВыполнен = true;
         for (int i = 0; i < максимумПредметов; i++)
         {
             GameObject prefab = ВыбратьПредметПоТиру();
@@ -412,6 +424,12 @@ public class Волна : MonoBehaviour
     private void СпавнИБросок(GameObject prefab, int index, int count)
     {
         Vector3 spawnPos = точкаВыброса != null ? точкаВыброса.position : transform.position;
+        if (!ПопробоватьНайтиТочкуПриземления(index, count, out Vector3 targetPos))
+        {
+            Debug.LogWarning($"[Волна] Не найдена сухая точка для предмета {index + 1}; предмет не выброшен, чтобы он не упал в воду.");
+            return;
+        }
+
         GameObject предмет = Instantiate(prefab, spawnPos, Quaternion.identity);
         if (объектов != null) объектов.СохранитьОбъекты();
 
@@ -421,43 +439,66 @@ public class Волна : MonoBehaviour
 
         Rigidbody rb = предмет.GetComponent<Rigidbody>();
         if (rb == null) rb = предмет.AddComponent<Rigidbody>();
-
         rb.isKinematic = false;
         rb.useGravity = true;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.freezeRotation = true;
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
 
-        Vector3 forward = направлениеКБерегу;
-        forward.y = 0f;
-        if (forward.sqrMagnitude < 0.0001f && остров != null)
-        {
-            forward = остров.position - spawnPos;
-            forward.y = 0f;
-        }
-        if (forward.sqrMagnitude < 0.0001f)
-            forward = transform.forward;
+        Vector3 horizontal = targetPos - spawnPos;
+        horizontal.y = 0f;
+        float gravity = Mathf.Max(0.01f, Mathf.Abs(Physics.gravity.y));
+        float apexY = Mathf.Max(spawnPos.y, targetPos.y) + Mathf.Max(0.5f, высотаДугиБроска);
+        float initialVerticalSpeed = Mathf.Sqrt(2f * gravity * Mathf.Max(0.1f, apexY - spawnPos.y));
+        float discriminant = initialVerticalSpeed * initialVerticalSpeed - 2f * gravity * (targetPos.y - spawnPos.y);
+        float flightTime = (initialVerticalSpeed + Mathf.Sqrt(Mathf.Max(0.01f, discriminant))) / gravity;
+        Vector3 velocity = horizontal / Mathf.Max(0.05f, flightTime) + Vector3.up * initialVerticalSpeed;
 
-        forward.Normalize();
-        Vector3 right = Vector3.Cross(Vector3.up, forward);
-
-        float t = count == 1 ? 0f : (float)index / (count - 1);
-        t = Mathf.Lerp(-1f, 1f, t);
-
-        float angleRad = уголРазброса * Mathf.Deg2Rad;
-        Vector3 finalDir = (forward + right * Mathf.Tan(angleRad) * t).normalized;
-        Vector3 targetPos = spawnPos + finalDir * дистанцияПараболы;
-
-        Vector3 dir = targetPos - spawnPos;
-        dir.y = 0f;
-
-        float g = Mathf.Abs(Physics.gravity.y);
-        float vy = Mathf.Sqrt(2f * g * targetHeight);
-        float totalTime = (vy / g) * 2f;
-        Vector3 velocity = dir / totalTime + Vector3.up * vy;
-
-        rb.velocity = velocity;
+        rb.AddForce(velocity, ForceMode.VelocityChange);
         предмет.transform.rotation = Quaternion.identity;
+        Debug.Log($"[Волна] Предмет {index + 1}: дальность {horizontal.magnitude:F1} м, скорость броска {velocity.magnitude:F1} м/с.");
+    }
+
+    private bool ПопробоватьНайтиТочкуПриземления(int index, int count, out Vector3 targetPos)
+    {
+        targetPos = Vector3.zero;
+        if (данныеТеррейна == null || !естьЦельБерега) return false;
+
+        Vector3 inward = направлениеКБерегу;
+        inward.y = 0f;
+        if (inward.sqrMagnitude < 0.001f) return false;
+        inward.Normalize();
+        Vector3 right = Vector3.Cross(Vector3.up, inward).normalized;
+        float fanT = count <= 1 ? 0f : Mathf.Lerp(-1f, 1f, (float)index / (count - 1));
+        float sideOffset = fanT * Mathf.Tan(Mathf.Clamp(уголВеераБроска, 0f, 35f) * Mathf.Deg2Rad) * дальностьБроскаНаОстров;
+        float waterY = Mathf.Max(transform.position.y, базоваяВысота);
+
+        for (float inwardDistance = Mathf.Max(1f, дальностьБроскаНаОстров * 0.55f);
+             inwardDistance <= Mathf.Max(20f, дальностьБроскаНаОстров * 2f);
+             inwardDistance += 0.75f)
+        {
+            Vector3 candidate = точкаБерега + inward * inwardDistance + right * sideOffset;
+            if (!ПолучитьВысотуТеррейна(candidate, out float terrainY) || terrainY < waterY + 0.15f)
+                continue;
+
+            targetPos = new Vector3(candidate.x, terrainY + 0.8f, candidate.z);
+            return true;
+        }
+
+        // Если боковая цель выходит за край острова, сужаем веер до безопасной суши.
+        for (float scale = 0.75f; scale >= 0f; scale -= 0.25f)
+        {
+            Vector3 candidate = точкаБерега + inward * Mathf.Max(1f, дальностьБроскаНаОстров * 0.7f) + right * (sideOffset * scale);
+            if (!ПолучитьВысотуТеррейна(candidate, out float terrainY) || terrainY < waterY + 0.15f)
+                continue;
+
+            targetPos = new Vector3(candidate.x, terrainY + 0.8f, candidate.z);
+            return true;
+        }
+
+        return false;
     }
 
     private IEnumerator ЗапуститьПоявлениеСЗадержкой(ВрагПоявление появление, float задержка)
