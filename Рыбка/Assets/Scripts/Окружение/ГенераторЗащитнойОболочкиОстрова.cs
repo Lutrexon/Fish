@@ -13,6 +13,7 @@ public sealed class ГенераторЗащитнойОболочкиОстро
     [Header("Поиск острова")]
     [SerializeField] private string имяОстрова = "ОстровГлавный";
     [SerializeField] private string тегПола = "Пол";
+    [SerializeField] private string тегЗащитнойОболочки = "ООО";
 
     [Header("Геометрия оболочки")]
     [SerializeField, Min(0.01f), Tooltip("Насколько верх оболочки смещён ниже поверхности Terrain.")]
@@ -184,7 +185,8 @@ public sealed class ГенераторЗащитнойОболочкиОстро
         meshОболочки.RecalculateBounds();
 
         объектОболочки = new GameObject(ИмяОбъектаОболочки);
-        объектОболочки.tag = тегПола;
+        // Отдельный тег позволяет физике различать Terrain и страховочную оболочку.
+        объектОболочки.tag = тегЗащитнойОболочки;
         объектОболочки.layer = terrain.gameObject.layer;
         объектОболочки.transform.SetParent(terrain.transform, false);
         объектОболочки.transform.localPosition = Vector3.zero;
