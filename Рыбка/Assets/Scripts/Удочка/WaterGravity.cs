@@ -130,7 +130,7 @@ public class WaterGravity : MonoBehaviour
                 // достаточно касания пола хотя бы одним из них.
                 ТегЗемляКасание земляComp = rb.GetComponent<ТегЗемляКасание>();
                 if (земляComp == null)
-                    земляComp = rb.GetComponentInChildren<TегЗемляКасание>();
+                    земляComp = rb.GetComponentInChildren<ТегЗемляКасание>();
 
                 if (земляComp != null && земляComp.КасаетсяПола)
                 {
