@@ -23,13 +23,120 @@ public class WaterGravity : MonoBehaviour
     [Header("Настройки тегов")]
     public List<FloatTagSettings> tagSettings;
 
+    [Header("Защита от попадания под остров")]
+    [SerializeField, Tooltip("Если включено, предметы, пересекающие объём Terrain острова, исключаются из плавучести.")]
+    private bool проверятьПересечениеСОстровом = true;
+    [SerializeField, Min(0f), Tooltip("Небольшой допуск на погрешность контакта с поверхностью. Метры.")]
+    private float допускПоверхностиОстрова = 0.15f;
+    [SerializeField, Range(3, 11), Tooltip("Количество точек проверки по каждой стороне Bounds коллайдера. Большее значение точнее для крупных предметов.")]
+    private int плотностьПроверкиКоллайдера = 7;
+
     [Header("Сила гравитации")]
     public float gravity = 9.81f;
+
+    private Terrain terrainОстрова;
+    private TerrainData данныеОстрова;
+    private Vector3 позицияОстрова;
+    private Vector3 масштабОстрова;
+    private Vector3 размерОстрова;
+
+    private void НайтиTerrainОстрова()
+    {
+        if (terrainОстрова != null && terrainОстрова.terrainData != null)
+            return;
+
+        Terrain[] terrains = FindObjectsOfType<Terrain>();
+        foreach (Terrain terrain in terrains)
+        {
+            if (terrain != null && terrain.CompareTag("Пол") && terrain.terrainData != null)
+            {
+                terrainОстрова = terrain;
+                break;
+            }
+        }
+
+        if (terrainОстрова == null)
+        {
+            GameObject остров = GameObject.Find("ОстровГлавный");
+            if (остров != null)
+                terrainОстрова = остров.GetComponent<Terrain>();
+        }
+
+        if (terrainОстрова == null || terrainОстрова.terrainData == null)
+            return;
+
+        данныеОстрова = terrainОстрова.terrainData;
+        позицияОстрова = terrainОстрова.transform.position;
+        масштабОстрова = terrainОстрова.transform.lossyScale;
+        размерОстрова = данныеОстрова.size;
+    }
+
+    private bool ПроверитьКоллайдерНаПересечениеСОстровом(Collider itemCollider)
+    {
+        if (!проверятьПересечениеСОстровом || itemCollider == null || !itemCollider.enabled)
+            return false;
+
+        НайтиTerrainОстрова();
+        if (данныеОстрова == null)
+            return false;
+
+        Bounds bounds = itemCollider.bounds;
+        int samples = Mathf.Clamp(плотностьПроверкиКоллайдера, 3, 11);
+        float width = размерОстрова.x * масштабОстрова.x;
+        float length = размерОстрова.z * масштабОстрова.z;
+        if (Mathf.Abs(width) < 0.0001f || Mathf.Abs(length) < 0.0001f)
+            return false;
+
+        // Проверяем сетку по всей площади коллайдера, а не только его центр.
+        // Это ловит большие сундуки, частично заведённые под край острова.
+        for (int z = 0; z < samples; z++)
+        {
+            float worldZ = Mathf.Lerp(bounds.min.z, bounds.max.z, z / (float)(samples - 1));
+            for (int x = 0; x < samples; x++)
+            {
+                float worldX = Mathf.Lerp(bounds.min.x, bounds.max.x, x / (float)(samples - 1));
+                float u = (worldX - позицияОстрова.x) / width;
+                float v = (worldZ - позицияОстрова.z) / length;
+
+                if (u < 0f || u > 1f || v < 0f || v > 1f)
+                    continue;
+
+                float surfaceY = позицияОстрова.y +
+                    данныеОстрова.GetInterpolatedHeight(u, v) * масштабОстрова.y;
+
+                // Если нижняя часть коллайдера находится ниже поверхности Terrain,
+                // предмет пересекает объём острова или целиком провалился под него.
+                if (bounds.min.y < surfaceY - допускПоверхностиОстрова)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool RigidbodyПересекаетОстров(Rigidbody rb)
+    {
+        if (rb == null || !проверятьПересечениеСОстровом)
+            return false;
+
+        Collider[] colliders = rb.GetComponentsInChildren<Collider>();
+        foreach (Collider itemCollider in colliders)
+        {
+            if (itemCollider == null || itemCollider.isTrigger)
+                continue;
+
+            if (ПроверитьКоллайдерНаПересечениеСОстровом(itemCollider))
+                return true;
+        }
+
+        return false;
+    }
 
     private void Awake()
     {
         Collider col = GetComponent<Collider>();
         col.isTrigger = true; // Куб становится триггером
+        НайтиTerrainОстрова();
     }
 
     private void Start()
@@ -121,6 +228,14 @@ public class WaterGravity : MonoBehaviour
                 // Не применяем вторую систему плавучести к рыболовному поплавку.
                 if (rb.GetComponentInParent<Poplavok>() != null ||
                     rb.GetComponentInChildren<Poplavok>() != null)
+                {
+                    toRemove.Add(rb);
+                    continue;
+                }
+
+                // Не даём воде плавать предметам, которые оказались внутри
+                // объёма острова, даже если они больше не касаются TerrainCollider.
+                if (RigidbodyПересекаетОстров(rb))
                 {
                     toRemove.Add(rb);
                     continue;
