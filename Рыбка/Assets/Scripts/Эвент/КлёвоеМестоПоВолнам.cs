@@ -16,8 +16,8 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
     [SerializeField, Min(0.02f)] private float частотаОбновления = 30f;
 
     private SpriteRenderer исходныйСпрайт;
-    private MeshFilter фильтр;
-    private MeshRenderer визуал;
+    public MeshFilter фильтр;
+    public MeshRenderer визуал;
     private Mesh меш;
     private Material материал;
     private MaterialPropertyBlock свойстваМатериала;
