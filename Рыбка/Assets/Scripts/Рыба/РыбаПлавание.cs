@@ -92,15 +92,6 @@ public class РыбаПлавание : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
-    {
-        if (!вМоре && other.CompareTag("Край"))
-        {
-            // Сохраняем отдельное прежнее поведение на границе берега.
-            НачатьПлавать(false);
-        }
-    }
-
     private void OnTriggerStay(Collider other)
     {
         if (вМоре || !other.CompareTag("Вода"))
