@@ -88,6 +88,34 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private int builtResolution = -1;
     private bool initialized;
 
+    // Публичные параметры береговой линии для расчёта безопасной точки остановки.
+    public float УровеньВоды => waterLevel;
+    public float ПорогОбрезкиПоВысоте => порогОбрезкиПоВысоте;
+    public float СмещениеВодыОтБерега => смещениеВодыОтБерега;
+
+    /// <summary>
+    /// Проверяет высоту исходного Terrain в мировой точке XZ.
+    /// В отличие от маски водной сетки, не зависит от её детализации.
+    /// </summary>
+    public bool IsDryLandAtWorldPosition(Vector3 worldPosition)
+    {
+        if (!initialized || рельефОстрова == null || рельефОстрова.terrainData == null)
+            return false;
+
+        TerrainData terrainData = рельефОстрова.terrainData;
+        Vector3 terrainPosition = рельефОстрова.transform.position;
+        Vector3 terrainScale = рельефОстрова.transform.lossyScale;
+        Vector3 terrainSize = terrainData.size;
+
+        return IsDryLand(
+            worldPosition.x,
+            worldPosition.z,
+            terrainPosition,
+            terrainScale,
+            terrainSize,
+            terrainData);
+    }
+
     private void Awake()
     {
         meshFilter = GetComponent<MeshFilter>();
