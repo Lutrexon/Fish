@@ -98,6 +98,7 @@ public class ЛучМагазина : MonoBehaviour
             return;
 
         магазинОткрыт = true;
+        ИгрокКамера.блокировкаВращенияИзМагазина = true;
 
         ПанельМагазин.SetActive(true);
         стоп.Стоп = true;
@@ -111,6 +112,7 @@ public class ЛучМагазина : MonoBehaviour
     private void ЗакрытьМагазин()
     {
         магазинОткрыт = false;
+        ИгрокКамера.блокировкаВращенияИзМагазина = false;
 
         ПанельМагазин.SetActive(false);
         стоп.Стоп = false;
