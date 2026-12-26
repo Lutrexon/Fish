@@ -285,7 +285,6 @@ public class Волна : MonoBehaviour
             return;
 
         достиглаОстрова = true;
-        ожидаетКасанияОстрова = false;
 
         Debug.Log("Вода волны коснулась острова");
 
