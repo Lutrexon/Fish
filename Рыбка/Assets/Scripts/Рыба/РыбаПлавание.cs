@@ -1,71 +1,118 @@
 using UnityEngine;
 using System.Collections;
 
+[RequireComponent(typeof(Rigidbody))]
 public class РыбаПлавание : MonoBehaviour
 {
-    [Header("Настройки плавания")]
+    [Header("Настройки погружения")]
+    [Tooltip("Скорость, с которой рыба опускается ко дну.")]
     public float скоростьПлавания = 3f;
+
+    [Tooltip("Покачивание хвоста во время погружения.")]
     public float скоростьКачания = 2.5f;
 
+    [Tooltip("Если под рыбой не найдено твёрдое дно, сколько секунд она будет погружаться до удаления.")]
     public float времяДоИсчезновения = 8f;
 
+    [Tooltip("Небольшое расстояние, на котором рыба остановится над дном.")]
+    public float отступОтДна = 0.15f;
+
+    [Tooltip("Максимальная глубина поиска дна под рыбой.")]
+    public float глубинаПоискаДна = 100f;
+
+    [Header("Состояние")]
     public bool вМоре = false;
+
+    [Header("Эффекты")]
+    public GameObject префабБульк;
+    public GameObject рыба;
 
     private Rigidbody rb;
     private Vector3 центрОстрова;
     private bool перевернули = false;
-
     private float минZ = -139f;
     private float максZ = -37f;
     private float фаза = 0f;
-    private bool Бульк = false;
-    [Header("Эффекты")]
-    public GameObject префабБульк;
-    public GameObject рыба;
+
+    private float целеваяВысота;
+    private bool достиглиДна;
     private Vector3 точкаБулька;
-    
-    void Start()
+    private Collider[] собственныеКоллайдеры;
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        центрОстрова = GameObject.Find("ОстровГлавный").transform.position;
+        собственныеКоллайдеры = GetComponentsInChildren<Collider>(true);
+    }
+
+    private void Start()
+    {
+        GameObject остров = GameObject.Find("ОстровГлавный");
+        if (остров != null)
+            центрОстрова = остров.transform.position;
+
         rb.useGravity = true;
     }
-    void Update()
-    {
-        if (!вМоре) return;
 
-        // Двигаем рыбу вниз с небольшим смещением вперёд по X/Z при необходимости
-        Vector3 движение = Vector3.down * скоростьПлавания * Time.deltaTime;
-        rb.MovePosition(transform.position + движение);
+    private void Update()
+    {
+        if (!вМоре)
+            return;
 
         if (перевернули)
             КачаемЗадницу();
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void FixedUpdate()
     {
-        if (!вМоре && other.CompareTag("Край"))
+        if (!вМоре || достиглиДна)
+            return;
+
+        Vector3 позиция = rb.position;
+        позиция.y = Mathf.MoveTowards(
+            позиция.y,
+            целеваяВысота,
+            Mathf.Max(0.01f, скоростьПлавания) * Time.fixedDeltaTime
+        );
+
+        rb.MovePosition(позиция);
+
+        if (позиция.y <= целеваяВысота + 0.01f)
         {
-            НачатьПлавать();
-
-        }
-
-        if (!Бульк && other.CompareTag("Вода"))
-        {
-            Бульк = true;
-            точкаБулька = transform.position; // 💾 сохраняем где был бульк
-
-            ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("УпалаВМоре", transform.position);
-
-            if (префабБульк != null)
-                StartCoroutine(СпавнЭффекта());
+            достиглиДна = true;
+            Destroy(gameObject);
         }
     }
-    IEnumerator СпавнЭффекта()
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Вода"))
+        {
+            // Каждый новый вход в воду создаёт свой всплеск и звук.
+            // Здесь намеренно нет одноразового флага: повторный вход тоже должен сработать.
+            точкаБулька = other.ClosestPoint(transform.position) + Vector3.up * 0.2f;
+            ЗвуковойЭфект.Instance?.ПроигратьЗвук3Д("УпалаВМоре", transform.position);
+
+            if (префабБульк != null)
+                StartCoroutine(СпавнЭффекта(точкаБулька));
+
+            // Даже если рыба лишь коснулась воды, она больше не должна отскакивать на остров.
+            if (!вМоре)
+                НачатьПлавать();
+        }
+        else if (!вМоре && other.CompareTag("Край"))
+        {
+            // Сохраняем прежнее поведение на границе берега.
+            НачатьПлавать();
+        }
+    }
+
+    private IEnumerator СпавнЭффекта(Vector3 позиция)
     {
         yield return new WaitForSeconds(0.1f);
 
-        Vector3 позиция = точкаБулька + Vector3.up * 1f; // ⬆️ подняли на 0.3 метра
+        if (префабБульк == null)
+            yield break;
 
         GameObject эффект = Instantiate(
             префабБульк,
@@ -75,30 +122,93 @@ public class РыбаПлавание : MonoBehaviour
 
         Destroy(эффект, 5f);
     }
-    void НачатьПлавать()
+
+    private void НачатьПлавать()
     {
+        if (вМоре)
+            return;
+
         вМоре = true;
         rb.useGravity = false;
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationY;
 
-        Vector3 направление = (transform.position - центрОстрова).normalized;
-        transform.rotation = Quaternion.LookRotation(направление, Vector3.up);
-        transform.rotation *= Quaternion.Euler(0, 0, 90);
+        Vector3 направление = transform.position - центрОстрова;
+        направление.y = 0f;
+
+        if (направление.sqrMagnitude > 0.001f)
+        {
+            transform.rotation = Quaternion.LookRotation(направление.normalized, Vector3.up);
+            transform.rotation *= Quaternion.Euler(0f, 0f, 90f);
+        }
 
         перевернули = true;
         фаза = 0f;
 
-        // 🧨 запускаем таймер на смерть
-        StartCoroutine(СдохнутьЧерез());
+        целеваяВысота = НайтиВысотуДна();
     }
 
-    IEnumerator СдохнутьЧерез()
+    private float НайтиВысотуДна()
     {
-        yield return new WaitForSeconds(времяДоИсчезновения);
-        Destroy(gameObject);
+        float стартоваяВысота = rb.position.y;
+        float безопаснаяГлубина = Mathf.Max(1f, скоростьПлавания * Mathf.Max(0.1f, времяДоИсчезновения));
+        float высотаПоУмолчанию = стартоваяВысота - безопаснаяГлубина;
+        float дистанцияПоиска = Mathf.Max(1f, глубинаПоискаДна);
+
+        RaycastHit[] попадания = Physics.RaycastAll(
+            rb.position + Vector3.up * 0.1f,
+            Vector3.down,
+            дистанцияПоиска,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        float ближайшаяДистанция = float.MaxValue;
+        RaycastHit ближайшееПопадание = default;
+        bool найденоДно = false;
+
+        foreach (RaycastHit hit in попадания)
+        {
+            if (hit.collider == null || ЭтоСобственныйКоллайдер(hit.collider))
+                continue;
+
+            // Вода и береговые триггеры не являются дном.
+            if (hit.collider.CompareTag("Вода") || hit.collider.CompareTag("Край"))
+                continue;
+
+            if (hit.distance < ближайшаяДистанция)
+            {
+                ближайшаяДистанция = hit.distance;
+                ближайшееПопадание = hit;
+                найденоДно = true;
+            }
+        }
+
+        if (!найденоДно)
+            return высотаПоУмолчанию;
+
+        float высотаНадДном = ближайшееПопадание.point.y + Mathf.Max(0f, отступОтДна);
+
+        // Не позволяем принять почти касающуюся поверхность за дно и удалить рыбу сразу.
+        if (высотаНадДном >= стартоваяВысота - 0.25f)
+            return высотаПоУмолчанию;
+
+        return высотаНадДном;
     }
 
-    void КачаемЗадницу()
+    private bool ЭтоСобственныйКоллайдер(Collider проверяемый)
+    {
+        foreach (Collider свой in собственныеКоллайдеры)
+        {
+            if (свой == проверяемый)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void КачаемЗадницу()
     {
         фаза += Time.deltaTime * скоростьКачания;
         float t = Mathf.Sin(фаза);
