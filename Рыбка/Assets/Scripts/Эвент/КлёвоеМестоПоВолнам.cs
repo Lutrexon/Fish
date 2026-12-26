@@ -29,7 +29,9 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
     private float следующийШаг;
     private bool сеткаСоздана;
     private static readonly int MainTex = Shader.PropertyToID("_MainTex");
+    private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
     private void Awake()
     {
@@ -57,9 +59,30 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
         визуал = GetComponent<MeshRenderer>();
         if (визуал == null) визуал = gameObject.AddComponent<MeshRenderer>();
 
-        материал = исходныйСпрайт.sharedMaterial != null
-            ? new Material(исходныйСпрайт.sharedMaterial)
-            : new Material(Shader.Find("Sprites/Default"));
+        // Для MeshRenderer в URP используем обычный Unlit с прозрачностью.
+        // Если URP-шейдер недоступен, сохраняем исходный материал SpriteRenderer.
+        Shader urpUnlit = Shader.Find("Universal Render Pipeline/Unlit");
+        if (urpUnlit != null)
+        {
+            материал = new Material(urpUnlit);
+            материал.SetFloat("_Surface", 1f);
+            материал.SetFloat("_Blend", 0f);
+            материал.SetFloat("_ZWrite", 0f);
+            материал.SetFloat("_Cull", 0f);
+            материал.SetFloat("_AlphaClip", 0f);
+            материал.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            материал.SetOverrideTag("RenderType", "Transparent");
+            материал.renderQueue = (int)RenderQueue.Transparent;
+        }
+        else if (исходныйСпрайт.sharedMaterial != null)
+        {
+            материал = new Material(исходныйСпрайт.sharedMaterial);
+        }
+        else
+        {
+            Shader spriteShader = Shader.Find("Sprites/Default");
+            if (spriteShader != null) материал = new Material(spriteShader);
+        }
 
         if (материал == null)
         {
@@ -144,7 +167,9 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
 
             визуал.GetPropertyBlock(свойстваМатериала);
             свойстваМатериала.SetTexture(MainTex, texture);
+            свойстваМатериала.SetTexture(BaseMap, texture);
             свойстваМатериала.SetColor(ColorId, исходныйСпрайт.color);
+            свойстваМатериала.SetColor(BaseColor, исходныйСпрайт.color);
             визуал.SetPropertyBlock(свойстваМатериала);
         }
     }
