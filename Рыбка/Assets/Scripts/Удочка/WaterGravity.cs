@@ -8,12 +8,6 @@ public class FloatTagSettings
     public string tag; // тег объекта
     [Tooltip("Глубина погружения в воду")]
     public float глубинаВес = 0.5f;
-    [Tooltip("Если true, объект будет плавать вверх-вниз")]
-    public bool swim = false;
-    [Tooltip("Скорость плавания")]
-    public float swimSpeed = 1f;
-    [Tooltip("Амплитуда плавания")]
-    public float swimAmplitude = 0.5f;
     [HideInInspector] public HashSet<Rigidbody> objectsInWater = new HashSet<Rigidbody>();
 }
 
@@ -35,6 +29,27 @@ public class WaterGravity : MonoBehaviour
     public float gravity = 9.81f;
 
     private Terrain terrainОстрова;
+    private ScriptedShorelineWaves системаВолн;
+
+    private void НайтиСистемуВолн()
+    {
+        if (системаВолн == null)
+            системаВолн = FindObjectOfType<ScriptedShorelineWaves>();
+    }
+
+    private float ПолучитьВысотуВоды(Vector3 worldPosition)
+    {
+        НайтиСистемуВолн();
+
+        if (системаВолн != null &&
+            системаВолн.TryGetSurfaceHeight(worldPosition, out float высотаВолны))
+            return высотаВолны;
+
+        // Запасной вариант, если система волн ещё не инициализирована
+        // или точка находится за пределами её водной сетки.
+        return transform.position.y;
+    }
+
     private TerrainData данныеОстрова;
     private Vector3 позицияОстрова;
     private Vector3 масштабОстрова;
@@ -187,7 +202,8 @@ public class WaterGravity : MonoBehaviour
         if (!setting.objectsInWater.Add(rb))
             return;
 
-        float targetY = transform.position.y - setting.глубинаВес;
+        float surfaceY = ПолучитьВысотуВоды(rb.position);
+        float targetY = surfaceY - setting.глубинаВес;
         rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
         rb.velocity = Vector3.zero;
     }
@@ -253,31 +269,16 @@ public class WaterGravity : MonoBehaviour
                     continue;
                 }
 
-                float baseY = transform.position.y - setting.глубинаВес;
+                // WaterGravity отвечает только за глубину погружения и вес.
+                // Вертикальная цель берётся из фактической поверхности волны.
+                // Частота следования совпадает с FixedUpdate системы волн;
+                // собственная синусоидальная раскачка здесь больше не используется.
+                float surfaceY = ПолучитьВысотуВоды(rb.position);
+                float targetY = surfaceY - setting.глубинаВес;
 
-                if (setting.swim)
-                {
-                    float swimOffset = Mathf.Sin(Time.time * setting.swimSpeed * Mathf.PI * 2f) * setting.swimAmplitude;
-                    float targetY = baseY + swimOffset;
-
-                    Vector3 newPos = new Vector3(
-                        rb.position.x,
-                        Mathf.Lerp(rb.position.y, targetY, Time.fixedDeltaTime * setting.swimSpeed),
-                        rb.position.z
-                    );
-
-                    rb.MovePosition(newPos);
-
-                    Vector3 v = rb.velocity;
-                    v.y = 0;
-                    rb.velocity = v;
-                }
-                else
-                {
-                    float forceY = (baseY - rb.position.y) * 10f;
-                    rb.AddForce(new Vector3(0, forceY, 0), ForceMode.Force);
-                    rb.AddForce(Vector3.down * gravity, ForceMode.Acceleration);
-                }
+                float forceY = (targetY - rb.position.y) * 10f;
+                rb.AddForce(Vector3.up * forceY, ForceMode.Force);
+                rb.AddForce(Vector3.down * gravity, ForceMode.Acceleration);
             }
 
             foreach (Rigidbody r in toRemove)
