@@ -276,9 +276,21 @@ public class WaterGravity : MonoBehaviour
                 float surfaceY = ПолучитьВысотуВоды(rb.position);
                 float targetY = surfaceY - setting.глубинаВес;
 
-                float forceY = (targetY - rb.position.y) * 10f;
-                rb.AddForce(Vector3.up * forceY, ForceMode.Force);
-                rb.AddForce(Vector3.down * gravity, ForceMode.Acceleration);
+                // Плавучесть задаётся ускорением, а не силой:
+                // масса Rigidbody не должна влиять на высоту удержания.
+                // Пружинная коррекция следует за волной, демпфирование гасит
+                // вертикальную скорость, а компенсация gravity удерживает
+                // объект на заданной глубине даже при большой массе.
+                const float жесткостьСледования = 40f;
+                const float вертикальноеДемпфирование = 12f;
+
+                float ошибкаВысоты = targetY - rb.position.y;
+                float ускорениеВверх =
+                    ошибкаВысоты * жесткостьСледования -
+                    rb.velocity.y * вертикальноеДемпфирование +
+                    gravity;
+
+                rb.AddForce(Vector3.up * ускорениеВверх, ForceMode.Acceleration);
             }
 
             foreach (Rigidbody r in toRemove)
