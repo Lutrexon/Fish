@@ -12,11 +12,11 @@ public sealed class ГенераторЗащитнойОболочкиОстро
 {
     [Header("Поиск острова")]
     [SerializeField] private string имяОстрова = "ОстровГлавный";
-    [SerializeField] private string тегПола = "Пол";
+    [SerializeField] private string тегПола = "ООО";
 
     [Header("Геометрия оболочки")]
     [SerializeField, Min(0.01f), Tooltip("Насколько верх оболочки смещён ниже поверхности Terrain.")]
-    private float смещениеПодПоверхность = 0.2f;
+    private float смещениеПодПоверхность = -0.05f;
     [SerializeField, Min(1f), Tooltip("Глубина оболочки вниз от самой низкой точки Terrain.")]
     private float глубинаВниз = 80f;
     [SerializeField, Range(17, 257), Tooltip("Разрешение сетки по каждой стороне. 129 обычно достаточно для страховочного коллайдера.")]
@@ -184,7 +184,7 @@ public sealed class ГенераторЗащитнойОболочкиОстро
         meshОболочки.RecalculateBounds();
 
         объектОболочки = new GameObject(ИмяОбъектаОболочки);
-        объектОболочки.tag = тегПола;
+        объектОболочки.tag = "ООО";
         объектОболочки.layer = terrain.gameObject.layer;
         объектОболочки.transform.SetParent(terrain.transform, false);
         объектОболочки.transform.localPosition = Vector3.zero;

@@ -15,9 +15,9 @@ public class ЗащитаОтПровалаВTerrain : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("Запасной порог для восстановления уже глубоко провалившегося предмета.")]
     private float допускПровала = 0.08f;
     [SerializeField, Range(3, 9), Tooltip("Точность запасной проверки высоты Terrain. Основная проверка использует реальные коллайдеры.")]
-    private int точекПроверки = 7;
+    private int точекПроверки = 9;
     [SerializeField, Range(0.5f, 1f)]
-    private float доляТочекНижеПоверхности = 0.6f;
+    private float доляТочекНижеПоверхности = 1f;
 
     private Rigidbody rb;
     private TerrainCollider terrainCollider;
