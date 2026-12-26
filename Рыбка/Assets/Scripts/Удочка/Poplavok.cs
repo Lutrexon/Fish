@@ -487,6 +487,67 @@ public class Poplavok : MonoBehaviour
       
     }
 
+    // TerrainCollider — обычный физический коллайдер, а не Trigger.
+    // Поэтому его касание приходит сюда, а не в OnTriggerEnter.
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision == null || collision.collider == null)
+            return;
+
+        if (вестиДиагностикуДвижения)
+            Debug.Log($"[Poplavok Диагностика] OnCollisionEnter: {collision.collider.name}, tag={collision.collider.tag}, заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}", this);
+
+        if (collision.collider.CompareTag("Пол"))
+            ОбработатьКасаниеСуши();
+    }
+
+    private bool ПоплавокНадСушей()
+    {
+        if (источникВолн == null)
+            источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
+
+        if (источникВолн == null)
+            return false;
+
+        Vector3 позиция = rb != null ? rb.position : transform.position;
+        return источникВолн.IsDryLandAtWorldPosition(позиция);
+    }
+
+    private void ОбработатьКасаниеСуши()
+    {
+        // Во время штатного подплытия к берегу точка остановки рассчитывается
+        // отдельно по Terrain. Не перехватываем этот маршрут.
+        if (выполняетсяПодплытиеКБерегу)
+            return;
+
+        if (удочкаСсылка == null || !удочкаСсылка.заброшено)
+            return;
+
+        находитсяНаВоде = false;
+        скоростьПоВертикали = 0f;
+        естьПоследняяВысотаВоды = false;
+        выполняетсяПоправкаВПолёте = false;
+        удочкаСсылка.столкнулсяСЗемлей = true;
+
+        Rigidbody физика = удочкаСсылка.поплавокRb != null
+            ? удочкаСсылка.поплавокRb
+            : rb;
+
+        if (физика != null && !Клев)
+        {
+            физика.velocity = Vector3.zero;
+            физика.angularVelocity = Vector3.zero;
+            физика.useGravity = false;
+            физика.isKinematic = true;
+        }
+
+        if (удочкаСсылка.joint != null)
+        {
+            Destroy(удочкаСсылка.joint);
+            удочкаСсылка.joint = null;
+        }
+    }
+
     void OnTriggerEnter(Collider other)
     {
         if (вестиДиагностикуДвижения && other != null)
@@ -560,54 +621,22 @@ public class Poplavok : MonoBehaviour
 
         if (other.CompareTag("Пол"))
         {
-            // Во время автономного подплытия касание берегового триггера
-            // не должно подбрасывать поплавок на 5 см и сбивать плавную траекторию.
-            // Маршрут сам завершится в рассчитанной безопасной точке у берега.
-            if (выполняетсяПодплытиеКБерегу)
-                return;
-
-            // До заброса это всё ещё подвешенный у удочки поплавок:
-            // контакт его триггера с землёй не должен останавливать его состояние.
-            if (удочкаСсылка == null || !удочкаСсылка.заброшено)
-                return;
-
-            находитсяНаВоде = false;
-            удочкаСсылка.столкнулсяСЗемлей = true;
-            скоростьПоВертикали = 0f;
-         
-            
-            // --- физика ---
-            Rigidbody rb = удочкаСсылка.поплавокRb;
-            if (rb != null)
-            {
-                if(Клев == false)
-                {
-                    rb.velocity = Vector3.zero;
-                    rb.angularVelocity = Vector3.zero;
-
-
-                    rb.useGravity = false;
-                    rb.isKinematic = true;
-                }
-             
-
-                if (удочкаСсылка.joint != null)
-                {
-                    Destroy(удочкаСсылка.joint);
-                    удочкаСсылка.joint = null;
-                }
-
-                Vector3 pos = rb.position;
-                pos.y += 0.05f;
-                удочкаСсылка.поплавокTransform.position = pos;
-            }
+            ОбработатьКасаниеСуши();
             return;
-
-
         }
 
-        if (other.CompareTag("Море") && !КлевоеМесто && !находитсяНаВоде && удочкаСсылка.заброшено)
+        if (other.CompareTag("Море") && !КлевоеМесто && !находитсяНаВоде &&
+            удочкаСсылка != null && удочкаСсылка.заброшено)
         {
+            // Вода может физически находиться под островом. Перед запуском ловли
+            // проверяем XZ-позицию по реальной высоте Terrain, а не полагаемся
+            // на порядок OnTriggerEnter/OnCollisionEnter.
+            if (ПоплавокНадСушей())
+            {
+                ОбработатьКасаниеСуши();
+                return;
+            }
+
             удочкаСсылка.поплавок = this;
             моделлер.активнаяУдочка = удочкаСсылка;
            
