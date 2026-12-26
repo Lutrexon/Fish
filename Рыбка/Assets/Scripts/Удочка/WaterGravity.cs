@@ -9,6 +9,10 @@ public class FloatTagSettings
     [Tooltip("Глубина погружения в воду")]
     public float глубинаВес = 0.5f;
     [HideInInspector] public HashSet<Rigidbody> objectsInWater = new HashSet<Rigidbody>();
+    [HideInInspector] public Dictionary<Rigidbody, HashSet<Collider>> collidersInWater =
+        new Dictionary<Rigidbody, HashSet<Collider>>();
+    [HideInInspector] public Dictionary<Rigidbody, float> lastSurfaceHeights =
+        new Dictionary<Rigidbody, float>();
 }
 
 [RequireComponent(typeof(Collider))]
@@ -37,17 +41,161 @@ public class WaterGravity : MonoBehaviour
             системаВолн = FindObjectOfType<ScriptedShorelineWaves>();
     }
 
-    private float ПолучитьВысотуВоды(Vector3 worldPosition)
+    private bool ПопробоватьПолучитьВысотуВоды(Vector3 worldPosition, out float высотаВолны)
     {
         НайтиСистемуВолн();
+        высотаВолны = 0f;
 
-        if (системаВолн != null &&
-            системаВолн.TryGetSurfaceHeight(worldPosition, out float высотаВолны))
-            return высотаВолны;
+        return системаВолн != null &&
+               системаВолн.TryGetSurfaceHeight(worldPosition, out высотаВолны);
+    }
 
-        // Запасной вариант, если система волн ещё не инициализирована
-        // или точка находится за пределами её водной сетки.
-        return transform.position.y;
+    private bool ИмеетТегВИерархии(Collider collider, string tag)
+    {
+        if (collider == null || string.IsNullOrEmpty(tag))
+            return false;
+
+        Transform current = collider.transform;
+        while (current != null)
+        {
+            if (current.CompareTag(tag))
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
+    private bool ПопробоватьПолучитьВысотуДляRigidbody(
+        Rigidbody rb, out float surfaceY, out float смещениеЦентраОтRigidbody)
+    {
+        surfaceY = 0f;
+        смещениеЦентраОтRigidbody = 0f;
+        if (rb == null || !системаВолнИнициализирована())
+            return false;
+
+        Collider[] colliders = rb.GetComponentsInChildren<Collider>();
+        Bounds bounds = new Bounds(rb.position, Vector3.zero);
+        bool hasBounds = false;
+
+        foreach (Collider item in colliders)
+        {
+            if (item == null || !item.enabled || item.isTrigger)
+                continue;
+
+            if (!hasBounds)
+            {
+                bounds = item.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(item.bounds);
+            }
+        }
+
+        if (!hasBounds)
+        {
+            foreach (Collider item in colliders)
+            {
+                if (item == null || !item.enabled)
+                    continue;
+
+                if (!hasBounds)
+                {
+                    bounds = item.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(item.bounds);
+                }
+            }
+        }
+
+        if (!hasBounds)
+            bounds = new Bounds(rb.position, Vector3.zero);
+
+        смещениеЦентраОтRigidbody = bounds.center.y - rb.position.y;
+
+        // Сначала берём центр общей оболочки. Если он попал за край водной
+        // сетки, проверяем углы и середины сторон — это важно для плоских коллайдеров.
+        Vector3 center = bounds.center;
+        if (ПопробоватьПолучитьВысотуВоды(center, out surfaceY))
+            return true;
+
+        float minX = bounds.min.x;
+        float maxX = bounds.max.x;
+        float minZ = bounds.min.z;
+        float maxZ = bounds.max.z;
+        float midX = center.x;
+        float midZ = center.z;
+
+        Vector3[] samples =
+        {
+            new Vector3(minX, center.y, minZ),
+            new Vector3(maxX, center.y, minZ),
+            new Vector3(minX, center.y, maxZ),
+            new Vector3(maxX, center.y, maxZ),
+            new Vector3(midX, center.y, minZ),
+            new Vector3(midX, center.y, maxZ),
+            new Vector3(minX, center.y, midZ),
+            new Vector3(maxX, center.y, midZ),
+            rb.position
+        };
+
+        float bestDistance = float.PositiveInfinity;
+        float bestHeight = 0f;
+        bool found = false;
+
+        foreach (Vector3 sample in samples)
+        {
+            if (!ПопробоватьПолучитьВысотуВоды(sample, out float candidateHeight))
+                continue;
+
+            float dx = sample.x - center.x;
+            float dz = sample.z - center.z;
+            float distance = dx * dx + dz * dz;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestHeight = candidateHeight;
+                found = true;
+            }
+        }
+
+        if (found)
+            surfaceY = bestHeight;
+
+        return found;
+    }
+
+    private bool системаВолнИнициализирована()
+    {
+        НайтиСистемуВолн();
+        return системаВолн != null && системаВолн.isActiveAndEnabled;
+    }
+
+    private void ЗапомнитьКоллайдерВВоде(FloatTagSettings setting, Rigidbody rb, Collider item)
+    {
+        if (!setting.collidersInWater.TryGetValue(rb, out HashSet<Collider> colliders))
+        {
+            colliders = new HashSet<Collider>();
+            setting.collidersInWater[rb] = colliders;
+        }
+
+        colliders.Add(item);
+    }
+
+    private void УдалитьОбъектИзВоды(FloatTagSettings setting, Rigidbody rb)
+    {
+        if (rb == null)
+            return;
+
+        setting.objectsInWater.Remove(rb);
+        setting.collidersInWater.Remove(rb);
+        setting.lastSurfaceHeights.Remove(rb);
     }
 
     private TerrainData данныеОстрова;
@@ -167,7 +315,7 @@ public class WaterGravity : MonoBehaviour
 
     private void ДобавитьОбъектВВоду(Collider other, FloatTagSettings setting)
     {
-        if (other == null || setting == null || !other.CompareTag(setting.tag))
+        if (other == null || setting == null || !ИмеетТегВИерархии(other, setting.tag))
             return;
 
         // Поплавком управляет Poplavok + ScriptedShorelineWaves.
@@ -193,19 +341,27 @@ public class WaterGravity : MonoBehaviour
             // вода не имеет права погружать или поднимать этот предмет.
             if (земляComp.КасаетсяПола)
             {
-                setting.objectsInWater.Remove(rb);
+                УдалитьОбъектИзВоды(setting, rb);
                 return;
             }
         }
 
-        // При повторном OnTriggerStay не сбрасываем положение каждый кадр.
+        // Учитываем каждый коллайдер Rigidbody отдельно. Выход одного дочернего
+        // коллайдера из воды не отключает плавучесть, пока другие ещё в воде.
+        ЗапомнитьКоллайдерВВоде(setting, rb, other);
         if (!setting.objectsInWater.Add(rb))
             return;
 
-        float surfaceY = ПолучитьВысотуВоды(rb.position);
-        float targetY = surfaceY - setting.глубинаВес;
-        rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
-        rb.velocity = Vector3.zero;
+        if (ПопробоватьПолучитьВысотуДляRigidbody(
+            rb, out float surfaceY, out float centerOffsetY))
+        {
+            setting.lastSurfaceHeights[rb] = surfaceY;
+            float targetRigidbodyY = surfaceY - setting.глубинаВес - centerOffsetY;
+            rb.position = new Vector3(rb.position.x, targetRigidbodyY, rb.position.z);
+
+            // Не обнуляем горизонтальный импульс брошенного предмета.
+            rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z);
+        }
     }
 
     private void ПроверитьОбъектыВВоде()
@@ -269,32 +425,54 @@ public class WaterGravity : MonoBehaviour
                     continue;
                 }
 
-                // WaterGravity отвечает только за глубину погружения и вес.
-                // Вертикальная цель берётся из фактической поверхности волны.
-                // Частота следования совпадает с FixedUpdate системы волн;
-                // собственная синусоидальная раскачка здесь больше не используется.
-                float surfaceY = ПолучитьВысотуВоды(rb.position);
-                float targetY = surfaceY - setting.глубинаВес;
+                // Удаляем отключённые/уничтоженные коллайдеры из набора.
+                if (setting.collidersInWater.TryGetValue(rb, out HashSet<Collider> waterColliders))
+                {
+                    waterColliders.RemoveWhere(item => item == null || !item.enabled);
+                    if (waterColliders.Count == 0)
+                    {
+                        toRemove.Add(rb);
+                        continue;
+                    }
+                }
+                else
+                {
+                    toRemove.Add(rb);
+                    continue;
+                }
 
-                // Плавучесть задаётся ускорением, а не силой:
-                // масса Rigidbody не должна влиять на высоту удержания.
-                // Пружинная коррекция следует за волной, демпфирование гасит
-                // вертикальную скорость, а компенсация gravity удерживает
-                // объект на заданной глубине даже при большой массе.
-                const float жесткостьСледования = 25;
+                // Обновляем высоту по центру общей оболочки. Если центр оказался
+                // за краем водной сетки, пробуем точки по периметру коллайдера.
+                // При кратковременном отказе используем последнюю реальную высоту
+                // волны, а не Y объекта WaterGravity.
+                float centerOffsetY = 0f;
+                bool foundSurface = ПопробоватьПолучитьВысотуДляRigidbody(
+                    rb, out float surfaceY, out centerOffsetY);
+
+                if (foundSurface)
+                    setting.lastSurfaceHeights[rb] = surfaceY;
+                else if (!setting.lastSurfaceHeights.TryGetValue(rb, out surfaceY))
+                    continue;
+
+                float targetY = surfaceY - setting.глубинаВес - centerOffsetY;
+
+                // Управление ускорением не зависит от массы Rigidbody.
+                // Компенсируем фактическую глобальную гравитацию Unity.
+                const float жесткостьСледования = 25f;
                 const float вертикальноеДемпфирование = 16f;
+                float компенсацияГравитации = rb.useGravity ? -Physics.gravity.y : 0f;
 
                 float ошибкаВысоты = targetY - rb.position.y;
                 float ускорениеВверх =
                     ошибкаВысоты * жесткостьСледования -
                     rb.velocity.y * вертикальноеДемпфирование +
-                    gravity;
+                    компенсацияГравитации;
 
                 rb.AddForce(Vector3.up * ускорениеВверх, ForceMode.Acceleration);
             }
 
             foreach (Rigidbody r in toRemove)
-                setting.objectsInWater.Remove(r);
+                УдалитьОбъектИзВоды(setting, r);
         }
     }
 
@@ -331,14 +509,33 @@ public class WaterGravity : MonoBehaviour
 
         foreach (FloatTagSettings setting in tagSettings)
         {
-            if (other.CompareTag(setting.tag))
-                setting.objectsInWater.Remove(rb);
+            if (!ИмеетТегВИерархии(other, setting.tag))
+                continue;
+
+            if (setting.collidersInWater.TryGetValue(rb, out HashSet<Collider> colliders))
+            {
+                colliders.Remove(other);
+                colliders.RemoveWhere(item => item == null || !item.enabled);
+
+                // Rigidbody остаётся плавающим, пока в воде есть хотя бы один
+                // его активный коллайдер.
+                if (colliders.Count == 0)
+                    УдалитьОбъектИзВоды(setting, rb);
+            }
+            else
+            {
+                УдалитьОбъектИзВоды(setting, rb);
+            }
         }
     }
 
     private void OnDisable()
     {
         foreach (FloatTagSettings setting in tagSettings)
+        {
             setting.objectsInWater.Clear();
+            setting.collidersInWater.Clear();
+            setting.lastSurfaceHeights.Clear();
+        }
     }
 }
