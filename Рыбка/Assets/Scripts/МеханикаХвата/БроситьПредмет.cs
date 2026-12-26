@@ -6,10 +6,13 @@ public class БроситьПредмет : MonoBehaviour
 {
     public Grabber grabber;
 
-
     public void Бросить()
     {
+        if (grabber == null || grabber.удерживаемыйRB == null)
+            return;
+
         ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("Кинуть", transform.position);
+
         if (grabber.сохранённыеСлои.Count > 0)
         {
             foreach (var pair in grabber.сохранённыеСлои)
@@ -20,7 +23,6 @@ public class БроситьПредмет : MonoBehaviour
         }
 
         grabber.сохранённыеСлои.Clear();
-        if (grabber.удерживаемыйRB == null) return;
 
         if (grabber.isIgnoringCollision && grabber.playerCollider != null && grabber.удерживаемыйКоллайдер != null)
         {
@@ -28,18 +30,21 @@ public class БроситьПредмет : MonoBehaviour
             grabber.isIgnoringCollision = false;
         }
 
-        // Сохраним ссылку локально потому что ниже её обнулим
         Rigidbody rb = grabber.удерживаемыйRB;
 
-        // Вернуть настройки
         rb.useGravity = true;
         rb.drag = 0f;
         rb.angularDrag = 0.05f;
-        rb.interpolation = RigidbodyInterpolation.None;
-        rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        // Не переключаемся обратно на Discrete: брошенный объект также может пройти сквозь Terrain.
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.constraints = RigidbodyConstraints.None;
 
-        // Импульс
+        ЗащитаОтПровалаВTerrain защита = rb.GetComponent<ЗащитаОтПровалаВTerrain>();
+        if (защита == null)
+            защита = rb.gameObject.AddComponent<ЗащитаОтПровалаВTerrain>();
+        защита.ПроверитьИИсправитьСейчас();
+
         Vector3 сила = transform.forward * grabber.силаБроска;
         rb.AddForce(сила, ForceMode.Impulse);
 
