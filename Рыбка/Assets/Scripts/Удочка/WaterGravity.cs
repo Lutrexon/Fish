@@ -128,7 +128,7 @@ public class WaterGravity : MonoBehaviour
 
                 // Проверяем все коллайдеры, принадлежащие этому Rigidbody:
                 // достаточно касания пола хотя бы одним из них.
-                ТегЗемляКасание земляComp = rb.GetComponent<TегЗемляКасание>();
+                ТегЗемляКасание земляComp = rb.GetComponent<ТегЗемляКасание>();
                 if (земляComp == null)
                     земляComp = rb.GetComponentInChildren<TегЗемляКасание>();
 
