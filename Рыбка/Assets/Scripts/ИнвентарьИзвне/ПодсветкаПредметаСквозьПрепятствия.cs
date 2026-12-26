@@ -6,9 +6,15 @@ using UnityEngine;
 public sealed class ПодсветкаПредметаСквозьПрепятствия : MonoBehaviour
 {
     private const string ShaderName = "Hidden/WorldItemOccludedWhite";
+    private const float СтандартноеЗатуханиеОт = 3f;
+    private const float СтандартноеЗатуханиеДо = 8f;
+    private const float ЗатуханиеЖивойРыбыОт = -2f;
+    private const float ЗатуханиеЖивойРыбыДо = -1f;
     private readonly List<KeyValuePair<Renderer, Renderer>> накладки =
         new List<KeyValuePair<Renderer, Renderer>>();
     private Material материал;
+    private РыбаМертва состояниеРыбы;
+    private bool используетсяСтандартноеЗатухание;
 
     private void Awake()
     {
@@ -27,8 +33,16 @@ public sealed class ПодсветкаПредметаСквозьПрепятс
             hideFlags = HideFlags.HideAndDontSave,
             renderQueue = 3050
         };
-        материал.SetFloat("_FadeNear", 3f);
-        материал.SetFloat("_FadeFar", 8f);
+        материал.SetFloat("_FadeNear", СтандартноеЗатуханиеОт);
+        материал.SetFloat("_FadeFar", СтандартноеЗатуханиеДо);
+
+        // Живая рыба не затухает по расстоянию, но проверка перекрытия остаётся прежней.
+        // После смерти возвращаем обычный диапазон затухания мировых предметов.
+        состояниеРыбы = GetComponentInParent<РыбаМертва>();
+        if (состояниеРыбы == null)
+            состояниеРыбы = GetComponentInChildren<РыбаМертва>(true);
+        используетсяСтандартноеЗатухание = состояниеРыбы == null || состояниеРыбы.ужеСделали;
+        ПрименитьЗатухание();
 
         MeshFilter rootMesh = GetComponent<MeshFilter>();
         bool rootIsPlaceholderCube = rootMesh != null && rootMesh.sharedMesh != null &&
@@ -95,11 +109,33 @@ public sealed class ПодсветкаПредметаСквозьПрепятс
 
     private void LateUpdate()
     {
+        if (состояниеРыбы != null)
+        {
+            bool нужноСтандартноеЗатухание = состояниеРыбы.ужеСделали;
+            if (нужноСтандартноеЗатухание != используетсяСтандартноеЗатухание)
+            {
+                используетсяСтандартноеЗатухание = нужноСтандартноеЗатухание;
+                ПрименитьЗатухание();
+            }
+        }
+
         foreach (var pair in накладки)
         {
             if (pair.Value == null) continue;
             pair.Value.enabled = pair.Key != null && pair.Key.enabled && pair.Key.gameObject.activeInHierarchy;
         }
+    }
+
+    private void ПрименитьЗатухание()
+    {
+        if (материал == null) return;
+
+        материал.SetFloat("_FadeNear", используетсяСтандартноеЗатухание
+            ? СтандартноеЗатуханиеОт
+            : ЗатуханиеЖивойРыбыОт);
+        материал.SetFloat("_FadeFar", используетсяСтандартноеЗатухание
+            ? СтандартноеЗатуханиеДо
+            : ЗатуханиеЖивойРыбыДо);
     }
 
     private void OnDestroy()
