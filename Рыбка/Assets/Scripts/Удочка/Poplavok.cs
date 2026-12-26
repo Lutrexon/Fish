@@ -33,6 +33,13 @@ public class Poplavok : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("Максимальное боковое смещение поплавка при приводнении, в метрах.")]
     private float максимумПоправкиПриПриводнении = 0.2f;
 
+    [Header("Диагностика замирания поплавка")]
+    [SerializeField, Tooltip("Включи на время проверки. В Console будет одна подробная запись в секунду.")]
+    private bool вестиДиагностикуДвижения = false;
+    [SerializeField, Min(0.1f), Tooltip("Интервал диагностических записей в секундах.")]
+    private float интервалДиагностики = 1f;
+    private float таймерДиагностики;
+
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
     private bool выполняетсяАнимацияКлева;
@@ -172,6 +179,52 @@ public class Poplavok : MonoBehaviour
         // с физическим состоянием поплавка.
         ОбновитьПлавнуюПоправкуВПолёте();
         ОбновитьПоложениеПоВолнам();
+        ЗаписатьДиагностикуДвижения();
+    }
+
+    private void ЗаписатьДиагностикуДвижения()
+    {
+        if (!вестиДиагностикуДвижения)
+            return;
+
+        таймерДиагностики += Time.fixedDeltaTime;
+        if (таймерДиагностики < Mathf.Max(0.1f, интервалДиагностики))
+            return;
+        таймерДиагностики = 0f;
+
+        Rigidbody физика = удочкаСсылка != null && удочкаСсылка.поплавокRb != null
+            ? удочкаСсылка.поплавокRb
+            : rb;
+
+        if (физика == null)
+        {
+            Debug.LogWarning("[Poplavok Диагностика] Rigidbody поплавка отсутствует.", this);
+            return;
+        }
+
+        if (источникВолн == null)
+            источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
+
+        bool поверхностьНайдена = источникВолн != null &&
+            источникВолн.TryGetSurfaceHeight(физика.position, out float высотаПоверхности);
+
+        Debug.Log(
+            "[Poplavok Диагностика] " +
+            $"time={Time.time:F2}; frame={Time.frameCount}; " +
+            $"заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}; " +
+            $"находитсяНаВоде={находитсяНаВоде}; " +
+            $"горизонтальнаяЦель={естьГоризонтальнаяЦельМиниигры}; " +
+            $"isKinematic={физика.isKinematic}; useGravity={физика.useGravity}; " +
+            $"interpolation={физика.interpolation}; " +
+            $"rbPosition={физика.position}; transformPosition={физика.transform.position}; " +
+            $"velocity={физика.velocity}; angularVelocity={физика.angularVelocity}; " +
+            $"surfaceFound={поверхностьНайдена}; " +
+            $"surfaceY={(поверхностьНайдена ? высотаПоверхности.ToString("F3") : "нет")}; " +
+            $"естьПоследняяВысотаВоды={естьПоследняяВысотаВоды}; " +
+            $"последняяВысотаВоды={последняяВысотаВоды:F3}; " +
+            $"скоростьПоВертикали={скоростьПоВертикали:F3}; " +
+            $"источникВолн={(источникВолн != null ? источникВолн.name : "NULL")}",
+            this);
     }
 
     private void ОбновитьПоложениеПоВолнам()
@@ -291,6 +344,9 @@ public class Poplavok : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        if (вестиДиагностикуДвижения && other != null)
+            Debug.Log($"[Poplavok Диагностика] OnTriggerEnter: {other.name}, tag={other.tag}, находитсяНаВоде={находитсяНаВоде}, заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}", this);
+
         if (КлевоеМесто)
             return;
 
