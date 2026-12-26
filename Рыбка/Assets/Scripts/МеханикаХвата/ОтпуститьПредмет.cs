@@ -60,8 +60,6 @@ public class ОтпуститьПредмет : MonoBehaviour
             Bounds bounds = itemCollider.bounds;
             float highestTerrainY = float.NegativeInfinity;
 
-            // Сетка по всей площади коллайдера учитывает большие сундуки,
-            // даже если их центр находится за пределами суши.
             for (int z = 0; z < samples; z++)
             {
                 float worldZ = Mathf.Lerp(bounds.min.z, bounds.max.z, z / (float)(samples - 1));
@@ -87,12 +85,14 @@ public class ОтпуститьПредмет : MonoBehaviour
             }
         }
 
-        // Корректируем только проникновение внутрь Terrain, не опускаем предметы.
         if (requiredLift > 0f)
             rb.position += Vector3.up * requiredLift;
     }
+
     public void Отпустить()
     {
+        if (grabber == null || grabber.удерживаемыйRB == null)
+            return;
 
         if (grabber.сохранённыеСлои.Count > 0)
         {
@@ -104,23 +104,27 @@ public class ОтпуститьПредмет : MonoBehaviour
         }
 
         grabber.сохранённыеСлои.Clear();
-        // Перед включением физики выводим крупный предмет из возможного
-        // пересечения с поверхностью Terrain по всей площади его коллайдеров.
         Rigidbody отпускаемыйRB = grabber.удерживаемыйRB;
+
+        // Сначала убираем возможное пересечение, затем включаем физику.
         ПоднятьИзTerrainЕслиПересекается(отпускаемыйRB);
 
-        // При обычном отпускании предмет не должен сохранять скорость,
-        // набранную системой следования за точкой удержания.
         отпускаемыйRB.velocity = Vector3.zero;
         отпускаемыйRB.angularVelocity = Vector3.zero;
         отпускаемыйRB.useGravity = true;
         отпускаемыйRB.drag = 0f;
         отпускаемыйRB.angularDrag = 0.05f;
         отпускаемыйRB.interpolation = RigidbodyInterpolation.Interpolate;
-        // CCD предотвращает прохождение крупных предметов сквозь Terrain
-        // при падении между физическими кадрами.
         отпускаемыйRB.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         отпускаемыйRB.constraints = RigidbodyConstraints.None;
+
+        // Дополнительная страховка работает и после отпускания:
+        // если физика всё же пропустит объект сквозь Terrain, он будет возвращён над поверхностью.
+        ЗащитаОтПровалаВTerrain защита = отпускаемыйRB.GetComponent<ЗащитаОтПровалаВTerrain>();
+        if (защита == null)
+            защита = отпускаемыйRB.gameObject.AddComponent<ЗащитаОтПровалаВTerrain>();
+        защита.ПроверитьИИсправитьСейчас();
+
         if (grabber.isIgnoringCollision && grabber.playerCollider != null && grabber.удерживаемыйКоллайдер != null)
         {
             Physics.IgnoreCollision(grabber.playerCollider, grabber.удерживаемыйКоллайдер, false);
@@ -129,7 +133,5 @@ public class ОтпуститьПредмет : MonoBehaviour
 
         grabber.удерживаемыйRB = null;
         grabber.удерживаемыйКоллайдер = null;
-
-
     }
 }
