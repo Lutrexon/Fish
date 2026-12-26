@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8437601177849469139}
   - component: {fileID: 4539897881243330413}
   - component: {fileID: 5689664028595492701}
+  - component: {fileID: 7812345678901234567}
   m_Layer: 0
   m_Name: "\u041A\u043B\u0435\u0432\u043E\u0435\u041C\u0435\u0441\u0442\u043E"
   m_TagString: "\u041A\u043B\u0435\u0432\u043E\u0435\u041C\u0435\u0441\u0442\u043E"
@@ -142,3 +143,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   "\u0432\u0440\u0435\u043C\u044F\u0418\u0441\u0447\u0435\u0437\u043D\u043E\u0432\u0435\u043D\u0438\u044F": 1
+--- !u!114 &7812345678901234567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4308020241065362003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4f6b0d7e3a4b8f9d1c2a6e5f703b41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  волны: {fileID: 0}
+  детализацияСетки: 11
+  смещениеНадВодой: 0.015
+  частотаОбновления: 30
