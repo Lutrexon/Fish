@@ -89,8 +89,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private bool initialized;
 
     // Публичные параметры береговой линии для расчёта безопасной точки остановки.
-    public float УровеньВоды => waterLevel;
-    public float ПорогОбрезкиПоВысоте => порогОбрезкиПоВысоте;
     public float СмещениеВодыОтБерега => смещениеВодыОтБерега;
 
     /// <summary>
