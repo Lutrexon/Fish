@@ -205,8 +205,9 @@ public class Poplavok : MonoBehaviour
         if (источникВолн == null)
             источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
 
+        float высотаПоверхности = 0f;
         bool поверхностьНайдена = источникВолн != null &&
-            источникВолн.TryGetSurfaceHeight(физика.position, out float высотаПоверхности);
+            источникВолн.TryGetSurfaceHeight(физика.position, out высотаПоверхности);
 
         Debug.Log(
             "[Poplavok Диагностика] " +
