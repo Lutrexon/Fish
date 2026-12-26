@@ -12,6 +12,14 @@ public class Волна : MonoBehaviour
     public Transform точкаВыброса;
     public СохранениеИгровыхОбъектов объектов;
 
+    [Header("Касание острова")]
+    [Tooltip("Необязательная точка на переднем крае воды. Если не назначена, используется позиция волны.")]
+    public Transform точкаКасанияОстрова;
+    [Min(0f), Tooltip("Насколько близко точка воды должна подойти к поверхности острова, чтобы волна начала погружаться.")]
+    public float допускКасанияОстрова = 0.2f;
+    private Collider colliderОстрова;
+    private bool ожидаетКасанияОстрова;
+
 
     [Header("Параметры выброса")]
     public float дистанцияПараболы = 5f; // Длина полёта предмета
@@ -158,6 +166,22 @@ public class Волна : MonoBehaviour
 
         if (остров == null || достиглаОстрова) return;
 
+        // Триггер у волны может быть больше видимой кромки воды.
+        // После первого пересечения с островом продолжаем движение и ждём,
+        // пока сама контрольная точка воды действительно подойдёт к поверхности.
+        if (ожидаетКасанияОстрова)
+        {
+            if (colliderОстрова == null)
+            {
+                ожидаетКасанияОстрова = false;
+            }
+            else if (ПроверитьКасаниеОстрова())
+            {
+                ЗавершитьПодходКОстрову();
+                return;
+            }
+        }
+
         Vector3 цель = new Vector3(остров.position.x, высота, остров.position.z);
         Vector3 направление = (цель - transform.position).normalized;
         transform.position += направление * скорость * Time.deltaTime;
@@ -220,15 +244,49 @@ public class Волна : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Пол") && !достиглаОстрова)
+        if (other.CompareTag("Пол") && !достиглаОстрова && !ожидаетКасанияОстрова)
         {
-            достиглаОстрова = true;
-            Debug.Log("Волна у острова");
-           
-            УменьшитьГромкостьПлавно(1.5f); // за 1.5 секунды в ноль
-            ВыброситьПредмет();
-            НачатьУход();
+            colliderОстрова = other;
+            ожидаетКасанияОстрова = true;
+
+            // Если контрольная точка уже касается поверхности, завершаем сразу.
+            if (ПроверитьКасаниеОстрова())
+                ЗавершитьПодходКОстрову();
         }
+    }
+
+    private bool ПроверитьКасаниеОстрова()
+    {
+        if (colliderОстрова == null)
+            return false;
+
+        Vector3 точкаВоды = точкаКасанияОстрова != null
+            ? точкаКасанияОстрова.position
+            : transform.position;
+
+        Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(точкаВоды);
+
+        // Для касания важна горизонтальная дистанция: высота поверхности
+        // TerrainCollider может отличаться от высоты визуальной воды.
+        точкаВоды.y = 0f;
+        ближайшаяТочка.y = 0f;
+
+        return Vector3.Distance(точкаВоды, ближайшаяТочка) <= допускКасанияОстрова;
+    }
+
+    private void ЗавершитьПодходКОстрову()
+    {
+        if (достиглаОстрова)
+            return;
+
+        достиглаОстрова = true;
+        ожидаетКасанияОстрова = false;
+
+        Debug.Log("Вода волны коснулась острова");
+
+        УменьшитьГромкостьПлавно(1.5f);
+        ВыброситьПредмет();
+        НачатьУход();
     }
     private void НачатьУход()
     {
@@ -290,7 +348,14 @@ public class Волна : MonoBehaviour
         Rigidbody rb = предмет.GetComponent<Rigidbody>();
         if (rb == null) rb = предмет.AddComponent<Rigidbody>();
 
-        // 🔒 Зафиксировать вращение, чтобы Rigidbody не крутился
+        // Предмет должен перейти из кинематического режима префаба
+        // в обычную физику, иначе назначенная скорость не запустит его в полёт.
+        rb.isKinematic = false;
+        rb.useGravity = true;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        // Зафиксировать вращение, чтобы Rigidbody не крутился.
         rb.freezeRotation = true;
 
         // Направление на остров
