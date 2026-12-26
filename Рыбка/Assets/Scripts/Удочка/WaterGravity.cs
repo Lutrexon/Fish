@@ -458,8 +458,8 @@ public class WaterGravity : MonoBehaviour
 
                 // Управление ускорением не зависит от массы Rigidbody.
                 // Компенсируем фактическую глобальную гравитацию Unity.
-                const float жесткостьСледования = 25f;
-                const float вертикальноеДемпфирование = 16f;
+                const float жесткостьСледования = 18f;
+                const float вертикальноеДемпфирование = 24f;
                 float компенсацияГравитации = rb.useGravity ? -Physics.gravity.y : 0f;
 
                 float ошибкаВысоты = targetY - rb.position.y;
