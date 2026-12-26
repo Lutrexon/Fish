@@ -33,24 +33,57 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
     private static readonly int ColorId = Shader.PropertyToID("_Color");
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
+    private bool предупреждениеОВолнахВыведено;
+
     private void Awake()
     {
         исходныйСпрайт = GetComponent<SpriteRenderer>();
         if (исходныйСпрайт == null)
         {
-            Debug.LogError("[КлёвоеМестоПоВолнам] Не найден SpriteRenderer для анимации кадров.", this);
-            enabled = false;
+            Debug.LogError("[КлёвоеМестоПоВолнам] На объекте отсутствует SpriteRenderer. Компонент не будет отключаться автоматически.", this);
             return;
         }
+    }
+
+    private void Start()
+    {
+        // Start вызывается после Awake всех объектов сцены.
+        // Если система воды создаётся позднее или временно неактивна,
+        // поиск продолжится в LateUpdate.
+        ПопробоватьИнициализировать();
+    }
+
+    private void ПопробоватьИнициализировать()
+    {
+        if (сеткаСоздана || исходныйСпрайт == null)
+            return;
 
         if (волны == null)
-            волны = FindObjectOfType<ScriptedShorelineWaves>();
+            волны = FindObjectOfType<ScriptedShorelineWaves>(true);
 
         if (волны == null)
         {
-            Debug.LogError("[КлёвоеМестоПоВолнам] В сцене не найдена ScriptedShorelineWaves.", this);
-            enabled = false;
+            if (!предупреждениеОВолнахВыведено)
+            {
+                Debug.LogWarning("[КлёвоеМестоПоВолнам] Система ScriptedShorelineWaves пока не найдена. Поиск будет повторяться; компонент остаётся включённым.", this);
+                предупреждениеОВолнахВыведено = true;
+            }
             return;
+        }
+
+        if (исходныйСпрайт.sharedMaterial == null)
+        {
+            Shader spriteShader = Shader.Find("Sprites/Default");
+            if (spriteShader == null)
+            {
+                Debug.LogError("[КлёвоеМестоПоВолнам] Не найден материал или шейдер Sprites/Default. Исходная PNG-анимация оставлена видимой.", this);
+                return;
+            }
+            материал = new Material(spriteShader);
+        }
+        else
+        {
+            материал = new Material(исходныйСпрайт.sharedMaterial);
         }
 
         фильтр = GetComponent<MeshFilter>();
@@ -58,26 +91,6 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
 
         визуал = GetComponent<MeshRenderer>();
         if (визуал == null) визуал = gameObject.AddComponent<MeshRenderer>();
-
-        // Используем тот же шейдер, что и исходный SpriteRenderer.
-        // Так MeshRenderer получает корректную альфа-прозрачность PNG-кадров
-        // и не пытается отображать Sprite через другой URP-шейдер.
-        if (исходныйСпрайт.sharedMaterial != null)
-        {
-            материал = new Material(исходныйСпрайт.sharedMaterial);
-        }
-        else
-        {
-            Shader spriteShader = Shader.Find("Sprites/Default");
-            if (spriteShader != null) материал = new Material(spriteShader);
-        }
-
-        if (материал == null)
-        {
-            Debug.LogError("[КлёвоеМестоПоВолнам] Не удалось создать материал для водяного спрайта.", this);
-            enabled = false;
-            return;
-        }
 
         визуал.sharedMaterial = материал;
         визуал.shadowCastingMode = ShadowCastingMode.Off;
@@ -93,16 +106,24 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
         меш.MarkDynamic();
         фильтр.sharedMesh = меш;
 
-        // SpriteRenderer остаётся включённым как источник кадров для Animator,
-        // но рисует только MeshRenderer, чтобы не было двойного изображения.
-        исходныйСпрайт.forceRenderingOff = true;
         ОбновитьКадрСпрайта(true);
         сеткаСоздана = true;
+        следующийШаг = 0f;
+        исходныйСпрайт.forceRenderingOff = true;
+        предупреждениеОВолнахВыведено = false;
+        Debug.Log("[КлёвоеМестоПоВолнам] Сетка клёвого места создана; подключена система волн.", this);
     }
 
     private void LateUpdate()
     {
-        if (!сеткаСоздана || исходныйСпрайт == null || исходныйСпрайт.sprite == null)
+        if (!сеткаСоздана)
+        {
+            ПопробоватьИнициализировать();
+            if (!сеткаСоздана)
+                return;
+        }
+
+        if (исходныйСпрайт == null || исходныйСпрайт.sprite == null)
             return;
 
         ОбновитьКадрСпрайта(false);
