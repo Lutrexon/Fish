@@ -150,9 +150,27 @@ public class WaterGravity : MonoBehaviour
         return земляComp != null && земляComp.КасаетсяПола;
     }
 
+    // Тег может находиться как на самом коллайдере, так и на корневом объекте предмета.
+    private bool ИмеетТегВИерархии(Collider other, string tag)
+    {
+        if (other == null || string.IsNullOrEmpty(tag))
+            return false;
+
+        Transform current = other.transform;
+        while (current != null)
+        {
+            if (current.CompareTag(tag))
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
     private void ДобавитьОбъектВВоду(Collider other, FloatTagSettings setting)
     {
-        if (other == null || setting == null || !other.CompareTag(setting.tag))
+        if (other == null || setting == null || !ИмеетТегВИерархии(other, setting.tag))
             return;
 
         // Поплавком управляет Poplavok + ScriptedShorelineWaves.
@@ -165,7 +183,7 @@ public class WaterGravity : MonoBehaviour
         if (rb == null)
             return;
 
-        if (other.CompareTag("Предмет"))
+        if (ИмеетТегВИерархии(other, "Предмет"))
         {
             ТегЗемляКасание земляComp = other.GetComponentInParent<ТегЗемляКасание>();
 
@@ -318,7 +336,7 @@ public class WaterGravity : MonoBehaviour
 
         foreach (FloatTagSettings setting in tagSettings)
         {
-            if (other.CompareTag(setting.tag))
+            if (ИмеетТегВИерархии(other, setting.tag))
                 setting.objectsInWater.Remove(rb);
         }
     }
