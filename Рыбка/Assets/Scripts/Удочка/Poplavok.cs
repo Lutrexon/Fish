@@ -43,6 +43,14 @@ public class Poplavok : MonoBehaviour
     private Vector3 диагностикаПозицияДоMovePosition;
     private Vector3 диагностикаПозицияНаПредыдущемШаге;
     private Vector3 диагностикаСмещениеЗаШаг;
+    private Vector3 диагностикаОжидаемаяПозицияПослеMovePosition;
+    private Vector3 диагностикаОшибкаПримененияMovePosition;
+    private Vector3 диагностикаСмещениеMovePosition;
+    private Vector3 диагностикаСмещениеTransformМеждуКадрами;
+    private Vector3 диагностикаРасхождениеTransformRigidbody;
+    private Vector3 диагностикаTransformНаПредыдущемКадре;
+    private bool диагностикаЕстьОжидаемаяПозиция;
+    private bool диагностикаЕстьTransformНаПредыдущемКадре;
     private bool естьПредыдущаяПозицияДляДиагностики;
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
@@ -185,12 +193,24 @@ public class Poplavok : MonoBehaviour
 
             if (rbДляДиагностики != null)
             {
+                Vector3 текущаяПозицияRigidbody = rbДляДиагностики.position;
+
+                // В начале следующего физического шага проверяем, дошёл ли Rigidbody
+                // до цели MovePosition, отправленной на предыдущем шаге.
+                if (диагностикаЕстьОжидаемаяПозиция)
+                {
+                    диагностикаОшибкаПримененияMovePosition =
+                        текущаяПозицияRigidbody - диагностикаОжидаемаяПозицияПослеMovePosition;
+                }
+
                 if (естьПредыдущаяПозицияДляДиагностики)
-                    диагностикаСмещениеЗаШаг = rbДляДиагностики.position - диагностикаПозицияНаПредыдущемШаге;
+                    диагностикаСмещениеЗаШаг = текущаяПозицияRigidbody - диагностикаПозицияНаПредыдущемШаге;
                 else
                     естьПредыдущаяПозицияДляДиагностики = true;
 
-                диагностикаПозицияНаПредыдущемШаге = rbДляДиагностики.position;
+                диагностикаПозицияНаПредыдущемШаге = текущаяПозицияRigidbody;
+                диагностикаРасхождениеTransformRigidbody =
+                    rbДляДиагностики.transform.position - текущаяПозицияRigidbody;
             }
         }
 
@@ -201,6 +221,42 @@ public class Poplavok : MonoBehaviour
         ОбновитьПлавнуюПоправкуВПолёте();
         ОбновитьПоложениеПоВолнам();
         ЗаписатьДиагностикуДвижения();
+    }
+
+    private void LateUpdate()
+    {
+        if (!вестиДиагностикуДвижения)
+            return;
+
+        Rigidbody физика = удочкаСсылка != null && удочкаСсылка.поплавокRb != null
+            ? удочкаСсылка.поплавокRb
+            : rb;
+
+        if (физика == null)
+            return;
+
+        // Снимаем Transform после Update/LateUpdate остальных обычных компонентов.
+        // Это помогает заметить смещения между физическими шагами.
+        Vector3 текущаяПозицияTransform = физика.transform.position;
+
+        if (диагностикаЕстьTransformНаПредыдущемКадре)
+        {
+            диагностикаСмещениеTransformМеждуКадрами =
+                текущаяПозицияTransform - диагностикаTransformНаПредыдущемКадре;
+        }
+        else
+        {
+            диагностикаЕстьTransformНаПредыдущемКадре = true;
+        }
+
+        диагностикаTransformНаПредыдущемКадре = текущаяПозицияTransform;
+        диагностикаРасхождениеTransformRigidbody =
+            текущаяПозицияTransform - физика.position;
+    }
+
+    private static string ФорматВектораДиагностики(Vector3 значение)
+    {
+        return $"({значение.x:F5}, {значение.y:F5}, {значение.z:F5})";
     }
 
     private void ЗаписатьДиагностикуДвижения()
@@ -238,12 +294,18 @@ public class Poplavok : MonoBehaviour
             $"горизонтальнаяЦель={естьГоризонтальнаяЦельМиниигры}; " +
             $"isKinematic={физика.isKinematic}; useGravity={физика.useGravity}; " +
             $"interpolation={физика.interpolation}; " +
-            $"rbPosition={физика.position}; transformPosition={физика.transform.position}; " +
+            $"rbPosition={ФорматВектораДиагностики(физика.position)}; " +
+            $"transformPosition={ФорматВектораДиагностики(физика.transform.position)}; " +
             $"parent={(физика.transform.parent != null ? физика.transform.parent.name : "NULL")}; " +
-            $"localPosition={физика.transform.localPosition}; rbId={физика.GetInstanceID()}; " +
-            $"moveTarget={диагностикаЦельMovePosition}; beforeMove={диагностикаПозицияДоMovePosition}; " +
-            $"previousStepPosition={диагностикаПозицияНаПредыдущемШаге}; " +
-            $"deltaFromPreviousStep={диагностикаСмещениеЗаШаг}; " +
+            $"localPosition={ФорматВектораДиагностики(физика.transform.localPosition)}; rbId={физика.GetInstanceID()}; " +
+            $"moveTarget={ФорматВектораДиагностики(диагностикаЦельMovePosition)}; " +
+            $"beforeMove={ФорматВектораДиагностики(диагностикаПозицияДоMovePosition)}; " +
+            $"requestedDelta={ФорматВектораДиагностики(диагностикаСмещениеMovePosition)}; " +
+            $"expectedPositionError={ФорматВектораДиагностики(диагностикаОшибкаПримененияMovePosition)}; " +
+            $"previousStepPosition={ФорматВектораДиагностики(диагностикаПозицияНаПредыдущемШаге)}; " +
+            $"deltaFromPreviousStep={ФорматВектораДиагностики(диагностикаСмещениеЗаШаг)}; " +
+            $"transformDeltaBetweenFrames={ФорматВектораДиагностики(диагностикаСмещениеTransformМеждуКадрами)}; " +
+            $"transformMinusRigidbody={ФорматВектораДиагностики(диагностикаРасхождениеTransformRigidbody)}; " +
             $"velocity={физика.velocity}; angularVelocity={физика.angularVelocity}; " +
             $"surfaceFound={поверхностьНайдена}; " +
             $"surfaceY={(поверхностьНайдена ? высотаПоверхности.ToString("F3") : "нет")}; " +
@@ -325,7 +387,7 @@ public class Poplavok : MonoBehaviour
             // До первого достоверного замера не придумываем высоту воды.
             // Главное — не сбрасывать скорость сглаживания при единичном
             // пропуске выборки: это и создавало повторяющиеся рывки по Y.
-            физика.MovePosition(новаяПозиция);
+            ДиагностироватьИПереместить(физика, новаяПозиция);
             return;
         }
 
@@ -342,8 +404,20 @@ public class Poplavok : MonoBehaviour
             Mathf.Max(0.5f, максимальнаяСкоростьСледования),
             Time.fixedDeltaTime);
 
-        диагностикаПозицияДоMovePosition = физика.position;
-        диагностикаЦельMovePosition = новаяПозиция;
+        ДиагностироватьИПереместить(физика, новаяПозиция);
+    }
+
+    private void ДиагностироватьИПереместить(Rigidbody физика, Vector3 новаяПозиция)
+    {
+        if (вестиДиагностикуДвижения)
+        {
+            диагностикаПозицияДоMovePosition = физика.position;
+            диагностикаЦельMovePosition = новаяПозиция;
+            диагностикаСмещениеMovePosition = новаяПозиция - физика.position;
+            диагностикаОжидаемаяПозицияПослеMovePosition = новаяПозиция;
+            диагностикаЕстьОжидаемаяПозиция = true;
+        }
+
         физика.MovePosition(новаяПозиция);
     }
 
