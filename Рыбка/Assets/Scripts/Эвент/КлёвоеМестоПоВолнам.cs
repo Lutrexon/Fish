@@ -16,8 +16,13 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
     [SerializeField, Min(0.02f)] private float частотаОбновления = 30f;
 
     private SpriteRenderer исходныйСпрайт;
+
     public MeshFilter фильтр;
     public MeshRenderer визуал;
+
+    private GameObject объектМеша;
+
+
     private Mesh меш;
     private Material материал;
     private MaterialPropertyBlock свойстваМатериала;
@@ -80,11 +85,30 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
             материал = new Material(исходныйСпрайт.sharedMaterial);
         }
 
-        фильтр = GetComponent<MeshFilter>();
-        if (фильтр == null) фильтр = gameObject.AddComponent<MeshFilter>();
+        // Рендер меша размещаем на отдельнем дочернем объекте.
+        // Так SpriteRenderer, Animator и коллайдер клёвого места не конфликтуют
+        // с MeshRenderer на одном GameObject.
+        объектМеша = new GameObject("Клёвое место — деформируемый меш");
+        Transform transformМеша = объектМеша.transform;
+        transformМеша.SetParent(transform, false);
+        transformМеша.localPosition = Vector3.zero;
+        transformМеша.localRotation = Quaternion.identity;
+        transformМеша.localScale = Vector3.one;
 
-        визуал = GetComponent<MeshRenderer>();
-        if (визуал == null) визуал = gameObject.AddComponent<MeshRenderer>();
+        фильтр = объектМеша.AddComponent<MeshFilter>();
+        визуал = объектМеша.AddComponent<MeshRenderer>();
+
+        if (фильтр == null || визуал == null)
+        {
+            Debug.LogError("[КлёвоеМестоПоВолнам] Unity не смогла создать MeshFilter или MeshRenderer на дочернем объекте.", this);
+            if (объектМеша != null)
+            {
+                if (Application.isPlaying) Destroy(объектМеша);
+                else DestroyImmediate(объектМеша);
+            }
+            объектМеша = null;
+            return;
+        }
 
         визуал.sharedMaterial = материал;
         визуал.shadowCastingMode = ShadowCastingMode.Off;
@@ -287,6 +311,12 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
 
         if (фильтр != null && фильтр.sharedMesh == меш)
             фильтр.sharedMesh = null;
+
+        if (объектМеша != null)
+        {
+            if (Application.isPlaying) Destroy(объектМеша);
+            else DestroyImmediate(объектМеша);
+        }
 
         if (меш != null)
         {
