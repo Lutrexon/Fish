@@ -177,7 +177,9 @@ public class ФормаИнвентаря : MonoBehaviour
 
         if (!плавно)
         {
-            RestoreActiveSlotAfterLayout();
+            // При первом построении веера активная карта сразу занимает
+            // выбранное положение. Не запускаем вторую анимацию выдвижения.
+            RestoreActiveSlotAfterLayout(false);
             yield break;
         }
 
@@ -204,11 +206,11 @@ public class ФормаИнвентаря : MonoBehaviour
             карта.localRotation = endRot[i];
         }
 
-        RestoreActiveSlotAfterLayout();
+        RestoreActiveSlotAfterLayout(true);
     }
 
     // Восстановление активного слота после layout/анимации: поднятие, слой и рамка
-    private void RestoreActiveSlotAfterLayout()
+    private void RestoreActiveSlotAfterLayout(bool анимироватьВыдвижение = true)
     {
 
       
@@ -246,9 +248,16 @@ public class ФормаИнвентаря : MonoBehaviour
             // поднятие активного слота по Y
             Vector3 basePos = карта.localPosition;
             if (i == активныйСлот)
-                StartCoroutine(ПлавноеВыдвижениеКарты(карта, basePos, выдвижениеАктивного));
+            {
+                if (анимироватьВыдвижение)
+                    StartCoroutine(ПлавноеВыдвижениеКарты(карта, basePos, выдвижениеАктивного));
+                else
+                    карта.localPosition = new Vector3(basePos.x, basePos.y + выдвижениеАктивного, basePos.z);
+            }
             else
+            {
                 карта.localPosition = new Vector3(basePos.x, basePos.y, basePos.z);
+            }
 
             // рамки: включаем только у активного, у остальных выключаем
             var slot = карта.GetComponent<СлотИнвентаря>();
@@ -356,11 +365,20 @@ public class ФормаИнвентаря : MonoBehaviour
     public IEnumerator ПереключитьСлот(int старый, int новый, float выдвижение)
     {
      
-        ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("ВыборКарты");
-
-
         int count = transform.childCount;
         if (count == 0) yield break;
+
+        старый = Mathf.Clamp(старый, 0, count - 1);
+        новый = Mathf.Clamp(новый, 0, count - 1);
+
+        // Повторный выбор уже активной карты не должен запускать анимацию.
+        if (старый == новый)
+        {
+            активныйСлот = новый;
+            yield break;
+        }
+
+        ЗвуковойЭфект.Instance?.ПроигратьЗвук2Д("ВыборКарты");
         активныйСлот = новый;
         // Сохраняем стартовые позиции всех карт
         Vector3[] startPos = new Vector3[count];
