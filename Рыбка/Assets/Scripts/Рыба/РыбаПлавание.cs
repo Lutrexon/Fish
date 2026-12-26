@@ -20,11 +20,8 @@ public class РыбаПлавание : MonoBehaviour
     [Tooltip("Максимальная глубина поиска твёрдого дна под рыбой.")]
     public float глубинаПоискаДна = 100f;
 
-    [Tooltip("Насколько глубоко центр рыбы должен уйти ниже верхней границы водяного триггера, прежде чем начнётся погружение.")]
+    [Tooltip("Насколько глубоко центр рыбы должен уйти ниже поверхности воды, прежде чем начнётся погружение и сработают звук и всплеск.")]
     public float минимальнаяГлубинаПогружения = 0.45f;
-
-    [Tooltip("Минимальный горизонтальный зазор от края острова до рыбы перед началом погружения.")]
-    public float минимальноеРасстояниеДоОстрова = 2f;
 
     [Header("Состояние")]
     public bool вМоре = false;
@@ -45,7 +42,6 @@ public class РыбаПлавание : MonoBehaviour
     private bool эффектКасанияВодыПроигран;
     private Vector3 точкаБулька;
     private Collider[] собственныеКоллайдеры;
-    private Collider[] коллайдерыОстрова;
 
     private void Awake()
     {
@@ -57,10 +53,7 @@ public class РыбаПлавание : MonoBehaviour
     {
         GameObject остров = GameObject.Find("ОстровГлавный");
         if (остров != null)
-        {
             центрОстрова = остров.transform.position;
-            коллайдерыОстрова = остров.GetComponentsInChildren<Collider>(true);
-        }
 
         rb.useGravity = true;
     }
@@ -95,14 +88,34 @@ public class РыбаПлавание : MonoBehaviour
         }
     }
 
+    private void OnTriggerEnter(Collider other)
+    {
+        ПроверитьПогружениеВВоду(other);
+    }
+
     private void OnTriggerStay(Collider other)
     {
-        if (вМоре || !other.CompareTag("Вода"))
+        ПроверитьПогружениеВВоду(other);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        ПроверитьПогружениеВВоду(collision.collider);
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        ПроверитьПогружениеВВоду(collision.collider);
+    }
+
+    private void ПроверитьПогружениеВВоду(Collider вода)
+    {
+        if (вМоре || !ЭтоВода(вода))
             return;
 
-        // Одного касания краем коллайдера недостаточно:
-        // рыба должна заметно погрузиться ниже поверхности и отойти от острова.
-        if (!ДостаточноПогруженаВВоду(other))
+        // Касание краем коллайдера не запускает погружение.
+        // Ждём, пока центр рыбы действительно уйдёт ниже поверхности на заданную глубину.
+        if (!ДостаточноПогруженаВВоду(вода))
             return;
 
         if (!эффектКасанияВодыПроигран)
@@ -112,7 +125,7 @@ public class РыбаПлавание : MonoBehaviour
             Bounds границыРыбы = ПолучитьГраницыРыбы();
             точкаБулька = new Vector3(
                 границыРыбы.center.x,
-                other.bounds.max.y + 0.05f,
+                вода.bounds.max.y + 0.05f,
                 границыРыбы.center.z
             );
 
@@ -125,16 +138,19 @@ public class РыбаПлавание : MonoBehaviour
         НачатьПлавать(true);
     }
 
+    private bool ЭтоВода(Collider collider)
+    {
+        return collider != null &&
+               (collider.CompareTag("Вода") || collider.CompareTag("вода"));
+    }
+
     private bool ДостаточноПогруженаВВоду(Collider вода)
     {
         Bounds границыРыбы = ПолучитьГраницыРыбы();
 
-        // Верхняя грань триггера воды принимается за уровень поверхности.
+        // Верхняя грань водяного коллайдера принимается за уровень поверхности.
         float глубинаЦентра = вода.bounds.max.y - границыРыбы.center.y;
-        if (глубинаЦентра < Mathf.Max(0f, минимальнаяГлубинаПогружения))
-            return false;
-
-        return ДостаточноДалекоОтОстрова(границыРыбы.center);
+        return глубинаЦентра >= Mathf.Max(0f, минимальнаяГлубинаПогружения);
     }
 
     private Bounds ПолучитьГраницыРыбы()
@@ -159,33 +175,6 @@ public class РыбаПлавание : MonoBehaviour
         }
 
         return общиеГраницы;
-    }
-
-    private bool ДостаточноДалекоОтОстрова(Vector3 позиция)
-    {
-        if (коллайдерыОстрова == null || коллайдерыОстрова.Length == 0)
-            return true;
-
-        float нужныйЗазор = Mathf.Max(0f, минимальноеРасстояниеДоОстрова);
-        float нужныйЗазорКвадрат = нужныйЗазор * нужныйЗазор;
-
-        foreach (Collider островнойКоллайдер in коллайдерыОстрова)
-        {
-            if (островнойКоллайдер == null || !островнойКоллайдер.enabled ||
-                !островнойКоллайдер.gameObject.activeInHierarchy || островнойКоллайдер.isTrigger)
-                continue;
-
-            Vector3 ближайшаяТочка = островнойКоллайдер.ClosestPoint(позиция);
-            float dx = позиция.x - ближайшаяТочка.x;
-            float dz = позиция.z - ближайшаяТочка.z;
-
-            // Считаем именно горизонтальный зазор: высота над Terrain
-            // не должна позволять начать погружение прямо над островом.
-            if (dx * dx + dz * dz < нужныйЗазорКвадрат)
-                return false;
-        }
-
-        return true;
     }
 
     private IEnumerator СпавнЭффекта(Vector3 позиция)
@@ -219,14 +208,12 @@ public class РыбаПлавание : MonoBehaviour
         направлениеОтОстрова.y = 0f;
 
         // Локальная ось Z модели (нос рыбы) направляется строго вниз.
-        // Горизонтальное направление от острова задаёт ориентацию спины/боков рыбы.
         Vector3 ориентирВверх = направлениеОтОстрова.sqrMagnitude > 0.001f
             ? направлениеОтОстрова.normalized
             : Vector3.forward;
 
         transform.rotation = Quaternion.LookRotation(Vector3.down, ориентирВверх);
 
-        // Не вращаем весь корпус вокруг Z: это снова укладывало рыбу плашмя.
         перевернули = false;
         фаза = 0f;
 
@@ -259,8 +246,7 @@ public class РыбаПлавание : MonoBehaviour
             if (hit.collider == null || ЭтоСобственныйКоллайдер(hit.collider))
                 continue;
 
-            // Вода и береговые триггеры не являются дном.
-            if (hit.collider.CompareTag("Вода") || hit.collider.CompareTag("Край"))
+            if (ЭтоВода(hit.collider) || hit.collider.CompareTag("Край"))
                 continue;
 
             if (hit.distance < ближайшаяДистанция)
@@ -276,7 +262,6 @@ public class РыбаПлавание : MonoBehaviour
 
         float высотаНадДном = ближайшееПопадание.point.y + Mathf.Max(0f, отступОтДна);
 
-        // Не позволяем принять почти касающуюся поверхность за дно и удалить рыбу сразу.
         if (высотаНадДном >= стартоваяВысота - 0.25f)
             return высотаПоУмолчанию;
 
