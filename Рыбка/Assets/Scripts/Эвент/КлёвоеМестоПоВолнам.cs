@@ -197,7 +197,10 @@ public sealed class КлёвоеМестоПоВолнам : MonoBehaviour
 
     private void ОбновитьВысотыВершин()
     {
-        Vector3 центр = transform.position;
+        Vector3 центр = transform.TransformPoint(new Vector3(
+            (локальныйМинимум.x + локальныйМаксимум.x) * 0.5f,
+            (локальныйМинимум.y + локальныйМаксимум.y) * 0.5f,
+            0f));
         float высотаЦентра = центр.y;
         bool центрНаВоде = волны.TryGetSurfaceHeight(центр, out высотаЦентра);
 
