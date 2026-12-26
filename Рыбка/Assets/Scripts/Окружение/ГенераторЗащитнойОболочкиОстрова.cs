@@ -186,7 +186,17 @@ public sealed class ГенераторЗащитнойОболочкиОстро
 
         объектОболочки = new GameObject(ИмяОбъектаОболочки);
         // Отдельный тег позволяет физике различать Terrain и страховочную оболочку.
-        объектОболочки.tag = тегЗащитнойОболочки;
+        // Если тег ещё не создан в Project Settings > Tags and Layers, временно
+        // оставляем оболочке тег пола, чтобы не получить исключение при запуске.
+        try
+        {
+            объектОболочки.tag = тегЗащитнойОболочки;
+        }
+        catch (UnityException)
+        {
+            объектОболочки.tag = тегПола;
+            Debug.LogError($"[Защита острова] Тег '{тегЗащитнойОболочки}' не найден. Добавь его в Project Settings > Tags and Layers; пока оболочке назначен тег '{тегПола}'.", объектОболочки);
+        }
         объектОболочки.layer = terrain.gameObject.layer;
         объектОболочки.transform.SetParent(terrain.transform, false);
         объектОболочки.transform.localPosition = Vector3.zero;
