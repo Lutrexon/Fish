@@ -9,13 +9,22 @@ public class ТаскНаправлений : MonoBehaviour
     public ИгрокНаправленияСторон player;
     public bool ПроверитьНаправление()
     {
-        switch (мастера.текущееЗадание)
+        return мастера != null && ПроверитьНаправление(мастера.текущееЗадание);
+    }
+
+    public bool ПроверитьНаправление(СистемаМастера.Задание направление)
+    {
+        if (player == null)
+            return false;
+
+        switch (направление)
         {
             case СистемаМастера.Задание.Влево: return player.moveLeft;
             case СистемаМастера.Задание.Вправо: return player.moveRight;
             case СистемаМастера.Задание.Вперед: return player.moveForward;
             case СистемаМастера.Задание.Назад: return player.moveBackward;
         }
+
         return false;
     }
 }
