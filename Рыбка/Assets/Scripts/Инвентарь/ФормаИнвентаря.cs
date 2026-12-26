@@ -482,95 +482,125 @@ public class ФормаИнвентаря : MonoBehaviour
 
     public IEnumerator АнимацияАктивацииКарты(int индексСлота, ЭлементИнвентаря элемент)
     {
+        if (элемент == null || индексСлота < 0 || индексСлота >= transform.childCount)
+            yield break;
+
         блокПереключения = true;
 
-        ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("ВытащитьКарту");
+        Transform исходныйСлот = transform.GetChild(индексСлота);
+        var uiSlot = исходныйСлот.GetComponent<СлотИнвентаря>();
+        GameObject картаДляАнимации = null;
+        bool этоКлон = элемент.количество > 1;
+        bool нужноУдалитьЭлемент = !этоКлон;
 
-        Transform слот = transform.GetChild(индексСлота);
-        СлотИнвентаря uiSlot = слот.GetComponent<СлотИнвентаря>();
-
-        GameObject картаДляАнимации;
-        bool клон = false;
-
-        // --- если больше 1 карты, создаём клон ---
-        if (элемент.количество > 1)
+        try
         {
-            if (uiSlot.рамка != null) uiSlot.рамка.gameObject.SetActive(false);
-            элемент.количество--;
-            uiSlot.Установить(элемент);
-            организатор.инвентарь.ОбновитьUI();
+            if (ЗвуковойЭфект.Instance != null)
+                ЗвуковойЭфект.Instance.ПроигратьЗвук2Д("ВытащитьКарту");
 
-            картаДляАнимации = Instantiate(слот.gameObject, transform.parent);
-            var клонСлот = картаДляАнимации.GetComponent<СлотИнвентаря>();
-            клонСлот.Установить(new ЭлементИнвентаря(элемент.предмет, 1));
-            клон = true;
+            if (uiSlot != null && uiSlot.рамка != null)
+                uiSlot.рамка.gameObject.SetActive(false);
 
-            картаДляАнимации.transform.position = слот.position;
-            картаДляАнимации.transform.rotation = Quaternion.identity;
-            if (клонСлот.рамка != null) клонСлот.рамка.gameObject.SetActive(false);
+            if (этоКлон)
+            {
+                // Сначала списываем одну единицу из стека и сразу обновляем исходную карту.
+                элемент.количество = Mathf.Max(0, элемент.количество - 1);
+                if (uiSlot != null)
+                    uiSlot.Установить(элемент);
+
+                if (организатор != null && организатор.инвентарь != null)
+                    организатор.инвентарь.ОбновитьUI();
+
+                // Для анимации создаём отдельную карту с одной единицей.
+                картаДляАнимации = Instantiate(исходныйСлот.gameObject, transform.parent);
+                var клонСлот = картаДляАнимации.GetComponent<СлотИнвентаря>();
+                if (клонСлот != null)
+                {
+                    клонСлот.Установить(new ЭлементИнвентаря(элемент.предмет, 1));
+                    if (клонСлот.рамка != null)
+                        клонСлот.рамка.gameObject.SetActive(false);
+                }
+
+                картаДляАнимации.transform.position = исходныйСлот.position;
+                картаДляАнимации.transform.rotation = исходныйСлот.rotation;
+            }
+            else
+            {
+                // Последняя единица: анимируется и затем удаляется сама карта из руки.
+                картаДляАнимации = исходныйСлот.gameObject;
+                картаДляАнимации.transform.SetParent(transform.parent, true);
+
+                var layout = картаДляАнимации.GetComponent<LayoutElement>();
+                if (layout != null)
+                    Destroy(layout);
+
+                картаДляАнимации.transform.position = исходныйСлот.position;
+                картаДляАнимации.transform.rotation = Quaternion.identity;
+            }
+
+            RectTransform rt = картаДляАнимации.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                Vector3 старт = rt.anchoredPosition;
+                Vector3 центр = rt.parent.InverseTransformPoint(
+                    new Vector3(Screen.width / 2f, Screen.height / 2f, 0f));
+
+                float t = 0f;
+                const float скорость = 2.5f;
+
+                while (t < 1f)
+                {
+                    t += Time.unscaledDeltaTime * скорость;
+                    float smooth = Mathf.SmoothStep(0f, 1f, t);
+                    rt.anchoredPosition = Vector3.Lerp(старт, центр, smooth);
+                    картаДляАнимации.transform.rotation =
+                        Quaternion.Lerp(исходныйСлот.rotation, Quaternion.identity, smooth);
+                    yield return null;
+                }
+
+                rt.anchoredPosition = центр;
+            }
+
+            // Развал — дополнительный эффект. Если компонент не настроен, удаление
+            // всё равно должно завершиться, а не оставлять карту в центре экрана.
+            var разбиваемая = картаДляАнимации.GetComponent<РазбиваемаяКарта>();
+            if (разбиваемая != null)
+                yield return StartCoroutine(разбиваемая.АнимацияРазвала());
         }
-        else
+        finally
         {
-            if (uiSlot.рамка != null) uiSlot.рамка.gameObject.SetActive(false);
-            // --- последняя карта ---
-            картаДляАнимации = слот.gameObject;
-            клон = false;
+            // Очистка выполняется и после штатного завершения анимации, и при
+            // досрочном прерывании/ошибке внутри дополнительного эффекта.
+            if (картаДляАнимации != null)
+                Destroy(картаДляАнимации);
 
-            // отвязываем от LayoutGroup
-            картаДляАнимации.transform.SetParent(transform.parent, true);
-            var layout = картаДляАнимации.GetComponent<LayoutElement>();
-            if (layout != null) Destroy(layout);
+            if (нужноУдалитьЭлемент && организатор != null &&
+                организатор.инвентарь != null && организатор.инвентарь.элементы != null)
+            {
+                int фактическийИндекс = организатор.инвентарь.элементы.IndexOf(элемент);
+                if (фактическийИндекс >= 0)
+                    организатор.инвентарь.элементы.RemoveAt(фактическийИндекс);
+            }
 
-            if (uiSlot.рамка != null) uiSlot.рамка.gameObject.SetActive(false);
+            if (организатор != null && организатор.инвентарь != null)
+                организатор.инвентарь.ОбновитьUI();
 
-            картаДляАнимации.transform.position = слот.position;
-            картаДляАнимации.transform.rotation = Quaternion.identity;
+            блокПереключения = false;
 
-            // корректируем активный слот сразу: следующая карта станет активной
-           
+            if (transform.childCount == 0)
+            {
+                активныйСлот = -1;
+                _savedActiveSlot = -1;
+            }
+            else
+            {
+                _savedActiveSlot = Mathf.Clamp(индексСлота, 0, transform.childCount - 1);
+                РазложитьКарты();
+            }
+
+            if (инвентарь != null)
+                инвентарь.ВызватьОбновление();
         }
-
-        // --- движение к центру ---
-        RectTransform rt = картаДляАнимации.GetComponent<RectTransform>();
-        Vector3 старт = rt.anchoredPosition;
-        Vector3 центр = rt.parent.InverseTransformPoint(new Vector3(Screen.width / 2, Screen.height / 2, 0));
-
-        float t = 0f;
-        float скорость = 2.5f;
-
-        while (t < 1f)
-        {
-            t += Time.deltaTime * скорость;
-            float smooth = Mathf.SmoothStep(0f, 1f, t);
-
-            rt.anchoredPosition = Vector3.Lerp(старт, центр, smooth);
-            картаДляАнимации.transform.rotation = Quaternion.Lerp(слот.rotation, Quaternion.identity, smooth);
-            yield return null;
-        }
-        
-        // --- анимация разрушения ---
-        var разбиваемая = картаДляАнимации.GetComponent<РазбиваемаяКарта>();
-        if (разбиваемая != null)
-            yield return StartCoroutine(разбиваемая.АнимацияРазвала());
-
-        // --- удаление ---
-        if (клон)
-        {
-            Destroy(картаДляАнимации);
-        }
-        else
-        {
-            Destroy(картаДляАнимации);
-            организатор.инвентарь.элементы.RemoveAt(индексСлота);
-            РазложитьКарты();
-            организатор.инвентарь.ОбновитьUI();
-        }
-
-        блокПереключения = false;
-        _savedActiveSlot = индексСлота; // сохраняем слот для восстановления после анимации
-
-        инвентарь.ВызватьОбновление();
-        РазложитьКарты();
     }
 
 
