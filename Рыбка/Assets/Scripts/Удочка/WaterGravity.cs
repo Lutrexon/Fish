@@ -25,73 +25,92 @@ public class WaterGravity : MonoBehaviour
 
     [Header("Сила гравитации")]
     public float gravity = 9.81f;
-    private void Start()
-    {
-        ПроверитьОбъектыВВоде();
-    }
+
     private void Awake()
     {
         Collider col = GetComponent<Collider>();
         col.isTrigger = true; // Куб становится триггером
     }
+
+    private void Start()
+    {
+        ПроверитьОбъектыВВоде();
+    }
+
+    private bool ПредметКасаетсяПола(Collider предметныйКоллайдер)
+    {
+        ТегЗемляКасание земляComp = предметныйКоллайдер.GetComponentInParent<ТегЗемляКасание>();
+        return земляComp != null && земляComp.КасаетсяПола;
+    }
+
+    private void ДобавитьОбъектВВоду(Collider other, FloatTagSettings setting)
+    {
+        if (other == null || setting == null || !other.CompareTag(setting.tag))
+            return;
+
+        // Поплавком управляет Poplavok + ScriptedShorelineWaves.
+        if (other.GetComponentInParent<Poplavok>() != null)
+            return;
+
+        Rigidbody rb = other.attachedRigidbody;
+        if (rb == null)
+            rb = other.GetComponentInParent<Rigidbody>();
+        if (rb == null)
+            return;
+
+        if (other.CompareTag("Предмет"))
+        {
+            ТегЗемляКасание земляComp = other.GetComponentInParent<ТегЗемляКасание>();
+
+            // Сохраняем прежнее требование: предмет должен хотя бы однажды
+            // коснуться земли, прежде чем WaterGravity начнёт им управлять.
+            if (земляComp == null || !земляComp.земля)
+                return;
+
+            // Если ЛЮБОЙ коллайдер предмета сейчас касается острова,
+            // вода не имеет права погружать или поднимать этот предмет.
+            if (земляComp.КасаетсяПола)
+            {
+                setting.objectsInWater.Remove(rb);
+                return;
+            }
+        }
+
+        // При повторном OnTriggerStay не сбрасываем положение каждый кадр.
+        if (!setting.objectsInWater.Add(rb))
+            return;
+
+        float targetY = transform.position.y - setting.глубинаВес;
+        rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
+        rb.velocity = Vector3.zero;
+    }
+
     private void ПроверитьОбъектыВВоде()
     {
         Collider waterCollider = GetComponent<Collider>();
-
         Collider[] hits = Physics.OverlapBox(
             waterCollider.bounds.center,
             waterCollider.bounds.extents,
             transform.rotation
         );
 
-        foreach (var hit in hits)
+        foreach (Collider hit in hits)
         {
-            // Поплавком управляет Poplavok + ScriptedShorelineWaves, не WaterGravity.
-            if (hit.GetComponentInParent<Poplavok>() != null)
+            if (hit == null)
                 continue;
 
-            foreach (var setting in tagSettings)
-            {
-                if (!hit.CompareTag(setting.tag))
-                    continue;
-
-                // --- Проверка предмета ---
-                if (hit.CompareTag("Предмет"))
-                {
-                    var земляComp = hit.GetComponent<ТегЗемляКасание>();
-
-                    if (земляComp == null)
-                        continue;
-                }
-
-                Rigidbody rb = hit.GetComponent<Rigidbody>();
-
-                if (rb != null)
-                {
-                    setting.objectsInWater.Add(rb);
-
-                    float targetY = transform.position.y - setting.глубинаВес;
-
-                    rb.position = new Vector3(
-                        rb.position.x,
-                        targetY,
-                        rb.position.z
-                    );
-
-                    rb.velocity = Vector3.zero;
-                }
-            }
+            foreach (FloatTagSettings setting in tagSettings)
+                ДобавитьОбъектВВоду(hit, setting);
         }
     }
 
     private void FixedUpdate()
     {
-        foreach (var setting in tagSettings)
+        foreach (FloatTagSettings setting in tagSettings)
         {
-            // создаём временный список, чтобы удалять безопасно
             List<Rigidbody> toRemove = new List<Rigidbody>();
 
-            foreach (var rb in setting.objectsInWater)
+            foreach (Rigidbody rb in setting.objectsInWater)
             {
                 if (rb == null || !rb.gameObject.activeInHierarchy)
                 {
@@ -102,6 +121,18 @@ public class WaterGravity : MonoBehaviour
                 // Не применяем вторую систему плавучести к рыболовному поплавку.
                 if (rb.GetComponentInParent<Poplavok>() != null ||
                     rb.GetComponentInChildren<Poplavok>() != null)
+                {
+                    toRemove.Add(rb);
+                    continue;
+                }
+
+                // Проверяем все коллайдеры, принадлежащие этому Rigidbody:
+                // достаточно касания пола хотя бы одним из них.
+                ТегЗемляКасание земляComp = rb.GetComponent<TегЗемляКасание>();
+                if (земляComp == null)
+                    земляComp = rb.GetComponentInChildren<TегЗемляКасание>();
+
+                if (земляComp != null && земляComp.КасаетсяПола)
                 {
                     toRemove.Add(rb);
                     continue;
@@ -134,74 +165,52 @@ public class WaterGravity : MonoBehaviour
                 }
             }
 
-            // удаляем всё, что выключено
-            foreach (var r in toRemove)
+            foreach (Rigidbody r in toRemove)
                 setting.objectsInWater.Remove(r);
         }
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        // Поплавок отслеживает высоту по сетке волн и не должен попадать в WaterGravity.
-        if (other.GetComponentInParent<Poplavok>() != null)
+        if (other == null)
             return;
 
-        foreach (var setting in tagSettings)
-        {
-            if (other.CompareTag(setting.tag))
-            {
-                // --- 1. Проверяем "ТегЗемляКасание", если это предмет ---
-                if (other.CompareTag("Предмет"))
-                {
-                    var земляComp = other.GetComponent<ТегЗемляКасание>();
-                    if (земляComp != null)
-                    {
-                        if (земляComp.земля)
-                        {
-                          
-                        }
-                        // если НЕ лежал на земле — НЕ плаваем
-                        if (!земляComp.земля)
-                            return;
-                    }
-                    else
-                    {
-                        return;
-                    }
-                }
-
-                // --- 2. Добавляем в воду ---
-                Rigidbody rb = other.GetComponent<Rigidbody>();
-                if (rb != null)
-                {
-                    setting.objectsInWater.Add(rb);
-
-                    // сразу ставим на уровень погружения
-                    float targetY = transform.position.y - setting.глубинаВес;
-                    rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
-                    rb.velocity = Vector3.zero;
-                }
-            }
-        }
+        foreach (FloatTagSettings setting in tagSettings)
+            ДобавитьОбъектВВоду(other, setting);
     }
-    private void OnDisable()
+
+    private void OnTriggerStay(Collider other)
     {
-        // На всякий случай очищаем ВСЕ
-        foreach (var setting in tagSettings)
-            setting.objectsInWater.Clear();
+        if (other == null)
+            return;
+
+        // Если вода сработала раньше столкновения с землёй, не добавляем
+        // предмет до тех пор, пока он не перестанет касаться TerrainCollider.
+        foreach (FloatTagSettings setting in tagSettings)
+            ДобавитьОбъектВВоду(other, setting);
     }
+
     private void OnTriggerExit(Collider other)
     {
-        foreach (var setting in tagSettings)
+        if (other == null)
+            return;
+
+        Rigidbody rb = other.attachedRigidbody;
+        if (rb == null)
+            rb = other.GetComponentInParent<Rigidbody>();
+        if (rb == null)
+            return;
+
+        foreach (FloatTagSettings setting in tagSettings)
         {
             if (other.CompareTag(setting.tag))
-            {
-                Rigidbody rb = other.GetComponent<Rigidbody>();
-                if (rb != null)
-                {
-                    setting.objectsInWater.Remove(rb);
-                }
-            }
+                setting.objectsInWater.Remove(rb);
         }
+    }
+
+    private void OnDisable()
+    {
+        foreach (FloatTagSettings setting in tagSettings)
+            setting.objectsInWater.Clear();
     }
 }
