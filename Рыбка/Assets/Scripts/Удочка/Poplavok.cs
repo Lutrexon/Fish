@@ -39,7 +39,10 @@ public class Poplavok : MonoBehaviour
     [SerializeField, Min(0.1f), Tooltip("Интервал диагностических записей в секундах.")]
     private float интервалДиагностики = 1f;
     private float таймерДиагностики;
-
+    private Vector3 диагностикаЦельMovePosition;
+    private Vector3 диагностикаПозицияДоMovePosition;
+    private Vector3 диагностикаПозицияНаПредыдущемШаге;
+    private bool естьПредыдущаяПозицияДляДиагностики;
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
     private bool выполняетсяАнимацияКлева;
@@ -218,6 +221,11 @@ public class Poplavok : MonoBehaviour
             $"isKinematic={физика.isKinematic}; useGravity={физика.useGravity}; " +
             $"interpolation={физика.interpolation}; " +
             $"rbPosition={физика.position}; transformPosition={физика.transform.position}; " +
+            $"parent={(физика.transform.parent != null ? физика.transform.parent.name : "NULL")}; " +
+            $"localPosition={физика.transform.localPosition}; rbId={физика.GetInstanceID()}; " +
+            $"moveTarget={диагностикаЦельMovePosition}; beforeMove={диагностикаПозицияДоMovePosition}; " +
+            $"previousStepPosition={диагностикаПозицияНаПредыдущемШаге}; " +
+            $"deltaFromPreviousStep={(естьПредыдущаяПозицияДляДиагностики ? (физика.position - диагностикаПозицияНаПредыдущемШаге).ToString() : "нет")}; " +
             $"velocity={физика.velocity}; angularVelocity={физика.angularVelocity}; " +
             $"surfaceFound={поверхностьНайдена}; " +
             $"surfaceY={(поверхностьНайдена ? высотаПоверхности.ToString("F3") : "нет")}; " +
@@ -315,6 +323,16 @@ public class Poplavok : MonoBehaviour
             Mathf.Max(0.08f, плавностьСледованияЗаВолной),
             Mathf.Max(0.5f, максимальнаяСкоростьСледования),
             Time.fixedDeltaTime);
+
+        диагностикаПозицияДоMovePosition = физика.position;
+        диагностикаЦельMovePosition = новаяПозиция;
+        if (вестиДиагностикуДвижения)
+        {
+            if (естьПредыдущаяПозицияДляДиагностики)
+                диагностикаПозицияНаПредыдущемШаге = физика.position;
+            else
+                естьПредыдущаяПозицияДляДиагностики = true;
+        }
 
         физика.MovePosition(новаяПозиция);
     }
