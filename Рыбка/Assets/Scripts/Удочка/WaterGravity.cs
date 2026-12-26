@@ -328,7 +328,7 @@ public class WaterGravity : MonoBehaviour
         if (rb == null)
             return;
 
-        if (other.CompareTag("Предмет"))
+        if (ИмеетТегВИерархии(other, "Предмет"))
         {
             ТегЗемляКасание земляComp = other.GetComponentInParent<ТегЗемляКасание>();
 
