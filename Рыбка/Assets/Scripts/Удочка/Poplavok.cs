@@ -42,6 +42,7 @@ public class Poplavok : MonoBehaviour
     private Vector3 диагностикаЦельMovePosition;
     private Vector3 диагностикаПозицияДоMovePosition;
     private Vector3 диагностикаПозицияНаПредыдущемШаге;
+    private Vector3 диагностикаСмещениеЗаШаг;
     private bool естьПредыдущаяПозицияДляДиагностики;
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
@@ -176,6 +177,23 @@ public class Poplavok : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (вестиДиагностикуДвижения)
+        {
+            Rigidbody rbДляДиагностики = удочкаСсылка != null && удочкаСсылка.поплавокRb != null
+                ? удочкаСсылка.поплавокRb
+                : rb;
+
+            if (rbДляДиагностики != null)
+            {
+                if (естьПредыдущаяПозицияДляДиагностики)
+                    диагностикаСмещениеЗаШаг = rbДляДиагностики.position - диагностикаПозицияНаПредыдущемШаге;
+                else
+                    естьПредыдущаяПозицияДляДиагностики = true;
+
+                диагностикаПозицияНаПредыдущемШаге = rbДляДиагностики.position;
+            }
+        }
+
         // И поправка полёта, и следование за водой изменяют Rigidbody.
         // Поэтому обе операции выполняются в одном физическом цикле:
         // LateUpdate и движение CharacterController не должны конкурировать
@@ -225,7 +243,7 @@ public class Poplavok : MonoBehaviour
             $"localPosition={физика.transform.localPosition}; rbId={физика.GetInstanceID()}; " +
             $"moveTarget={диагностикаЦельMovePosition}; beforeMove={диагностикаПозицияДоMovePosition}; " +
             $"previousStepPosition={диагностикаПозицияНаПредыдущемШаге}; " +
-            $"deltaFromPreviousStep={(естьПредыдущаяПозицияДляДиагностики ? (физика.position - диагностикаПозицияНаПредыдущемШаге).ToString() : "нет")}; " +
+            $"deltaFromPreviousStep={диагностикаСмещениеЗаШаг}; " +
             $"velocity={физика.velocity}; angularVelocity={физика.angularVelocity}; " +
             $"surfaceFound={поверхностьНайдена}; " +
             $"surfaceY={(поверхностьНайдена ? высотаПоверхности.ToString("F3") : "нет")}; " +
@@ -326,14 +344,6 @@ public class Poplavok : MonoBehaviour
 
         диагностикаПозицияДоMovePosition = физика.position;
         диагностикаЦельMovePosition = новаяПозиция;
-        if (вестиДиагностикуДвижения)
-        {
-            if (естьПредыдущаяПозицияДляДиагностики)
-                диагностикаПозицияНаПредыдущемШаге = физика.position;
-            else
-                естьПредыдущаяПозицияДляДиагностики = true;
-        }
-
         физика.MovePosition(новаяПозиция);
     }
 
