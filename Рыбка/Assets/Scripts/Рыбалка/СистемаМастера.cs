@@ -297,13 +297,14 @@ public class СистемаМастера : MonoBehaviour
             }
         }
 
-        bool выполняет = направления.ПроверитьНаправление();
+        bool выполняет = направления != null && направления.ПроверитьНаправление();
         PlayerMovment игрок = таскП != null && таскП.таск != null ? таскП.таск.playerM : null;
         if (игрок != null)
         {
             switch (текущееЗадание)
             {
                 case Задание.Бег:
+                {
                     // Для зачёта нужны одновременно бег, реальное движение
                     // и именно то направление, которое показывает стрелка.
                     bool клавишаБегаНажата =
@@ -319,16 +320,24 @@ public class СистемаМастера : MonoBehaviour
                         !игрок.isCrouching &&
                         игрок.speedMagnitude > 0.1f;
                     break;
-                case Задание.Присесть: выполняет = игрок.isCrouching; break;
-                case Задание.Замереть: выполняет = игрок.speedMagnitude <= 0.1f; break;
+                }
+                case Задание.Присесть:
+                    выполняет = игрок.isCrouching;
+                    break;
+                case Задание.Замереть:
+                    выполняет = игрок.speedMagnitude <= 0.1f;
+                    break;
             }
         }
 
         таймерЗадания -= Time.deltaTime;
 
-        bool естьДвижение =
-            направления.player.moveLeft || направления.player.moveRight ||
-            направления.player.moveForward || направления.player.moveBackward;
+        bool естьДвижение = направления != null &&
+            направления.player != null &&
+            (направления.player.moveLeft ||
+             направления.player.moveRight ||
+             направления.player.moveForward ||
+             направления.player.moveBackward);
 
         if (выполняет)
         {
