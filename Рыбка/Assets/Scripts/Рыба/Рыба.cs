@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Рыба : MonoBehaviour
@@ -23,6 +24,7 @@ public class Рыба : MonoBehaviour
     private bool живая = true;
     private float максСкоростьПослеПинка = 6f;
     private bool наЗемле = false;
+    private readonly HashSet<Collider> контактыПоверхностиОстрова = new HashSet<Collider>();
     public bool хотяБылРазНаЗемле = false;
     private int оставшиесяПрыжки;
 
@@ -214,27 +216,34 @@ public class Рыба : MonoBehaviour
         }
     }
 
+    // Рыба считает землёй и Terrain с тегом "Пол", и защитную оболочку с тегом "ООО".
+    // Сравнение через .tag безопасно, даже если тег ещё не добавлен в TagManager.
+    private static bool ЭтоПоверхностьОстрова(Collider collider)
+    {
+        return collider != null &&
+               (collider.tag == "Пол" || collider.tag == "ООО");
+    }
+
     private void OnCollisionStay(Collision collision)
     {
         if (мертва.ужеСделали || рыба.вМоре) return;
-        if (collision.collider.CompareTag("Пол"))
-          
-        наЗемле = true;
+
+        if (ЭтоПоверхностьОстрова(collision.collider))
+        {
+            контактыПоверхностиОстрова.Add(collision.collider);
+            наЗемле = true;
+        }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (мертва.ужеСделали) return;
+        if (мертва.ужеСделали || рыба.вМоре) return;
+        if (!ЭтоПоверхностьОстрова(collision.collider)) return;
 
-        // 💦 Удар в море — звук играет даже если рыба ТАМ
-      
-
-        // 🪨 Удар по земле — только если рыба живая и НЕ в море
-        if (!рыба.вМоре && collision.collider.CompareTag("Пол"))
-        {
-            ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ПлюхРыбы", transform.position);
-            еслиНадоОбновитьПрыжки();
-        }
+        контактыПоверхностиОстрова.Add(collision.collider);
+        наЗемле = true;
+        ЗвуковойЭфект.Instance.ПроигратьЗвук3Д("ПлюхРыбы", transform.position);
+        еслиНадоОбновитьПрыжки();
     }
     void еслиНадоОбновитьПрыжки()
     {
@@ -244,8 +253,10 @@ public class Рыба : MonoBehaviour
 
     private void OnCollisionExit(Collision collision)
     {
-        if (мертва.ужеСделали || рыба.вМоре) return;
-        if (collision.collider.CompareTag("Пол"))
-            наЗемле = false;
+        if (!ЭтоПоверхностьОстрова(collision.collider)) return;
+
+        контактыПоверхностиОстрова.Remove(collision.collider);
+        наЗемле = !мертва.ужеСделали && !рыба.вМоре &&
+                  контактыПоверхностиОстрова.Count > 0;
     }
 }

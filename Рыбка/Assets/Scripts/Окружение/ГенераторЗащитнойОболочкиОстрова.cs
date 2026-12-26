@@ -12,7 +12,12 @@ public sealed class ГенераторЗащитнойОболочкиОстро
 {
     [Header("Поиск острова")]
     [SerializeField] private string имяОстрова = "ОстровГлавный";
+
     [SerializeField] private string тегПола = "ООО";
+
+   
+    [SerializeField] private string тегЗащитнойОболочки = "ООО";
+
 
     [Header("Геометрия оболочки")]
     [SerializeField, Min(0.01f), Tooltip("Насколько верх оболочки смещён ниже поверхности Terrain.")]
@@ -184,7 +189,19 @@ public sealed class ГенераторЗащитнойОболочкиОстро
         meshОболочки.RecalculateBounds();
 
         объектОболочки = new GameObject(ИмяОбъектаОболочки);
+
         объектОболочки.tag = "ООО";
+
+        try
+        {
+            объектОболочки.tag = тегЗащитнойОболочки;
+        }
+        catch (UnityException)
+        {
+            объектОболочки.tag = тегПола;
+            Debug.LogError($"[Защита острова] Тег '{тегЗащитнойОболочки}' не найден. Добавь его в Project Settings > Tags and Layers; пока оболочке назначен тег '{тегПола}'.", объектОболочки);
+        }
+
         объектОболочки.layer = terrain.gameObject.layer;
         объектОболочки.transform.SetParent(terrain.transform, false);
         объектОболочки.transform.localPosition = Vector3.zero;
