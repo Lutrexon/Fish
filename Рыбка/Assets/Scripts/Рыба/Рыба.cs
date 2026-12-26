@@ -216,12 +216,33 @@ public class Рыба : MonoBehaviour
         }
     }
 
-    // Рыба считает землёй и Terrain с тегом "Пол", и защитную оболочку с тегом "ООО".
-    // Сравнение через .tag безопасно, даже если тег ещё не добавлен в TagManager.
+    // Все эти объекты считаются опорной поверхностью для рыбы.
+    // При касании любого из них рыба приземляется и получает возможность прыгать снова.
+    private static readonly string[] ТегиПоверхностей =
+    {
+        "Пол",
+        "ООО",
+        "Сундук",
+        "краболовка",
+        "Рыба",
+        "Предмет",
+        "Брак"
+    };
+
     private static bool ЭтоПоверхностьОстрова(Collider collider)
     {
-        return collider != null &&
-               (collider.tag == "Пол" || collider.tag == "ООО");
+        if (collider == null)
+            return false;
+
+        string тег = collider.tag;
+
+        for (int i = 0; i < ТегиПоверхностей.Length; i++)
+        {
+            if (тег == ТегиПоверхностей[i])
+                return true;
+        }
+
+        return false;
     }
 
     private void OnCollisionStay(Collision collision)
