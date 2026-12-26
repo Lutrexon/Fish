@@ -65,6 +65,8 @@ public class Волна : MonoBehaviour
     private bool уходит = false;
     private float targetY;
     private bool выбросУжеВыполнен = false;
+    private float следующийЛогПогружения;
+    private Vector3 последняяПозицияЛогаПогружения;
 
     [Header("Покачивание волны")]
     public float амплитудаПогружения = 0.4f;
@@ -136,11 +138,23 @@ public class Волна : MonoBehaviour
 
         if (уходит)
         {
-            float newY = Mathf.MoveTowards(transform.position.y, targetY, скоростьПогружения * Time.deltaTime);
+            float delta = скоростьПогружения * Time.deltaTime;
+            float newY = Mathf.MoveTowards(transform.position.y, targetY, delta);
             transform.position = new Vector3(transform.position.x, newY, transform.position.z);
 
+            if (Time.unscaledTime >= следующийЛогПогружения)
+            {
+                Vector3 смещение = transform.position - последняяПозицияЛогаПогружения;
+                Debug.Log($"[Волна-ДИАГНОСТИКА][Погружение] позиция={transform.position}; цельY={targetY:F3}; скорость={скоростьПогружения:F3}; deltaTime={Time.deltaTime:F4}; unscaledDeltaTime={Time.unscaledDeltaTime:F4}; timeScale={Time.timeScale:F3}; шагY={delta:F4}; смещениеСПредыдущегоЛога={смещение}; достиглаЦели={(Mathf.Abs(newY - targetY) < 0.01f)}", this);
+                последняяПозицияЛогаПогружения = transform.position;
+                следующийЛогПогружения = Time.unscaledTime + 0.5f;
+            }
+
             if (Mathf.Abs(newY - targetY) < 0.01f)
+            {
+                Debug.Log($"[Волна-ДИАГНОСТИКА][Погружение] Достигла цели. Финальная позиция={transform.position}", this);
                 Destroy(gameObject);
+            }
 
             return;
         }
@@ -357,7 +371,9 @@ public class Волна : MonoBehaviour
         if (достиглаОстрова) return;
 
         достиглаОстрова = true;
-        Debug.Log("[Волна] Остановилась у края TerrainCollider. Выбрасываю предметы.");
+        float расстояниеДоБерега = Vector3.Distance(new Vector3(transform.position.x, 0f, transform.position.z), new Vector3(точкаБерега.x, 0f, точкаБерега.z));
+        Debug.Log($"[Волна-ДИАГНОСТИКА][Остановка] объект={name}; позиция={transform.position}; rotation={transform.rotation.eulerAngles}; скорость={скорость:F3}; высота={высота:F3}; достиглаОстрова={достиглаОстрова}; естьЦельБерега={естьЦельБерега}; точкаБерега={точкаБерега}; направлениеКБерегу={направлениеКБерегу}; расстояниеДоБерега={расстояниеДоБерега:F3}; радиусОстановки={радиусОстановкиОтОстрова:F3}; Terrain={(terrainColliderОстрова != null ? terrainColliderОстрова.name : "NULL")}; terrainEnabled={(terrainColliderОстрова != null && terrainColliderОстрова.enabled)}; terrainData={(данныеТеррейна != null ? данныеТеррейна.name : "NULL")}; точкаВыброса={(точкаВыброса != null ? точкаВыброса.position.ToString() : "NULL")}; задержкаПогружения={задержкаПередПогружением:F3}; глубина={глубинаПогружения:F3}; скоростьПогружения={скоростьПогружения:F3}; timeScale={Time.timeScale:F3}; deltaTime={Time.deltaTime:F4}", this);
+        Debug.Log("[Волна] Остановилась у края TerrainCollider. Выбрасываю предметы.", this);
 
         УменьшитьГромкостьПлавно(1.5f);
         ВыброситьПредмет();
@@ -375,7 +391,9 @@ public class Волна : MonoBehaviour
         if (уходит) return;
         уходит = true;
         targetY = transform.position.y - Mathf.Max(0.1f, глубинаПогружения);
-        Debug.Log($"[Волна] Начинаю погружение на {глубинаПогружения:F1} м.");
+        последняяПозицияЛогаПогружения = transform.position;
+        следующийЛогПогружения = Time.unscaledTime;
+        Debug.Log($"[Волна-ДИАГНОСТИКА][СтартПогружения] позиция={transform.position}; targetY={targetY:F3}; глубина={глубинаПогружения:F3}; скорость={скоростьПогружения:F3}; timeScale={Time.timeScale:F3}; deltaTime={Time.deltaTime:F4}; unscaledDeltaTime={Time.unscaledDeltaTime:F4}; realtimeSinceStartup={Time.realtimeSinceStartup:F2}", this);
     }
 
     private float ПолучитьМножительУдачи()
@@ -424,6 +442,7 @@ public class Волна : MonoBehaviour
     private void СпавнИБросок(GameObject prefab, int index, int count)
     {
         Vector3 spawnPos = точкаВыброса != null ? точкаВыброса.position : transform.position;
+        Debug.Log($"[Волна-ДИАГНОСТИКА][ПодготовкаБроска] индекс={index + 1}/{count}; prefab={(prefab != null ? prefab.name : "NULL")}; spawn={spawnPos}; wavePosition={transform.position}; точкаВыбросаНазначена={(точкаВыброса != null)}; дальность={дальностьБроскаНаОстров:F2}; высотаДуги={высотаДугиБроска:F2}; уголВеера={уголВеераБроска:F2}; Physics.gravity={Physics.gravity}; timeScale={Time.timeScale:F3}", this);
         if (!ПопробоватьНайтиТочкуПриземления(index, count, out Vector3 targetPos))
         {
             Debug.LogWarning($"[Волна] Не найдена сухая точка для предмета {index + 1}; предмет не выброшен, чтобы он не упал в воду.");
@@ -431,6 +450,7 @@ public class Волна : MonoBehaviour
         }
 
         GameObject предмет = Instantiate(prefab, spawnPos, Quaternion.identity);
+        Debug.Log($"[Волна-ДИАГНОСТИКА][СозданиеПредмета] name={предмет.name}; instanceID={предмет.GetInstanceID()}; activeSelf={предмет.activeSelf}; activeInHierarchy={предмет.activeInHierarchy}; layer={предмет.layer}; tag={предмет.tag}; parent={(предмет.transform.parent != null ? предмет.transform.parent.name : "NULL")}; localScale={предмет.transform.localScale}; children={предмет.transform.childCount}; spawn={spawnPos}; target={targetPos}", предмет);
         if (объектов != null) объектов.СохранитьОбъекты();
 
         ВрагПоявление появление = предмет.GetComponent<ВрагПоявление>();
@@ -438,6 +458,7 @@ public class Волна : MonoBehaviour
             StartCoroutine(ЗапуститьПоявлениеСЗадержкой(появление, 0.3f));
 
         Rigidbody rb = предмет.GetComponent<Rigidbody>();
+        bool добавленКорневойRigidbody = rb == null;
         if (rb == null) rb = предмет.AddComponent<Rigidbody>();
         rb.isKinematic = false;
         rb.useGravity = true;
@@ -458,7 +479,47 @@ public class Волна : MonoBehaviour
 
         rb.AddForce(velocity, ForceMode.VelocityChange);
         предмет.transform.rotation = Quaternion.identity;
-        Debug.Log($"[Волна] Предмет {index + 1}: дальность {horizontal.magnitude:F1} м, скорость броска {velocity.magnitude:F1} м/с.");
+        Collider[] colliders = предмет.GetComponentsInChildren<Collider>(true);
+        Rigidbody[] rigidbodies = предмет.GetComponentsInChildren<Rigidbody>(true);
+        string colliderInfo = "";
+        for (int i = 0; i < colliders.Length; i++)
+            colliderInfo += $" | Collider[{i}]={colliders[i].GetType().Name}, enabled={colliders[i].enabled}, trigger={colliders[i].isTrigger}, active={colliders[i].gameObject.activeInHierarchy}, layer={colliders[i].gameObject.layer}, object={colliders[i].gameObject.name}";
+        string rigidbodyInfo = "";
+        for (int i = 0; i < rigidbodies.Length; i++)
+            rigidbodyInfo += $" | Rigidbody[{i}]={rigidbodies[i].name}, root={(rigidbodies[i].gameObject == предмет)}, kinematic={rigidbodies[i].isKinematic}, gravity={rigidbodies[i].useGravity}, mass={rigidbodies[i].mass:F3}, drag={rigidbodies[i].drag:F3}, constraints={rigidbodies[i].constraints}, velocity={rigidbodies[i].velocity}, position={rigidbodies[i].position}";
+        Debug.Log($"[Волна-ДИАГНОСТИКА][НастройкаБроска] предмет={предмет.name}; rbRoot={rb != null}; добавленКорневойRigidbody={добавленКорневойRigidbody}; isKinematic={rb.isKinematic}; useGravity={rb.useGravity}; mass={rb.mass:F3}; drag={rb.drag:F3}; constraints={rb.constraints}; collisionDetection={rb.collisionDetectionMode}; interpolation={rb.interpolation}; velocityСразуПослеAddForce={rb.velocity}; рассчитаннаяVelocity={velocity}; горизонтальнаяДальность={horizontal.magnitude:F3}; времяПолёта={flightTime:F3}; вертикальнаяСкорость={initialVerticalSpeed:F3}; gravityY={Physics.gravity.y:F3}; colliderCount={colliders.Length}; rigidbodyCount={rigidbodies.Length}{rigidbodyInfo}{colliderInfo}", предмет);
+        StartCoroutine(ДиагностироватьПолётПредмета(предмет, rb, velocity, targetPos, index + 1));
+        Debug.Log($"[Волна] Предмет {index + 1}: дальность {horizontal.magnitude:F1} м, скорость броска {velocity.magnitude:F1} м/с.", предмет);
+    }
+
+
+    private IEnumerator ДиагностироватьПолётПредмета(GameObject предмет, Rigidbody rb, Vector3 рассчитаннаяVelocity, Vector3 цель, int номер)
+    {
+        float[] интервалы = { 0.02f, 0.08f, 0.2f, 0.5f, 1f, 2f };
+        float прошло = 0f;
+        for (int i = 0; i < интервалы.Length; i++)
+        {
+            float ожидание = Mathf.Max(0f, интервалы[i] - прошло);
+            if (ожидание > 0f) yield return new WaitForSecondsRealtime(ожидание);
+            прошло = интервалы[i];
+
+            if (предмет == null)
+            {
+                Debug.LogWarning($"[Волна-ДИАГНОСТИКА][Предмет {номер}] Объект уничтожен через {прошло:F2} сек после выброса.");
+                yield break;
+            }
+
+            Rigidbody корневойRb = предмет.GetComponent<Rigidbody>();
+            Rigidbody[] всеRb = предмет.GetComponentsInChildren<Rigidbody>(true);
+            string rbСостояние = "";
+            for (int j = 0; j < всеRb.Length; j++)
+            {
+                Rigidbody текущий = всеRb[j];
+                rbСостояние += $" | RB{j} object={текущий.gameObject.name}; root={(текущий.gameObject == предмет)}; kin={текущий.isKinematic}; gravity={текущий.useGravity}; vel={текущий.velocity}; pos={текущий.position}; constraints={текущий.constraints}";
+            }
+
+            Debug.Log($"[Волна-ДИАГНОСТИКА][ПолётПредмета {номер}] t={прошло:F2}s; name={предмет.name}; active={предмет.activeInHierarchy}; position={предмет.transform.position}; distanceToTarget={Vector3.Distance(предмет.transform.position, цель):F2}; target={цель}; рассчитаннаяVelocity={рассчитаннаяVelocity}; rootRB={(корневойRb != null)}; rootVelocity={(корневойRb != null ? корневойRb.velocity.ToString() : "NULL")}; rootKinematic={(корневойRb != null && корневойRb.isKinematic)}; rootGravity={(корневойRb != null && корневойRb.useGravity)}; rootConstraints={(корневойRb != null ? корневойRb.constraints.ToString() : "NULL")}; childRBCount={всеRb.Length}; timeScale={Time.timeScale:F3}; deltaTime={Time.deltaTime:F4}{rbСостояние}", предмет);
+        }
     }
 
     private bool ПопробоватьНайтиТочкуПриземления(int index, int count, out Vector3 targetPos)
