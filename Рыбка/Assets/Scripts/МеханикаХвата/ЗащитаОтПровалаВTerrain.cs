@@ -1,18 +1,23 @@
 using UnityEngine;
 
 /// <summary>
-/// Последняя страховка для физических предметов: обнаруживает объект,
-/// который целиком провалился ниже поверхности Terrain, и возвращает его наверх.
+/// Защищает отпущенные физические предметы от прохождения сквозь Terrain.
+/// Сначала использует точную проверку пересечения коллайдеров, затем —
+/// запасную проверку по высоте Terrain для уже глубоко провалившихся объектов.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
 public class ЗащитаОтПровалаВTerrain : MonoBehaviour
 {
     [Header("Защита от проваливания под остров")]
-    [SerializeField, Min(0f)] private float допускПровала = 0.08f;
-    [SerializeField, Min(0f)] private float зазорНадПоверхностью = 0.04f;
-    [SerializeField, Range(3, 9)] private int точекПроверки = 5;
-    [SerializeField, Range(0.5f, 1f)] private float доляТочекНижеПоверхности = 0.6f;
+    [SerializeField, Min(0f), Tooltip("Зазор после исправления фактического пересечения с Terrain.")]
+    private float зазорНадПоверхностью = 0.03f;
+    [SerializeField, Min(0f), Tooltip("Запасной порог для восстановления уже глубоко провалившегося предмета.")]
+    private float допускПровала = 0.08f;
+    [SerializeField, Range(3, 9), Tooltip("Точность запасной проверки высоты Terrain. Основная проверка использует реальные коллайдеры.")]
+    private int точекПроверки = 7;
+    [SerializeField, Range(0.5f, 1f)]
+    private float доляТочекНижеПоверхности = 0.6f;
 
     private Rigidbody rb;
     private TerrainCollider terrainCollider;
@@ -48,7 +53,72 @@ public class ЗащитаОтПровалаВTerrain : MonoBehaviour
         if (colliders == null || colliders.Length == 0)
             colliders = GetComponentsInChildren<Collider>();
 
-        float максимальныйПодъём = 0f;
+        // Главная проверка: реальное пересечение физических коллайдеров.
+        // В отличие от проверки bounds, она срабатывает и при частичном
+        // проникновении в склон, пока верхняя часть сундука ещё над землёй.
+        float penetrationLift = НайтиПодъёмПоПересечениюКоллайдеров();
+        if (penetrationLift > 0f)
+        {
+            ИсправитьПоложение(penetrationLift);
+            return;
+        }
+
+        // Резервный способ — если предмет уже оказался глубоко под Terrain
+        // и точная проверка не смогла восстановить контакт.
+        float buriedLift = НайтиПодъёмДляГлубокоПровалившегосяПредмета();
+        if (buriedLift > 0f)
+            ИсправитьПоложение(buriedLift);
+    }
+
+    private float НайтиПодъёмПоПересечениюКоллайдеров()
+    {
+        float requiredLift = 0f;
+
+        foreach (Collider itemCollider in colliders)
+        {
+            if (itemCollider == null || !itemCollider.enabled || itemCollider.isTrigger ||
+                itemCollider.attachedRigidbody != rb)
+                continue;
+
+            // ComputePenetration требует, чтобы первый коллайдер был Box,
+            // Sphere, Capsule или convex Mesh. Вторым может быть TerrainCollider.
+            if (!(itemCollider is BoxCollider || itemCollider is SphereCollider ||
+                  itemCollider is CapsuleCollider ||
+                  (itemCollider is MeshCollider mesh && mesh.convex)))
+                continue;
+
+            if (!Physics.ComputePenetration(
+                    itemCollider,
+                    itemCollider.transform.position,
+                    itemCollider.transform.rotation,
+                    terrainCollider,
+                    terrainCollider.transform.position,
+                    terrainCollider.transform.rotation,
+                    out Vector3 direction,
+                    out float distance))
+                continue;
+
+            if (distance <= 0f)
+                continue;
+
+            float upwardComponent = Vector3.Dot(direction.normalized, Vector3.up);
+
+            // Для поверхности Terrain направление разделения должно иметь
+            // вертикальную составляющую вверх. При почти горизонтальном
+            // результате используем консервативный вертикальный подъём.
+            float lift = upwardComponent > 0.15f
+                ? distance / upwardComponent
+                : distance;
+
+            requiredLift = Mathf.Max(requiredLift, lift + зазорНадПоверхностью);
+        }
+
+        return requiredLift;
+    }
+
+    private float НайтиПодъёмДляГлубокоПровалившегосяПредмета()
+    {
+        float requiredLift = 0f;
         int samples = Mathf.Clamp(точекПроверки, 3, 9);
 
         foreach (Collider itemCollider in colliders)
@@ -60,12 +130,11 @@ public class ЗащитаОтПровалаВTerrain : MonoBehaviour
             Bounds bounds = itemCollider.bounds;
             int validPoints = 0;
             int buriedPoints = 0;
-            float highestSampledTerrain = float.NegativeInfinity;
+            float highestTerrain = float.NegativeInfinity;
 
             for (int z = 0; z < samples; z++)
             {
                 float worldZ = Mathf.Lerp(bounds.min.z, bounds.max.z, z / (float)(samples - 1));
-
                 for (int x = 0; x < samples; x++)
                 {
                     float worldX = Mathf.Lerp(bounds.min.x, bounds.max.x, x / (float)(samples - 1));
@@ -73,35 +142,38 @@ public class ЗащитаОтПровалаВTerrain : MonoBehaviour
                         continue;
 
                     validPoints++;
-                    highestSampledTerrain = Mathf.Max(highestSampledTerrain, terrainY);
+                    highestTerrain = Mathf.Max(highestTerrain, terrainY);
 
-                    // Срабатываем только когда верхняя грань коллайдера уже ниже земли.
-                    // Это не поднимает нормально стоящий на склоне предмет.
                     if (bounds.max.y < terrainY - допускПровала)
                         buriedPoints++;
                 }
             }
 
-            if (validPoints == 0 || highestSampledTerrain == float.NegativeInfinity)
+            if (validPoints == 0 || float.IsNegativeInfinity(highestTerrain))
                 continue;
 
-            float buriedRatio = buriedPoints / (float)validPoints;
-            if (buriedRatio < доляТочекНижеПоверхности)
+            if (buriedPoints / (float)validPoints < доляТочекНижеПоверхности)
                 continue;
 
-            float lift = highestSampledTerrain + зазорНадПоверхностью - bounds.min.y;
-            максимальныйПодъём = Mathf.Max(максимальныйПодъём, lift);
+            float lift = highestTerrain + зазорНадПоверхностью - bounds.min.y;
+            requiredLift = Mathf.Max(requiredLift, lift);
         }
 
-        if (максимальныйПодъём <= 0f)
+        return requiredLift;
+    }
+
+    private void ИсправитьПоложение(float lift)
+    {
+        if (lift <= 0f)
             return;
 
-        rb.position += Vector3.up * максимальныйПодъём;
+        rb.position += Vector3.up * lift;
 
         Vector3 velocity = rb.velocity;
         if (velocity.y < 0f)
             velocity.y = 0f;
         rb.velocity = velocity;
+
         rb.WakeUp();
         Physics.SyncTransforms();
     }
@@ -156,7 +228,7 @@ public class ЗащитаОтПровалаВTerrain : MonoBehaviour
                 terrainCollider = island.GetComponent<TerrainCollider>();
         }
 
-        if (terrainCollider == null && terrains.Length > 0)
+        if (terrainCollider == null)
         {
             foreach (TerrainCollider candidate in terrains)
             {
