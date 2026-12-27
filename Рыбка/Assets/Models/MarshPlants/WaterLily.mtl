@@ -1,0 +1,17 @@
+newmtl Lily_Green
+Ka 0.18 0.25 0.08
+Kd 0.30 0.48 0.12
+Ks 0.08 0.08 0.04
+Ns 8
+
+newmtl Lily_Notch
+Ka 0.08 0.12 0.04
+Kd 0.12 0.22 0.06
+Ks 0.02 0.02 0.02
+Ns 4
+
+newmtl Lily_Vein
+Ka 0.20 0.28 0.10
+Kd 0.42 0.58 0.20
+Ks 0.05 0.05 0.03
+Ns 6
