@@ -1,0 +1,35 @@
+newmtl Lily_Green
+Ka 0.18 0.25 0.08
+Kd 0.30 0.48 0.12
+Ks 0.08 0.08 0.04
+Ns 8
+
+newmtl Lily_Notch
+Ka 0.08 0.12 0.04
+Kd 0.12 0.22 0.06
+Ks 0.02 0.02 0.02
+Ns 4
+
+newmtl Lily_Vein
+Ka 0.20 0.28 0.10
+Kd 0.42 0.58 0.20
+Ks 0.05 0.05 0.03
+Ns 6
+
+newmtl Petal_Pink
+Ka 0.35 0.12 0.18
+Kd 0.88 0.30 0.48
+Ks 0.12 0.08 0.08
+Ns 12
+
+newmtl Petal_Light
+Ka 0.48 0.36 0.38
+Kd 1.00 0.78 0.78
+Ks 0.14 0.10 0.10
+Ns 16
+
+newmtl Flower_Center
+Ka 0.55 0.38 0.08
+Kd 1.00 0.72 0.12
+Ks 0.10 0.08 0.02
+Ns 10
