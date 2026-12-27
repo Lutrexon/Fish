@@ -32,7 +32,11 @@ public class WaterGravity : MonoBehaviour
 
     [Header("Исключения настроек волн")]
     [Tooltip("Теги из этого списка всегда следуют за реальными волнами. Их параметры влияния и скорости переопределяют общие настройки выше.")]
-    [SerializeField] private List<FloatTagWaveOverride> исключенияНастроекВолн = new List<FloatTagWaveOverride>();
+    [SerializeField] private List<FloatTagWaveOverride> исключенияНастроекВолн = new List<FloatTagWaveOverride>
+    {
+        new FloatTagWaveOverride { tag = "кувшинка", влияниеВолнНаПредметы = 0.5f, максимальнаяСкоростьСледованияЗаВолной = 1.0f },
+        new FloatTagWaveOverride { tag = "тело", влияниеВолнНаПредметы = 0.5f, максимальнаяСкоростьСледованияЗаВолной = 1.0f }
+    };
 
     [Header("Защита от попадания под остров")]
     [SerializeField, Tooltip("Если включено, предметы, пересекающие объём Terrain острова, исключаются из плавучести.")]
