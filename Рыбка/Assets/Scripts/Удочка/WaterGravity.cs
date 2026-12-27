@@ -13,11 +13,26 @@ public class FloatTagSettings
     [HideInInspector] public HashSet<Rigidbody> objectsInWater = new HashSet<Rigidbody>();
 }
 
+[Serializable]
+public class FloatTagWaveOverride
+{
+    public string tag;
+    [Range(0f, 1f), Tooltip("Какая доля высоты реальной волны передаётся этому объекту.")]
+    public float влияниеВолнНаПредметы = 0.3f;
+    [Min(0.01f), Tooltip("Максимальная скорость подъёма и опускания объекта вслед за волной, м/с.")]
+    public float максимальнаяСкоростьСледованияЗаВолной = 0.6f;
+    [HideInInspector] public HashSet<Rigidbody> objectsInWater = new HashSet<Rigidbody>();
+}
+
 [RequireComponent(typeof(Collider))]
 public class WaterGravity : MonoBehaviour
 {
     [Header("Настройки тегов")]
     public List<FloatTagSettings> tagSettings;
+
+    [Header("Исключения настроек волн")]
+    [Tooltip("Теги из этого списка всегда следуют за реальными волнами. Их параметры влияния и скорости переопределяют общие настройки выше.")]
+    [SerializeField] private List<FloatTagWaveOverride> исключенияНастроекВолн = new List<FloatTagWaveOverride>();
 
     [Header("Защита от попадания под остров")]
     [SerializeField, Tooltip("Если включено, предметы, пересекающие объём Terrain острова, исключаются из плавучести.")]
@@ -45,17 +60,20 @@ public class WaterGravity : MonoBehaviour
 
     private float ПолучитьЦелевуюВысотуВолны(Vector3 позиция, FloatTagSettings setting)
     {
+        return ПолучитьЦелевуюВысотуВолны(позиция, setting.глубинаВес, влияниеВолнНаПредметы);
+    }
+
+    private float ПолучитьЦелевуюВысотуВолны(Vector3 позиция, float глубинаВес, float влияниеВолн)
+    {
         float базоваяПоверхность = transform.position.y;
         if (волны == null || !волны.TryGetSurfaceHeight(позиция, out float высотаВолны))
-            return базоваяПоверхность - setting.глубинаВес;
+            return базоваяПоверхность - глубинаВес;
 
-        // Не переносим на предмет всю штормовую амплитуду:
-        // он мягко повторяет только заданную долю подъёма и спада.
         float отклонениеВолны = высотаВолны - базоваяПоверхность;
         float сглаженнаяПоверхность = базоваяПоверхность +
-            отклонениеВолны * Mathf.Clamp01(влияниеВолнНаПредметы);
+            отклонениеВолны * Mathf.Clamp01(влияниеВолн);
 
-        return сглаженнаяПоверхность - setting.глубинаВес;
+        return сглаженнаяПоверхность - глубинаВес;
     }
 
     // Вода постепенно гасит инерцию, но не запрещает предметам двигаться
@@ -218,8 +236,70 @@ public class WaterGravity : MonoBehaviour
         return rb != null && rb.GetComponentInChildren<Краболовка>(true) != null;
     }
 
+    private FloatTagWaveOverride НайтиИсключениеВолн(Collider other)
+    {
+        if (other == null || исключенияНастроекВолн == null)
+            return null;
+
+        foreach (FloatTagWaveOverride exception in исключенияНастроекВолн)
+        {
+            if (exception != null && ИмеетТегВИерархии(other, exception.tag))
+                return exception;
+        }
+
+        return null;
+    }
+
+    private float ПолучитьГлубинуДляИсключения(Collider other)
+    {
+        if (other != null && tagSettings != null)
+        {
+            foreach (FloatTagSettings setting in tagSettings)
+            {
+                if (setting != null && ИмеетТегВИерархии(other, setting.tag))
+                    return setting.глубинаВес;
+            }
+        }
+
+        return 0.5f;
+    }
+
+    private void ДобавитьИсключениеВВоду(Collider other)
+    {
+        if (other == null || other.isTrigger || other.GetComponentInParent<Poplavok>() != null)
+            return;
+
+        Rigidbody rb = other.attachedRigidbody;
+        if (rb == null)
+            rb = other.GetComponentInParent<Rigidbody>();
+        if (rb == null)
+            return;
+
+        FloatTagWaveOverride exception = НайтиИсключениеВолн(other);
+        if (exception == null)
+            return;
+
+        if (ИмеетТегВИерархии(other, "Предмет"))
+        {
+            ТегЗемляКасание земляComp = other.GetComponentInParent<ТегЗемляКасание>();
+            if (земляComp == null || !земляComp.земля || земляComp.КасаетсяПола)
+                return;
+        }
+
+        if (tagSettings != null)
+        {
+            foreach (FloatTagSettings setting in tagSettings)
+                setting?.objectsInWater.Remove(rb);
+        }
+
+        exception.objectsInWater.Add(rb);
+    }
+
     private void ДобавитьОбъектВВоду(Collider other, FloatTagSettings setting)
     {
+        if (НайтиИсключениеВолн(other) != null)
+            return;
+
         // WaterGravity управляет физическим телом предмета только через его
         // настоящие коллайдеры. Дочерние триггеры нужны своим игровым механикам.
         if (other == null || other.isTrigger || setting == null)
@@ -291,13 +371,80 @@ public class WaterGravity : MonoBehaviour
             if (hit == null)
                 continue;
 
-            foreach (FloatTagSettings setting in tagSettings)
-                ДобавитьОбъектВВоду(hit, setting);
+            ДобавитьИсключениеВВоду(hit);
+
+            if (tagSettings != null)
+            {
+                foreach (FloatTagSettings setting in tagSettings)
+                    ДобавитьОбъектВВоду(hit, setting);
+            }
+        }
+    }
+
+    private void ОбновитьИсключенияВолн()
+    {
+        if (исключенияНастроекВолн == null)
+            return;
+
+        foreach (FloatTagWaveOverride exception in исключенияНастроекВолн)
+        {
+            if (exception == null)
+                continue;
+
+            List<Rigidbody> toRemove = new List<Rigidbody>();
+            foreach (Rigidbody rb in exception.objectsInWater)
+            {
+                if (rb == null || !rb.gameObject.activeInHierarchy ||
+                    rb.GetComponentInParent<Poplavok>() != null ||
+                    rb.GetComponentInChildren<Poplavok>() != null ||
+                    RigidbodyПересекаетОстров(rb))
+                {
+                    toRemove.Add(rb);
+                    continue;
+                }
+
+                ТегЗемляКасание земляComp = rb.GetComponent<ТегЗемляКасание>();
+                if (земляComp == null)
+                    земляComp = rb.GetComponentInChildren<ТегЗемляКасание>();
+
+                if (земляComp != null && земляComp.КасаетсяПола)
+                {
+                    toRemove.Add(rb);
+                    continue;
+                }
+
+                ПрименитьСопротивлениеВоды(rb);
+
+                Collider colliderДляТега = rb.GetComponentInChildren<Collider>();
+                float глубинаВес = ПолучитьГлубинуДляИсключения(colliderДляТега);
+                float targetY = ПолучитьЦелевуюВысотуВолны(
+                    rb.position,
+                    глубинаВес,
+                    exception.влияниеВолнНаПредметы
+                );
+
+                float maxStep = Mathf.Max(0.01f, exception.максимальнаяСкоростьСледованияЗаВолной) *
+                                Time.fixedDeltaTime;
+                float newY = Mathf.MoveTowards(rb.position.y, targetY, maxStep);
+                rb.MovePosition(new Vector3(rb.position.x, newY, rb.position.z));
+
+                Vector3 velocity = rb.velocity;
+                velocity.y = 0f;
+                rb.velocity = velocity;
+            }
+
+            foreach (Rigidbody rb in toRemove)
+                exception.objectsInWater.Remove(rb);
         }
     }
 
     private void FixedUpdate()
     {
+        ОбновитьИсключенияВолн();
+
+        if (tagSettings == null)
+            return;
+
         foreach (FloatTagSettings setting in tagSettings)
         {
             List<Rigidbody> toRemove = new List<Rigidbody>();
@@ -381,8 +528,13 @@ public class WaterGravity : MonoBehaviour
         if (other == null)
             return;
 
-        foreach (FloatTagSettings setting in tagSettings)
-            ДобавитьОбъектВВоду(other, setting);
+        ДобавитьИсключениеВВоду(other);
+
+        if (tagSettings != null)
+        {
+            foreach (FloatTagSettings setting in tagSettings)
+                ДобавитьОбъектВВоду(other, setting);
+        }
     }
 
     private void OnTriggerStay(Collider other)
@@ -392,8 +544,13 @@ public class WaterGravity : MonoBehaviour
 
         // Если вода сработала раньше столкновения с землёй, не добавляем
         // предмет до тех пор, пока он не перестанет касаться TerrainCollider.
-        foreach (FloatTagSettings setting in tagSettings)
-            ДобавитьОбъектВВоду(other, setting);
+        ДобавитьИсключениеВВоду(other);
+
+        if (tagSettings != null)
+        {
+            foreach (FloatTagSettings setting in tagSettings)
+                ДобавитьОбъектВВоду(other, setting);
+        }
     }
 
     private void OnTriggerExit(Collider other)
@@ -410,16 +567,35 @@ public class WaterGravity : MonoBehaviour
             return;
 
         bool этоКраболовка = ЭтоКраболовка(rb);
-        foreach (FloatTagSettings setting in tagSettings)
+
+        if (исключенияНастроекВолн != null)
         {
-            if (этоКраболовка ? setting.tag == "Краболовка" : ИмеетТегВИерархии(other, setting.tag))
-                setting.objectsInWater.Remove(rb);
+            foreach (FloatTagWaveOverride exception in исключенияНастроекВолн)
+                exception?.objectsInWater.Remove(rb);
+        }
+
+        if (tagSettings != null)
+        {
+            foreach (FloatTagSettings setting in tagSettings)
+            {
+                if (этоКраболовка ? setting.tag == "Краболовка" : ИмеетТегВИерархии(other, setting.tag))
+                    setting.objectsInWater.Remove(rb);
+            }
         }
     }
 
     private void OnDisable()
     {
-        foreach (FloatTagSettings setting in tagSettings)
-            setting.objectsInWater.Clear();
+        if (tagSettings != null)
+        {
+            foreach (FloatTagSettings setting in tagSettings)
+                setting?.objectsInWater.Clear();
+        }
+
+        if (исключенияНастроекВолн != null)
+        {
+            foreach (FloatTagWaveOverride exception in исключенияНастроекВолн)
+                exception?.objectsInWater.Clear();
+        }
     }
 }
