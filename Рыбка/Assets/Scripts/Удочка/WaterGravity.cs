@@ -8,12 +8,8 @@ public class FloatTagSettings
     public string tag; // тег объекта
     [Tooltip("Глубина погружения в воду")]
     public float глубинаВес = 0.5f;
-    [Tooltip("Если true, объект будет плавать вверх-вниз")]
+    [Tooltip("Если включено, объект следует за реальной поверхностью волн ScriptedShorelineWaves.")]
     public bool swim = false;
-    [Tooltip("Скорость плавания")]
-    public float swimSpeed = 1f;
-    [Tooltip("Амплитуда плавания")]
-    public float swimAmplitude = 0.5f;
     [HideInInspector] public HashSet<Rigidbody> objectsInWater = new HashSet<Rigidbody>();
 }
 
@@ -33,6 +29,10 @@ public class WaterGravity : MonoBehaviour
 
     [Header("Сила гравитации")]
     public float gravity = 9.81f;
+
+    [Header("Связь с системой волн")]
+    [SerializeField, Tooltip("Источник реальной высоты поверхности. Если не назначен, будет найден автоматически.")]
+    private ScriptedShorelineWaves волны;
 
     private Terrain terrainОстрова;
     private TerrainData данныеОстрова;
@@ -77,6 +77,8 @@ public class WaterGravity : MonoBehaviour
             return false;
 
         НайтиTerrainОстрова();
+        if (волны == null)
+            волны = FindObjectOfType<ScriptedShorelineWaves>();
         if (данныеОстрова == null)
             return false;
 
@@ -275,20 +277,29 @@ public class WaterGravity : MonoBehaviour
 
                 if (setting.swim)
                 {
-                    float swimOffset = Mathf.Sin(Time.time * setting.swimSpeed * Mathf.PI * 2f) * setting.swimAmplitude;
-                    float targetY = baseY + swimOffset;
+                    // Берём высоту из того же спектра, фазы и береговой маски,
+                    // которыми ScriptedShorelineWaves деформирует видимую сетку.
+                    float surfaceY = transform.position.y;
+                    if (волны == null)
+                        волны = FindObjectOfType<ScriptedShorelineWaves>();
 
+                    if (волны != null && волны.TryGetSurfaceHeight(rb.position, out float waveSurfaceY))
+                        surfaceY = waveSurfaceY;
+
+                    float targetY = surfaceY - setting.глубинаВес;
+                    float follow = 1f - Mathf.Exp(-12f * Time.fixedDeltaTime);
                     Vector3 newPos = new Vector3(
                         rb.position.x,
-                        Mathf.Lerp(rb.position.y, targetY, Time.fixedDeltaTime * setting.swimSpeed),
+                        Mathf.Lerp(rb.position.y, targetY, follow),
                         rb.position.z
                     );
 
                     rb.MovePosition(newPos);
 
-                    Vector3 v = rb.velocity;
-                    v.y = 0;
-                    rb.velocity = v;
+                    // Вертикальное движение задаёт поверхность воды, а не отдельная синусоида.
+                    Vector3 velocity = rb.velocity;
+                    velocity.y = 0f;
+                    rb.velocity = velocity;
                 }
                 else
                 {
