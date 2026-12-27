@@ -283,9 +283,6 @@ public class WaterGravity : MonoBehaviour
                     // Берём высоту из того же спектра, фазы и береговой маски,
                     // которыми ScriptedShorelineWaves деформирует видимую сетку.
                     float surfaceY = transform.position.y;
-                    if (волны == null)
-                        волны = FindObjectOfType<ScriptedShorelineWaves>();
-
                     if (волны != null && волны.TryGetSurfaceHeight(rb.position, out float waveSurfaceY))
                         surfaceY = waveSurfaceY;
 
