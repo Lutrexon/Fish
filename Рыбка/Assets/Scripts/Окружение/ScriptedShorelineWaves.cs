@@ -65,9 +65,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     // Physics snapshots let the rendered water surface interpolate in sync
     // with RigidbodyInterpolation between fixed physics steps.
     private Vector3[] previousVertices;
-    private Vector3[] previousNormals;
     private Vector3[] renderVertices;
-    private Vector3[] renderNormals;
     private Vector2[] uvs;
     private Vector2[] worldXZ;
     private bool[] landMask;
@@ -178,9 +176,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         vertices = new Vector3[vertexCount];
         normals = new Vector3[vertexCount];
         previousVertices = new Vector3[vertexCount];
-        previousNormals = new Vector3[vertexCount];
         renderVertices = new Vector3[vertexCount];
-        renderNormals = new Vector3[vertexCount];
         uvs = new Vector2[vertexCount];
         worldXZ = new Vector2[vertexCount];
         landMask = new bool[vertexCount];
@@ -212,9 +208,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
         // A rebuilt surface starts with identical previous/current states.
         Array.Copy(vertices, previousVertices, vertexCount);
-        Array.Copy(normals, previousNormals, vertexCount);
         Array.Copy(vertices, renderVertices, vertexCount);
-        Array.Copy(normals, renderNormals, vertexCount);
 
         BuildDistanceField(resolution);
         for (int i = 0; i < vertexCount; i++)
@@ -484,7 +478,6 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
 
         int count = vertices.Length;
         Array.Copy(vertices, previousVertices, count);
-        Array.Copy(normals, previousNormals, count);
 
         for (int i = 0; i < count; i++)
         {
@@ -522,8 +515,7 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
     private void LateUpdate()
     {
         if (!initialized || waveMesh == null ||
-            previousVertices == null || vertices == null ||
-            previousNormals == null || normals == null)
+            previousVertices == null || vertices == null || normals == null)
             return;
 
         float alpha = Time.fixedDeltaTime > 0.000001f
@@ -535,16 +527,12 @@ public sealed class ScriptedShorelineWaves : MonoBehaviour
         {
             renderVertices[i] = Vector3.LerpUnclamped(
                 previousVertices[i], vertices[i], alpha);
-
-            Vector3 normal = Vector3.LerpUnclamped(
-                previousNormals[i], normals[i], alpha);
-            renderNormals[i] = normal.sqrMagnitude > 0.000001f
-                ? normal.normalized
-                : Vector3.up;
         }
 
+        // Normals are calculated once per physics update. Re-interpolating and
+        // normalizing every normal again at render rate is unnecessary CPU work.
         waveMesh.vertices = renderVertices;
-        waveMesh.normals = renderNormals;
+        waveMesh.normals = normals;
     }
 
     private void OnDestroy()
