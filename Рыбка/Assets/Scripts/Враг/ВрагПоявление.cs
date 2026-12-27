@@ -16,11 +16,14 @@ public class ВрагПоявление : MonoBehaviour
     {
         if (!вПроцессеПоявления) return;
 
-        if (collision.collider.CompareTag("Пол"))
+        if (collision.collider.CompareTag("Пол") ||
+            collision.collider.CompareTag("Untarget") ||
+            collision.collider.CompareTag("ООО"))
         {
             StopAllCoroutines();
             StartCoroutine(ЗавершитьПоявление());
         }
+        
     }
     IEnumerator ЗавершитьПоявление()
     {
@@ -34,7 +37,7 @@ public class ВрагПоявление : MonoBehaviour
     void Start()
     {
         // 🔍 Ищем объект "Пол" в иерархии
-        GameObject полGO = GameObject.Find("Пол");
+        GameObject полGO = GameObject.Find("ОстровГлавный");
 
         if (полGO != null)
         {
