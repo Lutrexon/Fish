@@ -272,12 +272,9 @@ public class WaterGravity : MonoBehaviour
         if (!setting.objectsInWater.Add(rb))
             return;
 
-        float targetY = setting.swim
-            ? ПолучитьЦелевуюВысотуВолны(rb.position, setting)
-            : transform.position.y - setting.глубинаВес;
-
-        rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
-        rb.velocity = Vector3.zero;
+        // Не телепортируем предмет на глубину плавучести и не обнуляем
+        // его импульс в момент входа в воду. Он сохраняет движение после броска,
+        // а FixedUpdate постепенно переводит его к нужной высоте.
     }
 
     private void ПроверитьОбъектыВВоде()
