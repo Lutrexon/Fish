@@ -27,11 +27,32 @@ public class WaterGravity : MonoBehaviour
     [SerializeField, Range(3, 11), Tooltip("Количество точек проверки по каждой стороне Bounds коллайдера. Большее значение точнее для крупных предметов.")]
     private int плотностьПроверкиКоллайдера = 7;
 
+    [Header("Плавное следование предметов за волнами")]
+    [SerializeField, Range(0f, 1f), Tooltip("Какая доля высоты визуальной волны передаётся предметам. 0.3 = предметы повторяют только 30% подъёма и спада, даже во время шторма.")]
+    private float влияниеВолнНаПредметы = 0.3f;
+    [SerializeField, Min(0.01f), Tooltip("Ограничивает скорость вертикального подъёма и опускания предметов, чтобы они не подпрыгивали на штормовых гребнях. Метры в секунду.")]
+    private float максимальнаяСкоростьСледованияЗаВолной = 0.6f;
+
     [Header("Сила гравитации")]
     public float gravity = 9.81f;
 
     // Кэшируем общий источник волн один раз, не ищем его каждый физический кадр.
     private ScriptedShorelineWaves волны;
+
+    private float ПолучитьЦелевуюВысотуВолны(Vector3 позиция, FloatTagSettings setting)
+    {
+        float базоваяПоверхность = transform.position.y;
+        if (волны == null || !волны.TryGetSurfaceHeight(позиция, out float высотаВолны))
+            return базоваяПоверхность - setting.глубинаВес;
+
+        // Не переносим на предмет всю штормовую амплитуду:
+        // он мягко повторяет только заданную долю подъёма и спада.
+        float отклонениеВолны = высотаВолны - базоваяПоверхность;
+        float сглаженнаяПоверхность = базоваяПоверхность +
+            отклонениеВолны * Mathf.Clamp01(влияниеВолнНаПредметы);
+
+        return сглаженнаяПоверхность - setting.глубинаВес;
+    }
 
     private Terrain terrainОстрова;
     private TerrainData данныеОстрова;
@@ -229,12 +250,10 @@ public class WaterGravity : MonoBehaviour
         if (!setting.objectsInWater.Add(rb))
             return;
 
-        float surfaceY = transform.position.y;
-        if (setting.swim && волны != null &&
-            волны.TryGetSurfaceHeight(rb.position, out float waveSurfaceY))
-            surfaceY = waveSurfaceY;
+        float targetY = setting.swim
+            ? ПолучитьЦелевуюВысотуВолны(rb.position, setting)
+            : transform.position.y - setting.глубинаВес;
 
-        float targetY = surfaceY - setting.глубинаВес;
         rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
         rb.velocity = Vector3.zero;
     }
@@ -304,23 +323,19 @@ public class WaterGravity : MonoBehaviour
 
                 if (setting.swim)
                 {
-                    // Берём высоту из того же спектра, фазы и береговой маски,
-                    // которыми ScriptedShorelineWaves деформирует видимую сетку.
-                    float surfaceY = transform.position.y;
-                    if (волны != null && волны.TryGetSurfaceHeight(rb.position, out float waveSurfaceY))
-                        surfaceY = waveSurfaceY;
+                    // Используем ту же волну, что видна на воде, но передаём
+                    // предмету только заданную долю её высоты.
+                    float targetY = ПолучитьЦелевуюВысотуВолны(rb.position, setting);
 
-                    float targetY = surfaceY - setting.глубинаВес;
-                    float follow = 1f - Mathf.Exp(-12f * Time.fixedDeltaTime);
-                    Vector3 newPos = new Vector3(
-                        rb.position.x,
-                        Mathf.Lerp(rb.position.y, targetY, follow),
-                        rb.position.z
-                    );
+                    // Жёсткий предел скорости не позволяет штормовому гребню
+                    // резко подбросить объект вверх или быстро утянуть вниз.
+                    float maxStep = максимальнаяСкоростьСледованияЗаВолной *
+                                    Time.fixedDeltaTime;
+                    float newY = Mathf.MoveTowards(rb.position.y, targetY, maxStep);
+                    rb.MovePosition(new Vector3(rb.position.x, newY, rb.position.z));
 
-                    rb.MovePosition(newPos);
-
-                    // Вертикальное движение задаёт поверхность воды, а не отдельная синусоида.
+                    // Вертикальное движение задаёт WaterGravity; не накапливаем
+                    // физическую скорость, которая могла бы вызвать дополнительный отскок.
                     Vector3 velocity = rb.velocity;
                     velocity.y = 0f;
                     rb.velocity = velocity;
