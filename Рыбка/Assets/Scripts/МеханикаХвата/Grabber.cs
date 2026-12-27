@@ -58,6 +58,12 @@ public class Grabber : MonoBehaviour
 
     void OnTriggerStay(Collider other)
     {
+        // Для подбора используем физический коллайдер предмета.
+        // Большие дочерние триггеры (например, зона заполнения краболовки)
+        // не должны подменять его в удерживаемомКоллайдер.
+        if (other == null || other.isTrigger)
+            return;
+
         if (other.CompareTag("Предмет") || other.CompareTag("Краболовка") || other.CompareTag("Сундук"))
         {
             Rigidbody rb = other.attachedRigidbody;
