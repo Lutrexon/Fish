@@ -1,0 +1,21 @@
+# Painted low-poly cattail palette
+newmtl Stem
+Ka 0.08 0.13 0.035
+Kd 0.22 0.34 0.08
+Ks 0.01 0.01 0.01
+Ns 8
+newmtl Leaf_Main
+Ka 0.10 0.20 0.045
+Kd 0.29 0.48 0.12
+Ks 0.01 0.01 0.01
+Ns 8
+newmtl Leaf_Light
+Ka 0.18 0.27 0.07
+Kd 0.48 0.62 0.22
+Ks 0.01 0.01 0.01
+Ns 8
+newmtl Cattail
+Ka 0.12 0.045 0.018
+Kd 0.36 0.13 0.045
+Ks 0.01 0.005 0.002
+Ns 6
