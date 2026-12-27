@@ -30,8 +30,7 @@ public class WaterGravity : MonoBehaviour
     [Header("Сила гравитации")]
     public float gravity = 9.81f;
 
-    [Header("Связь с системой волн")]
-    [SerializeField, Tooltip("Источник реальной высоты поверхности. Если не назначен, будет найден автоматически.")]
+    // Кэшируем общий источник волн один раз, не ищем его каждый физический кадр.
     private ScriptedShorelineWaves волны;
 
     private Terrain terrainОстрова;
@@ -77,8 +76,6 @@ public class WaterGravity : MonoBehaviour
             return false;
 
         НайтиTerrainОстрова();
-        if (волны == null)
-            волны = FindObjectOfType<ScriptedShorelineWaves>();
         if (данныеОстрова == null)
             return false;
 
@@ -139,6 +136,7 @@ public class WaterGravity : MonoBehaviour
         Collider col = GetComponent<Collider>();
         col.isTrigger = true; // Куб становится триггером
         НайтиTerrainОстрова();
+        волны = FindObjectOfType<ScriptedShorelineWaves>();
     }
 
     private void Start()
@@ -207,7 +205,12 @@ public class WaterGravity : MonoBehaviour
         if (!setting.objectsInWater.Add(rb))
             return;
 
-        float targetY = transform.position.y - setting.глубинаВес;
+        float surfaceY = transform.position.y;
+        if (setting.swim && волны != null &&
+            волны.TryGetSurfaceHeight(rb.position, out float waveSurfaceY))
+            surfaceY = waveSurfaceY;
+
+        float targetY = surfaceY - setting.глубинаВес;
         rb.position = new Vector3(rb.position.x, targetY, rb.position.z);
         rb.velocity = Vector3.zero;
     }
