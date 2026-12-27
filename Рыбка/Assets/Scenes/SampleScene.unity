@@ -25128,13 +25128,13 @@ Terrain:
   m_TreeMaximumFullLODCount: 50
   m_DetailObjectDistance: 32
   m_DetailObjectDensity: 0.39
-  m_HeightmapPixelError: 5
+  m_HeightmapPixelError: 8
   m_SplatMapDistance: 1000
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 0
   m_DrawHeightmap: 1
-  m_DrawInstanced: 0
+  m_DrawInstanced: 1
   m_DrawTreesAndFoliage: 1
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
@@ -28572,19 +28572,19 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: a7a7ba67079a2cb4d977520e95b2418d, type: 2}
-  m_TreeDistance: 5000
-  m_TreeBillboardDistance: 50
+  m_TreeDistance: 1200
+  m_TreeBillboardDistance: 60
   m_TreeCrossFadeLength: 5
-  m_TreeMaximumFullLODCount: 50
-  m_DetailObjectDistance: 80
-  m_DetailObjectDensity: 1
-  m_HeightmapPixelError: 5
+  m_TreeMaximumFullLODCount: 35
+  m_DetailObjectDistance: 45
+  m_DetailObjectDensity: 0.6
+  m_HeightmapPixelError: 8
   m_SplatMapDistance: 1000
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
-  m_ShadowCastingMode: 2
+  m_ShadowCastingMode: 0
   m_DrawHeightmap: 1
-  m_DrawInstanced: 0
+  m_DrawInstanced: 1
   m_DrawTreesAndFoliage: 1
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
@@ -49340,7 +49340,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   "\u0440\u0435\u043B\u044C\u0435\u0444\u041E\u0441\u0442\u0440\u043E\u0432\u0430": {fileID: 458818314}
-  "\u0434\u0435\u0442\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F\u0421\u0435\u0442\u043A\u0438": 160
+  "\u0434\u0435\u0442\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F\u0421\u0435\u0442\u043A\u0438": 128
   "\u0434\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u044F\u0412\u043E\u043B\u043D": 14
   "\u043F\u043E\u0440\u043E\u0433\u041E\u0431\u0440\u0435\u0437\u043A\u0438\u041F\u043E\u0412\u044B\u0441\u043E\u0442\u0435": 0.04
   "\u0441\u043C\u0435\u0449\u0435\u043D\u0438\u0435\u0412\u043E\u0434\u044B\u041E\u0442\u0411\u0435\u0440\u0435\u0433\u0430": -5.6
