@@ -168,14 +168,18 @@ public class WaterGravity : MonoBehaviour
         return false;
     }
 
+    // Краболовка может находиться на дочернем объекте Rigidbody.
+    // Определяем её по компоненту, а не по тегу корня (он может оставаться "Предмет").
+    private bool ЭтоКраболовка(Rigidbody rb)
+    {
+        return rb != null && rb.GetComponentInChildren<Краболовка>(true) != null;
+    }
+
     private void ДобавитьОбъектВВоду(Collider other, FloatTagSettings setting)
     {
         // WaterGravity управляет физическим телом предмета только через его
-        // настоящие коллайдеры. Дочерние триггеры (например, зона заполнения
-        // краболовки) нужны своим игровым механикам и не должны повторно
-        // регистрировать тот же Rigidbody в системе плавучести.
-        if (other == null || other.isTrigger || setting == null ||
-            !ИмеетТегВИерархии(other, setting.tag))
+        // настоящие коллайдеры. Дочерние триггеры нужны своим игровым механикам.
+        if (other == null || other.isTrigger || setting == null)
             return;
 
         // Поплавком управляет Poplavok + ScriptedShorelineWaves.
@@ -188,7 +192,22 @@ public class WaterGravity : MonoBehaviour
         if (rb == null)
             return;
 
-        if (ИмеетТегВИерархии(other, "Предмет"))
+        bool этоКраболовка = ЭтоКраболовка(rb);
+
+        // Краболовка всегда использует отдельную строку настроек "Краболовка",
+        // даже если корневой объект имеет тег "Предмет".
+        if (этоКраболовка)
+        {
+            if (setting.tag != "Краболовка")
+                return;
+        }
+        else if (!ИмеетТегВИерархии(other, setting.tag))
+        {
+            return;
+        }
+
+        // Для краболовки не применяем наземную логику обычных предметов.
+        if (!этоКраболовка && ИмеетТегВИерархии(other, "Предмет"))
         {
             ТегЗемляКасание земляComp = other.GetComponentInParent<ТегЗемляКасание>();
 
@@ -352,9 +371,10 @@ public class WaterGravity : MonoBehaviour
         if (rb == null)
             return;
 
+        bool этоКраболовка = ЭтоКраболовка(rb);
         foreach (FloatTagSettings setting in tagSettings)
         {
-            if (ИмеетТегВИерархии(other, setting.tag))
+            if (этоКраболовка ? setting.tag == "Краболовка" : ИмеетТегВИерархии(other, setting.tag))
                 setting.objectsInWater.Remove(rb);
         }
     }
