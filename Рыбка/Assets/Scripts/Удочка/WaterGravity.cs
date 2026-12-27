@@ -170,7 +170,12 @@ public class WaterGravity : MonoBehaviour
 
     private void ДобавитьОбъектВВоду(Collider other, FloatTagSettings setting)
     {
-        if (other == null || setting == null || !ИмеетТегВИерархии(other, setting.tag))
+        // WaterGravity управляет физическим телом предмета только через его
+        // настоящие коллайдеры. Дочерние триггеры (например, зона заполнения
+        // краболовки) нужны своим игровым механикам и не должны повторно
+        // регистрировать тот же Rigidbody в системе плавучести.
+        if (other == null || other.isTrigger || setting == null ||
+            !ИмеетТегВИерархии(other, setting.tag))
             return;
 
         // Поплавком управляет Poplavok + ScriptedShorelineWaves.
@@ -336,7 +341,9 @@ public class WaterGravity : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other == null)
+        // Выход вспомогательного триггера не должен удалять Rigidbody,
+        // который всё ещё находится в воде своим основным коллайдером.
+        if (other == null || other.isTrigger)
             return;
 
         Rigidbody rb = other.attachedRigidbody;
