@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -32,6 +32,10 @@ public class WaterGravity : MonoBehaviour
     private float влияниеВолнНаПредметы = 0.3f;
     [SerializeField, Min(0.01f), Tooltip("Ограничивает скорость вертикального подъёма и опускания предметов, чтобы они не подпрыгивали на штормовых гребнях. Метры в секунду.")]
     private float максимальнаяСкоростьСледованияЗаВолной = 0.6f;
+    [SerializeField, Min(0f), Tooltip("Сопротивление воды горизонтальному движению. Чем выше значение, тем быстрее затухает скорость предмета после броска или толчка.")]
+    private float сопротивлениеГоризонталиВВоде = 1.2f;
+    [SerializeField, Min(0f), Tooltip("Сопротивление воды вращению. Помогает сундукам, краболовкам и предметам останавливаться после столкновений.")]
+    private float сопротивлениеВращениюВВоде = 2f;
 
     [Header("Сила гравитации")]
     public float gravity = 9.81f;
@@ -52,6 +56,24 @@ public class WaterGravity : MonoBehaviour
             отклонениеВолны * Mathf.Clamp01(влияниеВолнНаПредметы);
 
         return сглаженнаяПоверхность - setting.глубинаВес;
+    }
+
+    // Вода постепенно гасит инерцию, но не запрещает предметам двигаться
+    // после броска или толчка. Экспоненциальное затухание не зависит от FPS.
+    private void ПрименитьСопротивлениеВоды(Rigidbody rb)
+    {
+        if (rb == null || rb.isKinematic)
+            return;
+
+        float dt = Time.fixedDeltaTime;
+        float горизонтальноеЗатухание = Mathf.Exp(-Mathf.Max(0f, сопротивлениеГоризонталиВВоде) * dt);
+        Vector3 velocity = rb.velocity;
+        velocity.x *= горизонтальноеЗатухание;
+        velocity.z *= горизонтальноеЗатухание;
+        rb.velocity = velocity;
+
+        float вращательноеЗатухание = Mathf.Exp(-Mathf.Max(0f, сопротивлениеВращениюВВоде) * dt);
+        rb.angularVelocity *= вращательноеЗатухание;
     }
 
     private Terrain terrainОстрова;
@@ -318,6 +340,10 @@ public class WaterGravity : MonoBehaviour
                     toRemove.Add(rb);
                     continue;
                 }
+
+                // Сопротивление действует на все плавающие Rigidbody,
+                // независимо от того, следуют они за волнами или используют старую плавучесть.
+                ПрименитьСопротивлениеВоды(rb);
 
                 float baseY = transform.position.y - setting.глубинаВес;
 
