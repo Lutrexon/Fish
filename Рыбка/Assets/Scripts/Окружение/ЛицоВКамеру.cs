@@ -17,6 +17,7 @@ public class ЛицоВКамеру : MonoBehaviour
     private Camera mainCamera;
     private Rigidbody физическоеТело;
     private Transform визуальнаяЦельПоворота;
+    private Quaternion исходноеСмещениеПоворотаМодели = Quaternion.identity;
     private Quaternion ожидаемыйПоворотФизическогоТела;
     private bool естьОжидаемыйПоворотФизическогоТела;
 
@@ -34,6 +35,12 @@ public class ЛицоВКамеру : MonoBehaviour
             компонентПоплавка.transform != transform)
         {
             визуальнаяЦельПоворота = компонентПоплавка.transform;
+
+            // Сохраняем исходную ориентацию модели относительно корня.
+            // Без этого LookRotation затирал поворот, заданный в префабе,
+            // из-за чего поплавок визуально ложился набок.
+            исходноеСмещениеПоворотаМодели =
+                Quaternion.Inverse(transform.rotation) * визуальнаяЦельПоворота.rotation;
         }
     }
 
@@ -95,9 +102,18 @@ public class ЛицоВКамеру : MonoBehaviour
 
     private void УстановитьПоворот(Quaternion новыйПоворот)
     {
-        if (визуальнаяЦельПоворота != transform || физическоеТело == null)
+        if (визуальнаяЦельПоворота != transform)
         {
-            визуальнаяЦельПоворота.rotation = новыйПоворот;
+            // Поворот вычисляется так, будто повернулся корень,
+            // но исходный локальный угол модели остаётся сохранённым.
+            визуальнаяЦельПоворота.rotation =
+                новыйПоворот * исходноеСмещениеПоворотаМодели;
+            return;
+        }
+
+        if (физическоеТело == null)
+        {
+            transform.rotation = новыйПоворот;
             return;
         }
 
@@ -107,7 +123,7 @@ public class ЛицоВКамеру : MonoBehaviour
 
     private void ПоворотПоПозиции()
     {
-        Vector3 direction = mainCamera.transform.position - визуальнаяЦельПоворота.position;
+        Vector3 direction = mainCamera.transform.position - transform.position;
         direction.y = 0f;
 
         if (direction.sqrMagnitude > 0.0001f)
@@ -116,7 +132,7 @@ public class ЛицоВКамеру : MonoBehaviour
 
     private void ПоворотПоYИгрока()
     {
-        Vector3 direction = игрок.position - визуальнаяЦельПоворота.position;
+        Vector3 direction = игрок.position - transform.position;
         direction.y = 0f;
 
         if (direction.sqrMagnitude < 0.0001f)
@@ -124,7 +140,7 @@ public class ЛицоВКамеру : MonoBehaviour
 
         float playerY = Quaternion.LookRotation(direction).eulerAngles.y;
         const float боковойОфсет = 90f;
-        Vector3 currentEuler = визуальнаяЦельПоворота.eulerAngles;
+        Vector3 currentEuler = transform.eulerAngles;
 
         УстановитьПоворот(Quaternion.Euler(
             currentEuler.x,
@@ -134,7 +150,7 @@ public class ЛицоВКамеру : MonoBehaviour
 
     private void ПоворотЗадомККамере()
     {
-        Vector3 direction = визуальнаяЦельПоворота.position - mainCamera.transform.position;
+        Vector3 direction = transform.position - mainCamera.transform.position;
         direction.y = 0f;
 
         if (direction.sqrMagnitude > 0.0001f)
