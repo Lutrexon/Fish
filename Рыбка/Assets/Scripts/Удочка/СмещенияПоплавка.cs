@@ -9,12 +9,34 @@ public class СмещенияПоплавка : MonoBehaviour
     public float смещениеВверх = -1.37f;
     public float смещениеВперед = -0.3f;
 
+    [Header("Точка крепления лески (Hook Offset)")]
+    public Transform hookPoint;
+    public Vector3 hookOffset = new Vector3(-0.19f, 0.35f, 0.09f);
+
+    [Header("Смещение конца лески на поплавке")]
+    [Tooltip("Дополнительное смещение конца лески относительно HookPoint. X — вправо/влево, Y — вверх/вниз, Z — вперёд/назад по локальным осям HookPoint.")]
+    public Vector3 смещениеКонцаЛески = new Vector3(0f, 0f, -0.21f);
+
     private Удочка удочка;
 
     public void Инициализировать(Удочка владелец)
     {
         if (владелец != null)
             удочка = владелец;
+    }
+
+    public void НастроитьТочкуКрепленияЛески()
+    {
+        if (удочка == null || удочка.поплавокTransform == null)
+            return;
+
+        if (hookPoint == null)
+        {
+            hookPoint = new GameObject("HookPoint").transform;
+            hookPoint.parent = удочка.поплавокTransform;
+        }
+
+        hookPoint.localPosition = hookOffset;
     }
 
     public Vector3 ПолучитьПозициюСледования()
