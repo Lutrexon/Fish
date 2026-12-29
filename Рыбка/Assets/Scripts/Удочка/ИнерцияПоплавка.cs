@@ -38,12 +38,27 @@ public class ИнерцияПоплавка : MonoBehaviour
     private float скоростьИнерцииПоплавка;
     private bool предыдущееСостояниеНаЗемле = true;
 
+    [Header("Поворот камерного поплавка")]
+    [SerializeField] private float скоростьПоворотаКИгроку = 10f;
+    [SerializeField] private float боковойОфсет = 0f;
+
+    private Transform камерныйПоплавок;
+
     public void Инициализировать(Удочка владелец)
     {
         if (владелец != null) удочка = владелец;
         if (удочка == null) удочка = GetComponent<Удочка>();
         if (удочка == null) return;
+        Transform[] дочерниеОбъекты = удочка.GetComponentsInChildren<Transform>(true);
 
+        foreach (Transform объект in дочерниеОбъекты)
+        {
+            if (объект.name == "КамерныйПоплавок")
+            {
+                камерныйПоплавок = объект;
+                break;
+            }
+        }
         игрокДвижение = удочка.playerCamera != null
             ? удочка.playerCamera.GetComponentInParent<PlayerMovment>()
             : null;
@@ -57,7 +72,7 @@ public class ИнерцияПоплавка : MonoBehaviour
     {
         if (удочка == null || удочка.tipPoint == null || deltaTime <= 0f)
             return Vector3.zero;
-
+        ПоворачиватьКамерныйПоплавокКИгроку(deltaTime);
         Transform tipPoint = удочка.tipPoint;
         float цельБега = игрокДвижение != null && игрокДвижение.isRunning ? 1f : 0f;
         плавныйПереходБега = Mathf.MoveTowards(плавныйПереходБега, цельБега, deltaTime * 4f);
@@ -196,5 +211,46 @@ public class ИнерцияПоплавка : MonoBehaviour
             удочка.поплавокRb.isKinematic = true;
             удочка.поплавокRb.interpolation = RigidbodyInterpolation.None;
         }
+    }
+
+    private void ПоворачиватьКамерныйПоплавокКИгроку(float deltaTime)
+    {
+        if (удочка == null || удочка.заброшено ||
+            игрокДвижение == null || камерныйПоплавок == null)
+            return;
+
+        Transform игрок = удочка.playerCamera != null
+            ? удочка.playerCamera.transform
+            : null;
+
+        if (игрок == null || камерныйПоплавок.parent == null)
+            return;
+
+        Vector3 направление = игрок.position - камерныйПоплавок.position;
+        направление.y = 0f;
+
+        if (направление.sqrMagnitude < 0.0001f)
+            return;
+
+        Vector3 локальноеНаправление =
+            камерныйПоплавок.parent.InverseTransformDirection(направление.normalized);
+
+        float целевойУгол =
+            Mathf.Atan2(локальноеНаправление.x, локальноеНаправление.z) *
+            Mathf.Rad2Deg + боковойОфсет;
+
+        Vector3 текущийПоворот = камерныйПоплавок.localEulerAngles;
+
+        float новыйУгол = Mathf.LerpAngle(
+            текущийПоворот.y,
+            целевойУгол,
+            скоростьПоворотаКИгроку * deltaTime
+        );
+
+        камерныйПоплавок.localRotation = Quaternion.Euler(
+            текущийПоворот.x,
+            новыйУгол,
+            текущийПоворот.z
+        );
     }
 }

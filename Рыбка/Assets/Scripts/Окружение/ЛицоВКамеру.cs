@@ -8,22 +8,28 @@ public class ЛицоВКамеру : MonoBehaviour
 
     [Header("Настройки")]
     public float скоростьПоворота = 10f;
-    public float боковойОфсет = 90f;
+    public float боковойОфсет = 0f;
 
     private Transform цельПоворота;
+    private Poplavok компонентПоплавка;
 
     private void Awake()
     {
         цельПоворота = transform;
 
-        Rigidbody физическоеТело = GetComponent<Rigidbody>();
-        Poplavok компонентПоплавка = GetComponentInChildren<Poplavok>(true);
+        Rigidbody физическоеТело = GetComponentInParent<Rigidbody>();
 
-        if (физическоеТело != null &&
-            компонентПоплавка != null &&
+        if (физическоеТело != null)
+        {
+            компонентПоплавка =
+                физическоеТело.GetComponentInChildren<Poplavok>(true);
+        }
+
+        if (компонентПоплавка != null &&
             компонентПоплавка.transform != transform)
         {
-            цельПоворота = компонентПоплавка.transform;
+            // Поворачиваем только визуальную модель.
+            цельПоворота = transform;
         }
     }
 
@@ -42,6 +48,12 @@ public class ЛицоВКамеру : MonoBehaviour
 
     private void Update()
     {
+        // Не поворачиваем поплавок, пока он не заброшен.
+        if (компонентПоплавка == null ||
+            компонентПоплавка.удочкаСсылка == null ||
+            !компонентПоплавка.удочкаСсылка.заброшено)
+            return;
+
         if (игрок == null || цельПоворота == null)
             return;
 
@@ -52,7 +64,8 @@ public class ЛицоВКамеру : MonoBehaviour
             return;
 
         float целевойУгол =
-            Quaternion.LookRotation(направление).eulerAngles.y + боковойОфсет;
+            Quaternion.LookRotation(направление).eulerAngles.y +
+            боковойОфсет;
 
         Vector3 текущийПоворот = цельПоворота.localEulerAngles;
 
