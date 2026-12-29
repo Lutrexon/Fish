@@ -288,6 +288,7 @@ public class Удочка : MonoBehaviour
         поплавокRb.velocity = Vector3.zero;
         поплавокRb.angularVelocity = Vector3.zero;
 
+        поплавокTransform.localRotation = Quaternion.identity;
         поплавокRb.rotation = Quaternion.identity;
         поплавокRb.constraints |= RigidbodyConstraints.FreezeRotation;
 
