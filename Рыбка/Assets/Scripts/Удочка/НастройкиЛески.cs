@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Удочка))]
 public class НастройкиЛески : MonoBehaviour
 {
     [Header("Длина лески")]
