@@ -190,6 +190,10 @@ public class Удочка : MonoBehaviour
         поплавокRb.isKinematic = true;
         поплавокRb.useGravity = false;
         поплавокRb.interpolation = RigidbodyInterpolation.None;
+
+        // Корневое физическое тело не должно крениться ни в одном состоянии.
+        // На камеру разворачивается только дочерняя визуальная модель.
+        поплавокRb.constraints |= RigidbodyConstraints.FreezeRotation;
         Vector3 target = tipPoint.position
                   - tipPoint.forward * минимальнаяДлинаЛески
                   - tipPoint.right * смещениеВлево
@@ -407,6 +411,7 @@ public class Удочка : MonoBehaviour
 
         if (поплавокRb != null)
         {
+            поплавокRb.constraints |= RigidbodyConstraints.FreezeRotation;
             поплавокRb.velocity = Vector3.zero;
             поплавокRb.angularVelocity = Vector3.zero;
             поплавокRb.useGravity = false;
