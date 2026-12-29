@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,34 +34,6 @@ public class Poplavok : MonoBehaviour
     [SerializeField, Range(0f, 2f), Tooltip("Доля коррекции при максимальной силе заброса.")]
     private float максимальнаяДоляПоправкиКЦентру = 1f;
 
-    [Header("Диагностика замирания поплавка")]
-    [SerializeField, Tooltip("Включи на время проверки. В Console будет одна подробная запись в секунду.")]
-    private bool вестиДиагностикуДвижения = false;
-    [SerializeField, Min(0.1f), Tooltip("Интервал диагностических записей в секундах.")]
-    private float интервалДиагностики = 1f;
-    private float таймерДиагностики;
-    private Vector3 диагностикаЦелеваяПозиция;
-    private Vector3 диагностикаПозицияДоУстановки;
-    private Vector3 диагностикаПозицияНаПредыдущемШаге;
-    private Vector3 диагностикаСмещениеЗаШаг;
-    private Vector3 диагностикаОжидаемаяПозицияПослеУстановки;
-    private Vector3 диагностикаОшибкаУстановкиПозиции;
-    private Vector3 диагностикаЗапрошенноеСмещение;
-    private Vector3 диагностикаСмещениеTransformМеждуКадрами;
-    private Vector3 диагностикаРасхождениеTransformRigidbody;
-    private Vector3 диагностикаTransformНаПредыдущемКадре;
-    private bool диагностикаЕстьОжидаемаяПозиция;
-    private bool диагностикаЕстьTransformНаПредыдущемКадре;
-    private bool естьПредыдущаяПозицияДляДиагностики;
-    private Vector3 диагностикаПозицияИгрокаПредыдущая;
-    private bool диагностикаЕстьПозицияИгрока;
-    private Vector3 диагностикаСмещениеИгрока;
-    private string диагностикаПоследнееСтолкновение = "нет";
-    private string диагностикаАктивноеСтолкновение = "нет";
-    private Vector3 диагностикаНормальСтолкновения;
-    private Vector3 диагностикаОтносительнаяСкоростьСтолкновения;
-    private int диагностикаКоличествоКонтактов;
-    private float диагностикаВремяСтолкновения;
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
     private bool выполняетсяАнимацияКлева;
@@ -93,8 +64,6 @@ public class Poplavok : MonoBehaviour
     private float целеваяПоправкаВМетрах;
     private float применённаяПоправкаВМетрах;
     private Vector3 вправоКамерыПриЗабросе;
-    private int номерДиагностическогоЗаброса;
-    private bool записанПервыйШагПоправки;
 
 
 
@@ -185,8 +154,6 @@ public class Poplavok : MonoBehaviour
                 }
             }
 
-            if (Интерфейс == null)
-                Debug.LogWarning("Не найден объект 'ИнтерфейсСтрелок' даже среди неактивных!");
         }
 
         if (Слайд == null)
@@ -200,8 +167,6 @@ public class Poplavok : MonoBehaviour
                 }
             }
 
-            if (Слайд == null)
-                Debug.LogWarning("Не найден объект 'ОбщийСлайд' даже среди неактивных!");
         }
 
 
@@ -209,227 +174,12 @@ public class Poplavok : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (вестиДиагностикуДвижения)
-        {
-            Rigidbody rbДляДиагностики = удочкаСсылка != null && удочкаСсылка.поплавокRb != null
-                ? удочкаСсылка.поплавокRb
-                : rb;
-
-            if (rbДляДиагностики != null)
-            {
-                Vector3 текущаяПозицияRigidbody = rbДляДиагностики.position;
-
-                // В начале следующего физического шага проверяем, дошёл ли Rigidbody
-                // до цели команды установки позиции, отправленной на предыдущем шаге.
-                if (диагностикаЕстьОжидаемаяПозиция)
-                {
-                    диагностикаОшибкаУстановкиПозиции =
-                        текущаяПозицияRigidbody - диагностикаОжидаемаяПозицияПослеУстановки;
-                }
-
-                if (естьПредыдущаяПозицияДляДиагностики)
-                    диагностикаСмещениеЗаШаг = текущаяПозицияRigidbody - диагностикаПозицияНаПредыдущемШаге;
-                else
-                    естьПредыдущаяПозицияДляДиагностики = true;
-
-                диагностикаПозицияНаПредыдущемШаге = текущаяПозицияRigidbody;
-                диагностикаРасхождениеTransformRigidbody =
-                    rbДляДиагностики.transform.position - текущаяПозицияRigidbody;
-            }
-        }
-
-        // И поправка полёта, и следование за водой изменяют Rigidbody.
+, и следование за водой изменяют Rigidbody.
         // Поэтому обе операции выполняются в одном физическом цикле:
         // LateUpdate и движение CharacterController не должны конкурировать
         // с физическим состоянием поплавка.
         ОбновитьПлавнуюПоправкуВПолёте();
         ОбновитьПоложениеПоВолнам();
-        ЗаписатьДиагностикуДвижения();
-    }
-
-    private void LateUpdate()
-    {
-        if (!вестиДиагностикуДвижения)
-            return;
-
-        Rigidbody физика = удочкаСсылка != null && удочкаСсылка.поплавокRb != null
-            ? удочкаСсылка.поплавокRb
-            : rb;
-
-        if (физика == null)
-            return;
-
-        // Снимаем Transform после Update/LateUpdate остальных обычных компонентов.
-        // Это помогает заметить смещения между физическими шагами.
-        Vector3 текущаяПозицияTransform = физика.transform.position;
-
-        if (диагностикаЕстьTransformНаПредыдущемКадре)
-        {
-            диагностикаСмещениеTransformМеждуКадрами =
-                текущаяПозицияTransform - диагностикаTransformНаПредыдущемКадре;
-        }
-        else
-        {
-            диагностикаЕстьTransformНаПредыдущемКадре = true;
-        }
-
-        диагностикаTransformНаПредыдущемКадре = текущаяПозицияTransform;
-        диагностикаРасхождениеTransformRigidbody =
-            текущаяПозицияTransform - физика.position;
-    }
-
-    private static string ФорматВектораДиагностики(Vector3 значение)
-    {
-        return $"({значение.x:F5}, {значение.y:F5}, {значение.z:F5})";
-    }
-
-    private void ЗаписатьДиагностикуДвижения()
-    {
-        if (!вестиДиагностикуДвижения)
-            return;
-
-        таймерДиагностики += Time.fixedDeltaTime;
-        if (таймерДиагностики < Mathf.Max(0.1f, интервалДиагностики))
-            return;
-        таймерДиагностики = 0f;
-
-        Rigidbody физика = удочкаСсылка != null && удочкаСсылка.поплавокRb != null
-            ? удочкаСсылка.поплавокRb
-            : rb;
-
-        if (физика == null)
-        {
-            Debug.LogWarning("[Poplavok Диагностика] Rigidbody поплавка отсутствует.", this);
-            return;
-        }
-
-        if (источникВолн == null)
-            источникВолн = FindObjectOfType<ScriptedShorelineWaves>();
-
-        float высотаПоверхности = 0f;
-        bool поверхностьНайдена = источникВолн != null &&
-            источникВолн.TryGetSurfaceHeight(физика.position, out высотаПоверхности);
-
-        Debug.Log(
-            "[Poplavok Диагностика] " +
-            $"time={Time.time:F2}; frame={Time.frameCount}; " +
-            $"заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}; " +
-            $"находитсяНаВоде={находитсяНаВоде}; " +
-            $"подплытиеКБерегу={выполняетсяПодплытиеКБерегу}; " +
-            $"цельБерегаДостигнута={достигнутаЦельПодплытияКБерегу}; " +
-            $"скоростьПодплытия={скоростьПодплытияКБерегу:F3}; " +
-            $"isKinematic={физика.isKinematic}; useGravity={физика.useGravity}; " +
-            $"interpolation={физика.interpolation}; " +
-            $"rbPosition={ФорматВектораДиагностики(физика.position)}; " +
-            $"transformPosition={ФорматВектораДиагностики(физика.transform.position)}; " +
-            $"parent={(физика.transform.parent != null ? физика.transform.parent.name : "NULL")}; " +
-            $"localPosition={ФорматВектораДиагностики(физика.transform.localPosition)}; rbId={физика.GetInstanceID()}; " +
-            $"positionTarget={ФорматВектораДиагностики(диагностикаЦелеваяПозиция)}; " +
-            $"beforePositionSet={ФорматВектораДиагностики(диагностикаПозицияДоУстановки)}; " +
-            $"requestedDelta={ФорматВектораДиагностики(диагностикаЗапрошенноеСмещение)}; " +
-            $"positionSetError={ФорматВектораДиагностики(диагностикаОшибкаУстановкиПозиции)}; " +
-            $"positionWriteMode=Rigidbody.MovePosition; " +
-            $"previousStepPosition={ФорматВектораДиагностики(диагностикаПозицияНаПредыдущемШаге)}; " +
-            $"deltaFromPreviousStep={ФорматВектораДиагностики(диагностикаСмещениеЗаШаг)}; " +
-            $"transformDeltaBetweenFrames={ФорматВектораДиагностики(диагностикаСмещениеTransformМеждуКадрами)}; " +
-            $"transformMinusRigidbody={ФорматВектораДиагностики(диагностикаРасхождениеTransformRigidbody)}; " +
-            $"velocity={физика.velocity}; angularVelocity={физика.angularVelocity}; " +
-            $"constraints={физика.constraints}; detectCollisions={физика.detectCollisions}; " +
-            $"sleeping={физика.IsSleeping()}; mass={физика.mass:F3}; drag={физика.drag:F3}; " +
-            $"angularDrag={физика.angularDrag:F3}; collisionMode={физика.collisionDetectionMode}; " +
-            $"autoSyncTransforms={Physics.autoSyncTransforms}; timeScale={Time.timeScale:F3}; " +
-            $"fixedDeltaTime={Time.fixedDeltaTime:F4}; " +
-            $"colliders={ПолучитьСписокКоллайдеровДиагностики(физика)}; " +
-            $"activeCollision={диагностикаАктивноеСтолкновение}; " +
-            $"lastCollision={диагностикаПоследнееСтолкновение}; " +
-            $"collisionNormal={ФорматВектораДиагностики(диагностикаНормальСтолкновения)}; " +
-            $"collisionRelativeVelocity={ФорматВектораДиагностики(диагностикаОтносительнаяСкоростьСтолкновения)}; " +
-            $"contactCount={диагностикаКоличествоКонтактов}; collisionAge={(диагностикаВремяСтолкновения > 0f ? (Time.time - диагностикаВремяСтолкновения).ToString("F2") : "нет")}; " +
-            $"playerPosition={ПолучитьПозициюИгрокаДляДиагностики()}; " +
-            $"playerDelta={ФорматВектораДиагностики(диагностикаСмещениеИгрока)}; " +
-            $"managerState={ПолучитьСостояниеМенеджераДляДиагностики()}; " +
-            $"surfaceFound={поверхностьНайдена}; " +
-            $"surfaceY={(поверхностьНайдена ? высотаПоверхности.ToString("F3") : "нет")}; " +
-            $"естьПоследняяВысотаВоды={естьПоследняяВысотаВоды}; " +
-            $"последняяВысотаВоды={последняяВысотаВоды:F3}; " +
-            $"скоростьПоВертикали={скоростьПоВертикали:F3}; " +
-            $"источникВолн={(источникВолн != null ? источникВолн.name : "NULL")}",
-            this);
-    }
-
-    private string ПолучитьСписокКоллайдеровДиагностики(Rigidbody физика)
-    {
-        Collider[] коллайдеры = физика.GetComponentsInChildren<Collider>(true);
-        if (коллайдеры == null || коллайдеры.Length == 0)
-            return "нет";
-
-        StringBuilder результат = new StringBuilder();
-        for (int i = 0; i < коллайдеры.Length; i++)
-        {
-            Collider коллайдер = коллайдеры[i];
-            if (коллайдер == null)
-                continue;
-
-            if (результат.Length > 0)
-                результат.Append(" | ");
-
-            результат.Append(коллайдер.name)
-                .Append("[enabled=").Append(коллайдер.enabled)
-                .Append(",trigger=").Append(коллайдер.isTrigger)
-                .Append(",layer=").Append(LayerMask.LayerToName(коллайдер.gameObject.layer))
-                .Append(",bounds=").Append(ФорматВектораДиагностики(коллайдер.bounds.size))
-                .Append("]");
-        }
-
-        return результат.Length > 0 ? результат.ToString() : "нет";
-    }
-
-    private string ПолучитьПозициюИгрокаДляДиагностики()
-    {
-        if (управление == null || управление.игрок == null)
-            return "нет";
-
-        Vector3 позиция = управление.игрок.position;
-        if (диагностикаЕстьПозицияИгрока)
-            диагностикаСмещениеИгрока = позиция - диагностикаПозицияИгрокаПредыдущая;
-
-        диагностикаПозицияИгрокаПредыдущая = позиция;
-        диагностикаЕстьПозицияИгрока = true;
-        return ФорматВектораДиагностики(позиция);
-    }
-
-    private string ПолучитьСостояниеМенеджераДляДиагностики()
-    {
-        if (управление == null)
-            return "нет";
-
-        return
-            $"миниИгра={управление.Управление}," +
-            $"фикс={управление.Фикс}," +
-            $"catchWindow={управление.окноУловаОткрыто}," +
-            $"catchFinish={управление.выполняетсяЗавершениеПоимки}," +
-            $"catchCompleted={управление.ловляУжеЗавершена}," +
-            $"shoreRoute={управление.ВыполняетсяПодплытиеКБерегу}," +
-            $"bobberRoute={выполняетсяПодплытиеКБерегу}," +
-            $"shoreTargetReached={достигнутаЦельПодплытияКБерегу}," +
-            $"shoreTarget={ФорматВектораДиагностики(цельПодплытияКБерегу)}";
-    }
-
-    private void ЗапомнитьСтолкновениеДляДиагностики(Collision collision, string событие)
-    {
-        if (!вестиДиагностикуДвижения || collision == null || collision.collider == null)
-            return;
-
-        диагностикаПоследнееСтолкновение =
-            $"{событие}:{collision.collider.name}(tag={collision.collider.tag},layer={LayerMask.LayerToName(collision.collider.gameObject.layer)})";
-        диагностикаАктивноеСтолкновение =
-            событие == "Exit" ? "нет" : диагностикаПоследнееСтолкновение;
-        диагностикаОтносительнаяСкоростьСтолкновения = collision.relativeVelocity;
-        диагностикаКоличествоКонтактов = collision.contactCount;
-        диагностикаНормальСтолкновения = collision.contactCount > 0
-            ? collision.contacts[0].normal
-            : Vector3.zero;
-        диагностикаВремяСтолкновения = Time.time;
     }
 
     private void ОбновитьПоложениеПоВолнам()
@@ -524,7 +274,7 @@ public class Poplavok : MonoBehaviour
             // До первого достоверного замера не придумываем высоту воды.
             // Главное — не сбрасывать скорость сглаживания при единичном
             // пропуске выборки: это и создавало повторяющиеся рывки по Y.
-            ДиагностироватьИУстановитьПозицию(физика, новаяПозиция);
+            УстановитьПозицию(физика, новаяПозиция);
             return;
         }
 
@@ -546,25 +296,10 @@ public class Poplavok : MonoBehaviour
             Mathf.Max(0.5f, максимальнаяСкоростьСледования),
             Time.fixedDeltaTime);
 
-        ДиагностироватьИУстановитьПозицию(физика, новаяПозиция);
+        УстановитьПозицию(физика, новаяПозиция);
     }
 
-    private void ДиагностироватьИУстановитьПозицию(Rigidbody физика, Vector3 новаяПозиция)
-    {
-        if (вестиДиагностикуДвижения)
-        {
-            диагностикаПозицияДоУстановки = физика.position;
-            диагностикаЦелеваяПозиция = новаяПозиция;
-            диагностикаЗапрошенноеСмещение = новаяПозиция - физика.position;
-            диагностикаОжидаемаяПозицияПослеУстановки = новаяПозиция;
-            диагностикаЕстьОжидаемаяПозиция = true;
-        }
 
-        // Кинематический Rigidbody перемещаем через MovePosition в FixedUpdate.
-        // В отличие от прямой записи position это сохраняет интерполяцию между
-        // физическими шагами и убирает заметные рывки при высокой скорости маршрута.
-        физика.MovePosition(новаяПозиция);
-    }
 
     void Update()
     {
@@ -597,23 +332,8 @@ public class Poplavok : MonoBehaviour
         if (collision == null || collision.collider == null)
             return;
 
-        ЗапомнитьСтолкновениеДляДиагностики(collision, "Enter");
-
-        if (вестиДиагностикуДвижения)
-            Debug.Log($"[Poplavok Диагностика] OnCollisionEnter: {collision.collider.name}, tag={collision.collider.tag}, заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}", this);
-
-        if (collision.collider.CompareTag("Пол"))
+if (collision.collider.CompareTag("Пол"))
             ОбработатьКасаниеСуши();
-    }
-
-    private void OnCollisionStay(Collision collision)
-    {
-        ЗапомнитьСтолкновениеДляДиагностики(collision, "Stay");
-    }
-
-    private void OnCollisionExit(Collision collision)
-    {
-        ЗапомнитьСтолкновениеДляДиагностики(collision, "Exit");
     }
 
     private bool ПоплавокНадСушей()
@@ -665,10 +385,7 @@ public class Poplavok : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (вестиДиагностикуДвижения && other != null)
-            Debug.Log($"[Poplavok Диагностика] OnTriggerEnter: {other.name}, tag={other.tag}, находитсяНаВоде={находитсяНаВоде}, заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}", this);
-
-        if (КлевоеМесто)
+if (КлевоеМесто)
             return;
 
         if (other.CompareTag("КлевоеМесто") && !КлевоеМесто)
@@ -884,37 +601,21 @@ public class Poplavok : MonoBehaviour
     }
 
     // Удочка передаёт прогнозируемую точку приводнения и длительность полёта.
-    // Долю и максимум смещения Poplavok берёт из собственных настроек Inspector.
+    // Доля коррекции плавно зависит от мощности заброса.
     public void НачатьПлавнуюПоправкуВоВремяПолёта(
         Camera камераЗаброса, float длительностьПолёта,
         Vector3 предполагаемаяТочкаПриводнения, float мощностьЗаброса)
     {
-        номерДиагностическогоЗаброса++;
-        записанПервыйШагПоправки = false;
-        выполняетсяПоправкаВПолёте = false;
+выполняетсяПоправкаВПолёте = false;
         времяПоправкиВПолёте = 0f;
         применённаяПоправкаВМетрах = 0f;
         целеваяПоправкаВМетрах = 0f;
 
-        int idRigidbody = rb != null ? rb.GetInstanceID() : 0;
-        if (rb == null)
-        {
-            Debug.LogWarning(
-                $"[Poplavok][Заброс #{номерДиагностическогоЗаброса}] Поправка НЕ рассчитана: Rigidbody отсутствует.",
-                this);
-            return;
-        }
+
 
         if (камераЗаброса == null)
             камераЗаброса = Camera.main;
-        if (камераЗаброса == null)
-        {
-            Debug.LogWarning(
-                $"[Poplavok][Заброс #{номерДиагностическогоЗаброса}] Поправка НЕ рассчитана: камера отсутствует. " +
-                $"Rigidbody={idRigidbody}, isKinematic={rb.isKinematic}",
-                this);
-            return;
-        }
+
 
         Vector3 позицияКамеры = камераЗаброса.transform.position;
         Quaternion поворотКамеры = камераЗаброса.transform.rotation;
@@ -969,13 +670,7 @@ public class Poplavok : MonoBehaviour
             применённаяПоправкаВМетрах = следующаяПоправка;
         }
 
-        if (!записанПервыйШагПоправки)
-        {
-            записанПервыйШагПоправки = true;
-          
-        }
-
-        if (t >= 1f)
+if (t >= 1f)
             выполняетсяПоправкаВПолёте = false;
     }
 

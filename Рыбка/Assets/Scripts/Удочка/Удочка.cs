@@ -50,7 +50,6 @@ public class Удочка : MonoBehaviour
     public Transform поплавокTransform;
     public SpringJoint joint;
     public bool заброшено;
-    private int диагностическийНомерЗабросаУдочки;
 
     private Vector3 предыдущаяПозицияTip;
     private Vector3 сглаженнаяСкоростьTip;
@@ -237,9 +236,7 @@ public class Удочка : MonoBehaviour
 
     public void Заброс()
     {
-        int диагностическийНомер = ++диагностическийНомерЗабросаУдочки;
-
-        возвратАктивен = false;
+возвратАктивен = false;
 
         if (поплавокRb == null)
         {
@@ -254,10 +251,7 @@ public class Удочка : MonoBehaviour
         }
 
         if (поплавокRb == null)
-        {
-            Debug.LogError("[Удочка] Невозможно выполнить заброс: у поплавка отсутствует Rigidbody.", this);
             return;
-        }
 
         if (поплавок == null)
             поплавок = поплавокTransform.GetComponentInChildren<Poplavok>(true);
