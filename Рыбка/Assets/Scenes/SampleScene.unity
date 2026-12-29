@@ -39450,6 +39450,7 @@ MonoBehaviour:
   "\u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435\u041F\u043E\u043B\u0451\u0442\u043E\u043C\u041F\u043E\u043F\u043B\u0430\u0432\u043A\u0430": {fileID: 1901234572}
   "\u0441\u043C\u0435\u0449\u0435\u043D\u0438\u044F\u041F\u043E\u043F\u043B\u0430\u0432\u043A\u0430": {fileID: 1901234573}
   "\u0441\u0431\u0440\u043E\u0441\u0418\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435\u041F\u043E\u043F\u043B\u0430\u0432\u043A\u0430": {fileID: 1901234574}
+  "корневаяСистема": {fileID: 1901234575}
   "\u043F\u043E\u043F\u043B\u0430\u0432\u043E\u043ARb": {fileID: 0}
   "\u043F\u043E\u043F\u043B\u0430\u0432\u043E\u043ATransform": {fileID: 0}
   joint: {fileID: 0}
@@ -84687,6 +84688,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ba3a1b425e840534987b3c090f5f445d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1901234574}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ba3a1b425e840534987b3c090f5f445d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1901234575}
   m_SourcePrefab: {fileID: 100100000, guid: ba3a1b425e840534987b3c090f5f445d, type: 3}
 --- !u!1 &1589604201
 GameObject:
@@ -117651,3 +117655,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   "удочка": {fileID: 656286747}
+
+--- !u!114 &1901234575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 656286742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9d8c7b6e5f44321a0b9c8d7e6f51234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  удочка: {fileID: 656286747}
