@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Удочка))]
 public class ИнерцияПоплавка : MonoBehaviour
 {
     [SerializeField] private Удочка удочка;
