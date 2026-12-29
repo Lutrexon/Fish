@@ -103,8 +103,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 630ac1678dd22e94280c803740a13424, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  "\u0440\u0435\u0436\u0438\u043C": 0
   "\u0438\u0433\u0440\u043E\u043A": {fileID: 0}
+  "\u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C\u041F\u043E\u0432\u043E\u0440\u043E\u0442\u0430": 10
+  "\u0431\u043E\u043A\u043E\u0432\u043E\u0439\u041E\u0444\u0441\u0435\u0442": 90
 --- !u!114 &5444015832838216026
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -809,7 +810,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5103494411594865479}
   serializedVersion: 4
-  m_Mass: 1
+  m_Mass: 12
   m_Drag: 0
   m_AngularDrag: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
