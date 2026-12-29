@@ -47,7 +47,7 @@ public class СмещенияПоплавка : MonoBehaviour
         Transform tipPoint = удочка.tipPoint;
 
         return tipPoint.position
-             - tipPoint.forward * удочка.минимальнаяДлинаЛески
+             - tipPoint.forward * удочка.КорневаяСистема.НастройкиЛески.минимальнаяДлинаЛески
              - tipPoint.right * смещениеВлево
              + tipPoint.right * смещениеВправо
              + Vector3.up * смещениеВверх
@@ -64,10 +64,10 @@ public class СмещенияПоплавка : MonoBehaviour
         // Сохраняем исходную формулу возврата: здесь используется
         // минимальная высота заброса, а не текущее смещениеВверх.
         return tipPoint.position
-             - tipPoint.forward * удочка.минимальнаяДлинаЛески
+             - tipPoint.forward * удочка.КорневаяСистема.НастройкиЛески.минимальнаяДлинаЛески
              - tipPoint.right * смещениеВлево
              + tipPoint.right * смещениеВправо
-             + Vector3.up * удочка.минимальнаяВысотаБроска
+             + Vector3.up * удочка.КорневаяСистема.НастройкиЗаброса.МинимальнаяВысотаБроска
              + tipPoint.forward * смещениеВперед;
     }
 
@@ -79,13 +79,13 @@ public class СмещенияПоплавка : MonoBehaviour
         Vector3 target = ПолучитьПозициюСледования();
 
         Vector3 смещениеИнерции =
-            удочка.ИнерцияПоплавкаКомпонент.ПолучитьСмещениеИнерции(Time.deltaTime);
+            удочка.КорневаяСистема.ИнерцияПоплавка.ПолучитьСмещениеИнерции(Time.deltaTime);
 
         Vector3 финальная = target + смещениеИнерции;
         Vector3 current = удочка.поплавокTransform.position;
         Vector3 next = Vector3.Lerp(
             current, финальная,
-            Mathf.Clamp01(Time.deltaTime * Mathf.Max(0.1f, удочка.плавноеСледование)));
+            Mathf.Clamp01(Time.deltaTime * Mathf.Max(0.1f, удочка.КорневаяСистема.НастройкиЛески.плавноеСледование)));
 
         удочка.КорневаяСистема.ПрименитьПозициюСледованияПоплавка(next);
     }

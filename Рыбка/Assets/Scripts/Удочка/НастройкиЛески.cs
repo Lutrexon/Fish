@@ -18,6 +18,12 @@ public class НастройкиЛески : MonoBehaviour
 
     [SerializeField] private Удочка удочка;
 
+    public void Инициализировать(Удочка владелец)
+    {
+        if (владелец != null)
+            удочка = владелец;
+    }
+
     private Удочка ПолучитьУдочку()
     {
         if (удочка == null)
@@ -31,14 +37,14 @@ public class НастройкиЛески : MonoBehaviour
     public Vector3 ПолучитьКонецЛески()
     {
         Удочка владелец = ПолучитьУдочку();
-        Transform базоваяТочка = владелец.hookPoint != null
-            ? владелец.hookPoint
+        Transform базоваяТочка = владелец.КорневаяСистема.СмещенияПоплавка.hookPoint != null
+            ? владелец.КорневаяСистема.СмещенияПоплавка.hookPoint
             : владелец.поплавокTransform;
 
         if (базоваяТочка == null)
             return Vector3.zero;
 
-        return базоваяТочка.TransformPoint(владелец.смещениеКонцаЛески);
+        return базоваяТочка.TransformPoint(владелец.КорневаяСистема.СмещенияПоплавка.смещениеКонцаЛески);
     }
 
     public void ОбновитьЛеску()

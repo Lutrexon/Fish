@@ -37,7 +37,7 @@ public class УдочкаАнимация : MonoBehaviour
         if (animator != null && !string.IsNullOrEmpty(имяАнимацииБроска))
             animator.Play(имяАнимацииБроска);
 
-        yield return new WaitForSeconds(удочка.задержкаБроска);
+        yield return new WaitForSeconds(удочка.КорневаяСистема.УправлениеПолётомПоплавка.задержкаБроска);
 
      
 
