@@ -233,6 +233,29 @@ public class WaterGravity : MonoBehaviour
         return false;
     }
 
+    // Poplavok может находиться на дочернем объекте, а Rigidbody и
+    // физический коллайдер — на корне. Проверяем всю иерархию в обе стороны,
+    // чтобы WaterGravity никогда не захватывал тело рыболовного поплавка.
+    private bool ЭтоПоплавок(Collider other)
+    {
+        if (other == null)
+            return false;
+
+        if (other.GetComponentInParent<Poplavok>() != null ||
+            other.GetComponentInChildren<Poplavok>(true) != null)
+            return true;
+
+        Rigidbody body = other.attachedRigidbody;
+        return body != null && ЭтоПоплавок(body);
+    }
+
+    private bool ЭтоПоплавок(Rigidbody body)
+    {
+        return body != null &&
+            (body.GetComponentInParent<Poplavok>() != null ||
+             body.GetComponentInChildren<Poplavok>(true) != null);
+    }
+
     // Краболовка может находиться на дочернем объекте Rigidbody.
     // Определяем её по компоненту, а не по тегу корня (он может оставаться "Предмет").
     private bool ЭтоКраболовка(Rigidbody rb)
@@ -270,7 +293,7 @@ public class WaterGravity : MonoBehaviour
 
     private void ДобавитьИсключениеВВоду(Collider other)
     {
-        if (other == null || other.isTrigger || other.GetComponentInParent<Poplavok>() != null)
+        if (other == null || other.isTrigger || ЭтоПоплавок(other))
             return;
 
         Rigidbody rb = other.attachedRigidbody;
@@ -310,7 +333,7 @@ public class WaterGravity : MonoBehaviour
             return;
 
         // Поплавком управляет Poplavok + ScriptedShorelineWaves.
-        if (other.GetComponentInParent<Poplavok>() != null)
+        if (ЭтоПоплавок(other))
             return;
 
         Rigidbody rb = other.attachedRigidbody;
@@ -399,8 +422,7 @@ public class WaterGravity : MonoBehaviour
             foreach (Rigidbody rb in exception.objectsInWater)
             {
                 if (rb == null || !rb.gameObject.activeInHierarchy ||
-                    rb.GetComponentInParent<Poplavok>() != null ||
-                    rb.GetComponentInChildren<Poplavok>() != null ||
+                    ЭтоПоплавок(rb) ||
                     RigidbodyПересекаетОстров(rb))
                 {
                     toRemove.Add(rb);
@@ -462,8 +484,7 @@ public class WaterGravity : MonoBehaviour
                 }
 
                 // Не применяем вторую систему плавучести к рыболовному поплавку.
-                if (rb.GetComponentInParent<Poplavok>() != null ||
-                    rb.GetComponentInChildren<Poplavok>() != null)
+                if (ЭтоПоплавок(rb))
                 {
                     toRemove.Add(rb);
                     continue;
