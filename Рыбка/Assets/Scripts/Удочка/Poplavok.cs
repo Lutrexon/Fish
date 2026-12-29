@@ -174,7 +174,7 @@ public class Poplavok : MonoBehaviour
 
     void FixedUpdate()
     {
-, и следование за водой изменяют Rigidbody.
+        // И поправка полёта, и следование за водой изменяют Rigidbody.
         // Поэтому обе операции выполняются в одном физическом цикле:
         // LateUpdate и движение CharacterController не должны конкурировать
         // с физическим состоянием поплавка.
