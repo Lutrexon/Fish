@@ -299,6 +299,16 @@ public class Poplavok : MonoBehaviour
         УстановитьПозицию(физика, новаяПозиция);
     }
 
+    private void УстановитьПозицию(Rigidbody физика, Vector3 новаяПозиция)
+    {
+        if (физика == null)
+            return;
+
+        // Кинематический Rigidbody перемещаем через MovePosition в FixedUpdate.
+        // Это сохраняет физическую интерполяцию между шагами.
+        физика.MovePosition(новаяПозиция);
+    }
+
 
 
     void Update()
