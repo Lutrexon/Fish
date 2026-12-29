@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -53,6 +54,15 @@ public class Poplavok : MonoBehaviour
     private bool диагностикаЕстьОжидаемаяПозиция;
     private bool диагностикаЕстьTransformНаПредыдущемКадре;
     private bool естьПредыдущаяПозицияДляДиагностики;
+    private Vector3 диагностикаПозицияИгрокаПредыдущая;
+    private bool диагностикаЕстьПозицияИгрока;
+    private Vector3 диагностикаСмещениеИгрока;
+    private string диагностикаПоследнееСтолкновение = "нет";
+    private string диагностикаАктивноеСтолкновение = "нет";
+    private Vector3 диагностикаНормальСтолкновения;
+    private Vector3 диагностикаОтносительнаяСкоростьСтолкновения;
+    private int диагностикаКоличествоКонтактов;
+    private float диагностикаВремяСтолкновения;
     private ScriptedShorelineWaves источникВолн;
     private bool находитсяНаВоде;
     private bool выполняетсяАнимацияКлева;
@@ -323,6 +333,20 @@ public class Poplavok : MonoBehaviour
             $"transformDeltaBetweenFrames={ФорматВектораДиагностики(диагностикаСмещениеTransformМеждуКадрами)}; " +
             $"transformMinusRigidbody={ФорматВектораДиагностики(диагностикаРасхождениеTransformRigidbody)}; " +
             $"velocity={физика.velocity}; angularVelocity={физика.angularVelocity}; " +
+            $"constraints={физика.constraints}; detectCollisions={физика.detectCollisions}; " +
+            $"sleeping={физика.IsSleeping()}; mass={физика.mass:F3}; drag={физика.drag:F3}; " +
+            $"angularDrag={физика.angularDrag:F3}; collisionMode={физика.collisionDetectionMode}; " +
+            $"autoSyncTransforms={Physics.autoSyncTransforms}; timeScale={Time.timeScale:F3}; " +
+            $"fixedDeltaTime={Time.fixedDeltaTime:F4}; " +
+            $"colliders={ПолучитьСписокКоллайдеровДиагностики(физика)}; " +
+            $"activeCollision={диагностикаАктивноеСтолкновение}; " +
+            $"lastCollision={диагностикаПоследнееСтолкновение}; " +
+            $"collisionNormal={ФорматВектораДиагностики(диагностикаНормальСтолкновения)}; " +
+            $"collisionRelativeVelocity={ФорматВектораДиагностики(диагностикаОтносительнаяСкоростьСтолкновения)}; " +
+            $"contactCount={диагностикаКоличествоКонтактов}; collisionAge={(диагностикаВремяСтолкновения > 0f ? (Time.time - диагностикаВремяСтолкновения).ToString("F2") : "нет")}; " +
+            $"playerPosition={ПолучитьПозициюИгрокаДляДиагностики()}; " +
+            $"playerDelta={ФорматВектораДиагностики(диагностикаСмещениеИгрока)}; " +
+            $"managerState={ПолучитьСостояниеМенеджераДляДиагностики()}; " +
             $"surfaceFound={поверхностьНайдена}; " +
             $"surfaceY={(поверхностьНайдена ? высотаПоверхности.ToString("F3") : "нет")}; " +
             $"естьПоследняяВысотаВоды={естьПоследняяВысотаВоды}; " +
@@ -330,6 +354,81 @@ public class Poplavok : MonoBehaviour
             $"скоростьПоВертикали={скоростьПоВертикали:F3}; " +
             $"источникВолн={(источникВолн != null ? источникВолн.name : "NULL")}",
             this);
+    }
+
+    private string ПолучитьСписокКоллайдеровДиагностики(Rigidbody физика)
+    {
+        Collider[] коллайдеры = физика.GetComponentsInChildren<Collider>(true);
+        if (коллайдеры == null || коллайдеры.Length == 0)
+            return "нет";
+
+        StringBuilder результат = new StringBuilder();
+        for (int i = 0; i < коллайдеры.Length; i++)
+        {
+            Collider коллайдер = коллайдеры[i];
+            if (коллайдер == null)
+                continue;
+
+            if (результат.Length > 0)
+                результат.Append(" | ");
+
+            результат.Append(коллайдер.name)
+                .Append("[enabled=").Append(коллайдер.enabled)
+                .Append(",trigger=").Append(коллайдер.isTrigger)
+                .Append(",layer=").Append(LayerMask.LayerToName(коллайдер.gameObject.layer))
+                .Append(",bounds=").Append(ФорматВектораДиагностики(коллайдер.bounds.size))
+                .Append("]");
+        }
+
+        return результат.Length > 0 ? результат.ToString() : "нет";
+    }
+
+    private string ПолучитьПозициюИгрокаДляДиагностики()
+    {
+        if (управление == null || управление.игрок == null)
+            return "нет";
+
+        Vector3 позиция = управление.игрок.position;
+        if (диагностикаЕстьПозицияИгрока)
+            диагностикаСмещениеИгрока = позиция - диагностикаПозицияИгрокаПредыдущая;
+
+        диагностикаПозицияИгрокаПредыдущая = позиция;
+        диагностикаЕстьПозицияИгрока = true;
+        return ФорматВектораДиагностики(позиция);
+    }
+
+    private string ПолучитьСостояниеМенеджераДляДиагностики()
+    {
+        if (управление == null)
+            return "нет";
+
+        return
+            $"миниИгра={управление.Управление}," +
+            $"фикс={управление.Фикс}," +
+            $"catchWindow={управление.окноУловаОткрыто}," +
+            $"catchFinish={управление.выполняетсяЗавершениеПоимки}," +
+            $"catchCompleted={управление.ловляУжеЗавершена}," +
+            $"shoreRoute={управление.ВыполняетсяПодплытиеКБерегу}," +
+            $"bobberRoute={выполняетсяПодплытиеКБерегу}," +
+            $"shoreTargetReached={достигнутаЦельПодплытияКБерегу}," +
+            $"shoreTarget={ФорматВектораДиагностики(цельПодплытияКБерегу)}";
+    }
+
+    private void ЗапомнитьСтолкновениеДляДиагностики(Collision collision, string событие)
+    {
+        if (!вестиДиагностикуДвижения || collision == null || collision.collider == null)
+            return;
+
+        диагностикаПоследнееСтолкновение =
+            $"{событие}:{collision.collider.name}(tag={collision.collider.tag},layer={LayerMask.LayerToName(collision.collider.gameObject.layer)})";
+        диагностикаАктивноеСтолкновение =
+            событие == "Exit" ? "нет" : диагностикаПоследнееСтолкновение;
+        диагностикаОтносительнаяСкоростьСтолкновения = collision.relativeVelocity;
+        диагностикаКоличествоКонтактов = collision.contactCount;
+        диагностикаНормальСтолкновения = collision.contactCount > 0
+            ? collision.contacts[0].normal
+            : Vector3.zero;
+        диагностикаВремяСтолкновения = Time.time;
     }
 
     private void ОбновитьПоложениеПоВолнам()
@@ -495,11 +594,23 @@ public class Poplavok : MonoBehaviour
         if (collision == null || collision.collider == null)
             return;
 
+        ЗапомнитьСтолкновениеДляДиагностики(collision, "Enter");
+
         if (вестиДиагностикуДвижения)
             Debug.Log($"[Poplavok Диагностика] OnCollisionEnter: {collision.collider.name}, tag={collision.collider.tag}, заброшено={(удочкаСсылка != null && удочкаСсылка.заброшено)}", this);
 
         if (collision.collider.CompareTag("Пол"))
             ОбработатьКасаниеСуши();
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        ЗапомнитьСтолкновениеДляДиагностики(collision, "Stay");
+    }
+
+    private void OnCollisionExit(Collision collision)
+    {
+        ЗапомнитьСтолкновениеДляДиагностики(collision, "Exit");
     }
 
     private bool ПоплавокНадСушей()
