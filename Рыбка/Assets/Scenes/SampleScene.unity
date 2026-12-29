@@ -84683,6 +84683,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ba3a1b425e840534987b3c090f5f445d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1901234573}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ba3a1b425e840534987b3c090f5f445d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1901234574}
   m_SourcePrefab: {fileID: 100100000, guid: ba3a1b425e840534987b3c090f5f445d, type: 3}
 --- !u!1 &1589604201
 GameObject:
@@ -117633,3 +117636,17 @@ SceneRoots:
   - {fileID: 832387228}
   - {fileID: 1360250647}
   - {fileID: 94809922}
+
+--- !u!114 &1901234574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 656286742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f3a9c1e2b4d4a6f8c0e1d3b5a7c9e20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  "удочка": {fileID: 656286747}
