@@ -30,7 +30,13 @@ public class Poplavok : MonoBehaviour
     [Header("Боковое смещение при забросе")]
     [SerializeField, Tooltip("Боковое смещение при минимальной силе заброса, в метрах.")]
     private float минимальнаяДоляПоправкиКЦентру = 1f;
+
+ 
+    [SerializeField, Tooltip("Боковое смещение при средней силе заброса, в метрах.")]
     private float средняяДоляПоправкиКЦентру = 1.83f;
+
+
+
   [SerializeField, Tooltip("Боковое смещение при максимальной силе заброса, в метрах.")]
     private float максимальнаяДоляПоправкиКЦентру = 1f;
 
