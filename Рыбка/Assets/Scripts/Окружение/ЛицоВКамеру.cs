@@ -4,9 +4,9 @@ public class ЛицоВКамеру : MonoBehaviour
 {
     public enum РежимПоворота
     {
-        Default,     // как сейчас — на камеру
+        Default,
         ПоZКамеры,
-        ЗадомККамере    // теперь — на игрока (по Y, от бока)
+        ЗадомККамере
     }
 
     public РежимПоворота режим = РежимПоворота.Default;
@@ -15,83 +15,129 @@ public class ЛицоВКамеру : MonoBehaviour
     public Transform игрок;
 
     private Camera mainCamera;
+    private Rigidbody физическоеТело;
+    private Transform визуальнаяЦельПоворота;
+    private Quaternion ожидаемыйПоворотФизическогоТела;
+    private bool естьОжидаемыйПоворотФизическогоТела;
 
-    void Start()
+    private void Awake()
+    {
+        физическоеТело = GetComponent<Rigidbody>();
+        визуальнаяЦельПоворота = transform;
+
+        // У поплавка Rigidbody находится на корне, а модель — на дочернем
+        // объекте с Poplavok. Поворачиваем только модель и её триггер,
+        // не меняя Transform физического тела во время MovePosition.
+        Poplavok компонентПоплавка = GetComponentInChildren<Poplavok>(true);
+        if (физическоеТело != null &&
+            компонентПоплавка != null &&
+            компонентПоплавка.transform != transform)
+        {
+            визуальнаяЦельПоворота = компонентПоплавка.transform;
+        }
+    }
+
+    private void Start()
     {
         mainCamera = Camera.main;
 
-        // Если игрок не назначен в инспекторе, ищем его по имени "Player"
+        // Если игрок не назначен в инспекторе, ищем объект с именем Player.
         if (игрок == null)
         {
             GameObject playerObj = GameObject.Find("Player");
             if (playerObj != null)
-            {
                 игрок = playerObj.transform;
-              
-            }
             else
-            {
                 Debug.LogWarning("Игрок не найден! Назначьте объект вручную или создайте объект с именем 'Player'.");
-            }
         }
     }
 
-    void Update()
+    private void Update()
     {
+        if (визуальнаяЦельПоворота == null)
+            return;
+
         switch (режим)
         {
             case РежимПоворота.Default:
-                if (mainCamera == null) return;
+                if (mainCamera == null)
+                    return;
+
                 ПоворотПоПозиции();
                 break;
 
             case РежимПоворота.ПоZКамеры:
-                if (игрок == null) return;
+                if (игрок == null)
+                    return;
+
                 ПоворотПоYИгрока();
                 break;
 
             case РежимПоворота.ЗадомККамере:
-                if (mainCamera == null) return;
+                if (mainCamera == null)
+                    return;
+
                 ПоворотЗадомККамере();
                 break;
         }
     }
 
-    void ПоворотПоПозиции()
+    private void FixedUpdate()
     {
-        Vector3 direction = mainCamera.transform.position - transform.position;
-        direction.y = 0;
+        // Если поворачивать нужно само физическое тело, делаем это через
+        // физический шаг, а не прямой записью Transform в Update.
+        if (!естьОжидаемыйПоворотФизическогоТела || физическоеТело == null)
+            return;
 
-        if (direction != Vector3.zero)
-            transform.rotation = Quaternion.LookRotation(direction);
+        физическоеТело.MoveRotation(ожидаемыйПоворотФизическогоТела);
+        естьОжидаемыйПоворотФизическогоТела = false;
     }
 
-    void ПоворотПоYИгрока()
+    private void УстановитьПоворот(Quaternion новыйПоворот)
     {
-        Vector3 currentEuler = transform.eulerAngles;
+        if (визуальнаяЦельПоворота != transform || физическоеТело == null)
+        {
+            визуальнаяЦельПоворота.rotation = новыйПоворот;
+            return;
+        }
 
-        Vector3 dirToPlayer = игрок.position - transform.position;
-        dirToPlayer.y = 0;
+        ожидаемыйПоворотФизическогоТела = новыйПоворот;
+        естьОжидаемыйПоворотФизическогоТела = true;
+    }
 
-        if (dirToPlayer == Vector3.zero) return;
+    private void ПоворотПоПозиции()
+    {
+        Vector3 direction = mainCamera.transform.position - визуальнаяЦельПоворота.position;
+        direction.y = 0f;
 
-        float playerY = Quaternion.LookRotation(dirToPlayer).eulerAngles.y;
+        if (direction.sqrMagnitude > 0.0001f)
+            УстановитьПоворот(Quaternion.LookRotation(direction));
+    }
 
-        float боковойОфсет = 90f;
+    private void ПоворотПоYИгрока()
+    {
+        Vector3 direction = игрок.position - визуальнаяЦельПоворота.position;
+        direction.y = 0f;
 
-        transform.rotation = Quaternion.Euler(
+        if (direction.sqrMagnitude < 0.0001f)
+            return;
+
+        float playerY = Quaternion.LookRotation(direction).eulerAngles.y;
+        const float боковойОфсет = 90f;
+        Vector3 currentEuler = визуальнаяЦельПоворота.eulerAngles;
+
+        УстановитьПоворот(Quaternion.Euler(
             currentEuler.x,
             playerY + боковойОфсет,
-            currentEuler.z
-        );
+            currentEuler.z));
     }
 
-    void ПоворотЗадомККамере()
+    private void ПоворотЗадомККамере()
     {
-        Vector3 direction = transform.position - mainCamera.transform.position;
-        direction.y = 0;
+        Vector3 direction = визуальнаяЦельПоворота.position - mainCamera.transform.position;
+        direction.y = 0f;
 
-        if (direction != Vector3.zero)
-            transform.rotation = Quaternion.LookRotation(direction);
+        if (direction.sqrMagnitude > 0.0001f)
+            УстановитьПоворот(Quaternion.LookRotation(direction));
     }
 }
