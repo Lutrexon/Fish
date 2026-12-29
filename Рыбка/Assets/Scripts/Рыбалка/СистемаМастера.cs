@@ -80,7 +80,7 @@ public class СистемаМастера : MonoBehaviour
     {
 
         if (удочка == null) return;
-        if (!удочка.заброшено || !удочка.сам.activeSelf)
+        if (!удочка.заброшено || !удочка.игровойРодительОбщий.activeSelf)
         {
 
            

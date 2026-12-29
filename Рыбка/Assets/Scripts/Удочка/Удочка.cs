@@ -12,7 +12,7 @@ public class Удочка : MonoBehaviour
     public LineRenderer нитка;
     public Camera playerCamera;
     public Poplavok поплавок;
-    public GameObject сам;
+    public GameObject игровойРодительОбщий;
     public УдочкаАнимация анимация;
     public СтопДляИнвентаря инвентарь;
     public СкриптДляНажатияНаКлавиши скрипт;

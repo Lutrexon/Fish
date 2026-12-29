@@ -227,7 +227,7 @@ public class РасчетМастера : MonoBehaviour
     {
         if (удочка == null) return;
 
-        if (!удочка.заброшено || !удочка.сам.activeSelf)
+        if (!удочка.заброшено || !удочка.игровойРодительОбщий.activeSelf)
             удочка = null;
 
         if (СлайдерПоплавка != null)
