@@ -49,16 +49,7 @@ public class ИнерцияПоплавка : MonoBehaviour
         if (владелец != null) удочка = владелец;
         if (удочка == null) удочка = GetComponent<Удочка>();
         if (удочка == null) return;
-        Transform[] дочерниеОбъекты = удочка.GetComponentsInChildren<Transform>(true);
-
-        foreach (Transform объект in дочерниеОбъекты)
-        {
-            if (объект.name == "КамерныйПоплавок")
-            {
-                камерныйПоплавок = объект;
-                break;
-            }
-        }
+        НайтиКамерныйПоплавок();
         игрокДвижение = удочка.playerCamera != null
             ? удочка.playerCamera.GetComponentInParent<PlayerMovment>()
             : null;
@@ -213,20 +204,39 @@ public class ИнерцияПоплавка : MonoBehaviour
         }
     }
 
+    private void НайтиКамерныйПоплавок()
+    {
+        камерныйПоплавок = null;
+
+        if (удочка == null || удочка.поплавокTransform == null)
+            return;
+
+        Transform[] дочерниеОбъекты =
+            удочка.поплавокTransform.GetComponentsInChildren<Transform>(true);
+
+        foreach (Transform объект in дочерниеОбъекты)
+        {
+            if (объект.name == "КамерныйПоплавок")
+            {
+                камерныйПоплавок = объект;
+                break;
+            }
+        }
+    }
+
     private void ПоворачиватьКамерныйПоплавокКИгроку(float deltaTime)
     {
         if (удочка == null || удочка.заброшено ||
-            игрокДвижение == null || камерныйПоплавок == null)
+            игрокДвижение == null || deltaTime <= 0f)
             return;
 
-        Transform игрок = удочка.playerCamera != null
-            ? удочка.playerCamera.transform
-            : null;
+        if (камерныйПоплавок == null)
+            НайтиКамерныйПоплавок();
 
-        if (игрок == null || камерныйПоплавок.parent == null)
+        if (камерныйПоплавок == null || камерныйПоплавок.parent == null)
             return;
 
-        Vector3 направление = игрок.position - камерныйПоплавок.position;
+        Vector3 направление = игрокДвижение.transform.position - камерныйПоплавок.position;
         направление.y = 0f;
 
         if (направление.sqrMagnitude < 0.0001f)
