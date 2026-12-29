@@ -199,8 +199,8 @@ public class Удочка : MonoBehaviour
 
         // Сразу размещаем кинематический поплавок у кончика удочки.
         // Не ждём первого LateUpdate и не оставляем его в стартовой точке Instantiate.
+        // Корневой объект управляется через Rigidbody; не дублируем запись в Transform.
         поплавокRb.position = target;
-        поплавокTransform.position = target;
 
         // В состоянии покоя поплавок следует за игроком как дочерний объект камеры.
         // При забросе он будет отвязан и продолжит движение независимо от игрока.
@@ -426,9 +426,9 @@ public class Удочка : MonoBehaviour
 
         if (поплавокRb != null)
         {
+            // После отвязки от камеры синхронизируем только физическое тело.
             поплавокRb.position = визуальнаяПозиция;
             поплавокRb.rotation = визуальныйПоворот;
-            поплавокTransform.SetPositionAndRotation(визуальнаяПозиция, визуальныйПоворот);
         }
     }
 
@@ -536,7 +536,6 @@ public class Удочка : MonoBehaviour
         // Высота полёта задаётся скоростью вверх, а не искусственным подъёмом стартовой точки.
         Vector3 старт = tipPoint.position + Vector3.up * 0.2f;
         поплавокRb.position = старт;
-        поплавокTransform.position = старт;
         Physics.SyncTransforms();
 
         // Направление будет рассчитано ниже после определения дальности заброса.
@@ -817,7 +816,6 @@ public class Удочка : MonoBehaviour
             поплавокRb.isKinematic = true;
             поплавокRb.interpolation = RigidbodyInterpolation.None;
             поплавокRb.position = стартоваяПозиция;
-            поплавокTransform.position = стартоваяПозиция;
         }
         else
         {
@@ -1110,10 +1108,10 @@ public class Удочка : MonoBehaviour
     {
        
         Vector3 позицияВозврата = ПолучитьПозициюВозврата();
-        if (поплавокTransform != null)
-            поплавокTransform.position = позицияВозврата;
         if (поплавокRb != null)
             поплавокRb.position = позицияВозврата;
+        else if (поплавокTransform != null)
+            поплавокTransform.position = позицияВозврата;
 
         возвратАктивен = false;
         заряжается = false;
@@ -1168,14 +1166,13 @@ public class Удочка : MonoBehaviour
             поплавокRb.useGravity = false;
             поплавокRb.isKinematic = true;
 
-            // Вернуть на позицию tipPoint, сохранив одинаковую позу Transform и Rigidbody.
+            // Корневую позицию задаём только через Rigidbody.
             Vector3 позиция = tipPoint.position
                               - tipPoint.forward * минимальнаяДлинаЛески
                               - tipPoint.right * смещениеВлево
                               + tipPoint.right * смещениеВправо
                               + Vector3.up * смещениеВверх
                               + tipPoint.forward * смещениеВперед;
-            поплавокTransform.position = позиция;
             поплавокRb.position = позиция;
         }
 
