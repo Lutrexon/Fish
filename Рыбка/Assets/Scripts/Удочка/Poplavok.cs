@@ -30,9 +30,9 @@ public class Poplavok : MonoBehaviour
 
 
     [Header("Поправка к центру экрана при забросе")]
-    [SerializeField, Range(0f, 1f), Tooltip("Доля коррекции при минимальной силе заброса.")]
+    [SerializeField, Range(0f, 2f), Tooltip("Доля коррекции при минимальной силе заброса.")]
     private float минимальнаяДоляПоправкиКЦентру = 1f;
-    [SerializeField, Range(0f, 1f), Tooltip("Доля коррекции при максимальной силе заброса.")]
+    [SerializeField, Range(0f, 2f), Tooltip("Доля коррекции при максимальной силе заброса.")]
     private float максимальнаяДоляПоправкиКЦентру = 1f;
 
     [Header("Диагностика замирания поплавка")]
