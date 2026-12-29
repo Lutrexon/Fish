@@ -135,6 +135,10 @@ public class Удочка : MonoBehaviour
     public Transform hookPoint;
     public Vector3 hookOffset;
 
+    [Header("Настройка конца лески на поплавке")]
+    [Tooltip("Дополнительное смещение конца лески относительно HookPoint. X — вправо/влево, Y — вверх/вниз, Z — вперёд/назад по локальным осям HookPoint.")]
+    public Vector3 смещениеКонцаЛески = Vector3.zero;
+
     public Пульс пульс;
 
 
@@ -1042,6 +1046,18 @@ public class Удочка : MonoBehaviour
         return смещениеПоплавкаОтПрыжка;
     }
 
+    // Возвращает визуальную точку крепления лески.
+    // Смещение задаётся отдельно в Inspector в локальных координатах HookPoint,
+    // поэтому можно точно подвести леску к краю модели, не меняя позицию поплавка.
+    private Vector3 ПолучитьКонецЛески()
+    {
+        Transform базоваяТочка = hookPoint != null ? hookPoint : поплавокTransform;
+        if (базоваяТочка == null)
+            return Vector3.zero;
+
+        return базоваяТочка.TransformPoint(смещениеКонцаЛески);
+    }
+
     void ОбновитьЛеску()
     {
         if (поплавокTransform == null || нитка == null) return;
@@ -1049,7 +1065,7 @@ public class Удочка : MonoBehaviour
         нитка.positionCount = количествоТочекЛески;
 
         Vector3 start = tipPoint.position;
-        Vector3 end = hookPoint != null ? hookPoint.position : поплавокTransform.position;
+        Vector3 end = ПолучитьКонецЛески();
 
         for (int i = 0; i < количествоТочекЛески; i++)
         {
@@ -1072,7 +1088,7 @@ public class Удочка : MonoBehaviour
     {
         нитка.positionCount = 2;
         нитка.SetPosition(0, tipPoint.position);
-        нитка.SetPosition(1, hookPoint != null ? hookPoint.position : поплавокTransform.position);
+        нитка.SetPosition(1, ПолучитьКонецЛески());
     }
 
     // Не сбрасываем состояние поплавка при попадании Renderer в кадр.
