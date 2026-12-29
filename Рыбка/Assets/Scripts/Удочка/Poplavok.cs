@@ -71,6 +71,7 @@ public class Poplavok : MonoBehaviour
     private float скоростьПоВертикали;
     private bool естьПоследняяВысотаВоды;
     private float последняяВысотаВоды;
+    private float смещениеКлеваПоВертикали;
 
     // Автономный маршрут к берегу. Он не зависит от состояния мини-заданий.
     private bool выполняетсяПодплытиеКБерегу;
@@ -534,7 +535,9 @@ public class Poplavok : MonoBehaviour
         // Вертикальная плавучесть одинакова до, во время и после мини-игры.
         // Маршрут меняет только XZ; высота продолжает следовать за текущей волной
         // с теми же настройками, что и при обычном нахождении поплавка на воде.
-        float целеваяВысота = последняяВысотаВоды;
+        // Поклёвка задаёт смещение относительно текущей поверхности, а не
+        // относительно зафиксированной мировой позиции поплавка.
+        float целеваяВысота = последняяВысотаВоды + смещениеКлеваПоВертикали;
         новаяПозиция.y = Mathf.SmoothDamp(
             физика.position.y,
             целеваяВысота,
@@ -996,6 +999,8 @@ public class Poplavok : MonoBehaviour
             StopCoroutine(корутинаКлева);
             корутинаКлева = null;
         }
+
+        смещениеКлеваПоВертикали = 0f;
         выполняетсяАнимацияКлева = false;
     }
 
@@ -1105,51 +1110,53 @@ public class Poplavok : MonoBehaviour
 
     public void ДергнутьВнизВверх(float сила = 0.2f, int колВверхВниз = 3, float интервал = 0.2f, System.Action поЗавершении = null)
     {
-        if (rb == null) return;
+        if (rb == null)
+            return;
+
         ПрерватьАнимациюКлева();
-        корутинаКлева = StartCoroutine(КлевCoroutine(сила, колВверхВниз, интервал, поЗавершении));
+        корутинаКлева = StartCoroutine(
+            КлевCoroutine(Mathf.Max(0f, сила), Mathf.Max(0, колВверхВниз),
+                Mathf.Max(0.01f, интервал), поЗавершении));
     }
 
     private IEnumerator КлевCoroutine(float сила, int колВверхВниз, float интервал, System.Action поЗавершении)
     {
-      
         выполняетсяАнимацияКлева = true;
-        rb.velocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
-        rb.useGravity = false;
-        rb.isKinematic = true;
-        Vector3 стартPos = rb.position;
+        смещениеКлеваПоВертикали = 0f;
 
         for (int i = 0; i < колВверхВниз; i++)
         {
-            // плавно вниз
+            // Опускаем поплавок относительно высоты волны в текущем месте.
             float время = 0f;
             while (время < интервал)
             {
-                rb.position = Vector3.Lerp(стартPos, стартPos - Vector3.up * сила, время / интервал);
+                смещениеКлеваПоВертикали = Mathf.Lerp(
+                    0f, -сила, Mathf.Clamp01(время / интервал));
+
                 время += Time.deltaTime;
                 yield return null;
             }
 
-            // плавно вверх
+            смещениеКлеваПоВертикали = -сила;
+
+            // Возвращаем его к поверхности, которая за это время продолжила двигаться.
             время = 0f;
             while (время < интервал)
             {
-                rb.position = Vector3.Lerp(стартPos - Vector3.up * сила, стартPos, время / интервал);
+                смещениеКлеваПоВертикали = Mathf.Lerp(
+                    -сила, 0f, Mathf.Clamp01(время / интервал));
+
                 время += Time.deltaTime;
                 yield return null;
             }
+
+            смещениеКлеваПоВертикали = 0f;
         }
 
-        rb.position = стартPos;
-        rb.velocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
-        rb.useGravity = false;
-        rb.isKinematic = true;
+        смещениеКлеваПоВертикали = 0f;
         выполняетсяАнимацияКлева = false;
         корутинаКлева = null;
 
-        // После короткой анимации управление снова переходит к следованию за волнами.
         поЗавершении?.Invoke();
     }
     public void OnDisable()
