@@ -15,8 +15,6 @@ public class УдочкаАнимация : MonoBehaviour
     public string имяАнимацииПодсекания2 = "Idle2";
 
 
-    [Header("Задержка броска")]
-    public float задержкаБроска = 0.5f;
     public float задержкаПодсекания = 0.4f;
     private bool подсечено = false;
     private int диагностическийНомерКорутиныЗаброса;
@@ -39,7 +37,7 @@ public class УдочкаАнимация : MonoBehaviour
         if (animator != null && !string.IsNullOrEmpty(имяАнимацииБроска))
             animator.Play(имяАнимацииБроска);
 
-        yield return new WaitForSeconds(задержкаБроска);
+        yield return new WaitForSeconds(удочка.задержкаБроска);
 
      
 
