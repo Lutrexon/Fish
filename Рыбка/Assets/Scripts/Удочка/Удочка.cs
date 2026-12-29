@@ -397,7 +397,13 @@ public class Удочка : MonoBehaviour
 
         Transform родитель = ПолучитьРодителяПоплавкаВПокое();
         if (родитель != null && поплавокTransform.parent != родитель)
+        {
             поплавокTransform.SetParent(родитель, true);
+
+            // В покое поплавок является дочерним объектом камеры:
+            // держим его локальный Rotation строго нулевым.
+            поплавокTransform.localRotation = Quaternion.identity;
+        }
 
         if (поплавокRb != null)
         {
@@ -523,6 +529,12 @@ public class Удочка : MonoBehaviour
 
         поплавокRb.velocity = Vector3.zero;
         поплавокRb.angularVelocity = Vector3.zero;
+
+        // Перед каждым забросом возвращаем корень в мировую ориентацию 0,0,0.
+        // Фиксируем вращение Rigidbody, чтобы столкновения и леска не наклоняли поплавок.
+        поплавокRb.rotation = Quaternion.identity;
+        поплавокRb.constraints |= RigidbodyConstraints.FreezeRotation;
+
         поплавокRb.isKinematic = false;
         поплавокRb.useGravity = true;
         поплавокRb.interpolation = RigidbodyInterpolation.Interpolate;
