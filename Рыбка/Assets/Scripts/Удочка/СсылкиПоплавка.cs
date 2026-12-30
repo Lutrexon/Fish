@@ -48,7 +48,7 @@ public class СсылкиПоплавка : MonoBehaviour
         Debug.Log("Поплавок: начали ожидать поклёвку.", this);
     }
 
-    private void ПередатьСсылкиВПереходник()
+    public void ПередатьСсылкиВПереходник()
     {
         if (поплавок == null)
             return;
