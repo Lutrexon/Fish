@@ -75,6 +75,8 @@ public class Poplavok : MonoBehaviour
     {
         if (GetComponent<ОбработкаПоверхностиПоплавка>() == null)
             gameObject.AddComponent<ОбработкаПоверхностиПоплавка>();
+        if (GetComponent<СсылкиПоплавка>() == null)
+            gameObject.AddComponent<СсылкиПоплавка>();
         удочкаСсылка = GetComponentInParent<Удочка>();
         if (удочкаСсылка == null)
         {
