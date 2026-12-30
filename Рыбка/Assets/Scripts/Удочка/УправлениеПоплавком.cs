@@ -37,8 +37,6 @@ public class УправлениеПоплавком : MonoBehaviour
     public bool ВыполняетсяПодплытиеКБерегу => поплавокПодплываетКБерегу;
 
     private void Awake()
-
-    private void Awake()
     {
         Корень.Инициализировать();
     }
