@@ -44,13 +44,6 @@ public class УправлениеПоплавком : MonoBehaviour
     [Header("Параметры броска")]
     [SerializeField] private ПараметрыБроскаПоплавка параметрыБроска;
 
-    // Временные сериализованные поля для безопасного переноса старых Inspector-значений.
-    [SerializeField, HideInInspector] private float высотаБроска = 2.51f;
-    [SerializeField, HideInInspector] private float времяБроска = 0.9f;
-    [SerializeField, HideInInspector] private float разбросУгол = 1f;
-    [SerializeField, HideInInspector] private float силаБроскаМножитель = 0.48f;
-    [SerializeField, HideInInspector] private float смещениеЦели = 5.15f;
-
     [Header("Данные по поимке")]
     [SerializeField, HideInInspector] private List<float> полученныеВесы;
     [SerializeField, HideInInspector] private List<float> полученныеЦены;
@@ -127,13 +120,6 @@ public class УправлениеПоплавком : MonoBehaviour
             return параметрыБроска;
 
         параметрыБроска = gameObject.AddComponent<ПараметрыБроскаПоплавка>();
-        параметрыБроска.УстановитьПараметры(
-            высотаБроска,
-            времяБроска,
-            разбросУгол,
-            силаБроскаМножитель,
-            смещениеЦели);
-
         return параметрыБроска;
     }
 
@@ -285,7 +271,7 @@ public class УправлениеПоплавком : MonoBehaviour
         if (!Управление && !поплавокПодплываетКБерегу)
             return;
 
-        УправлятьПоложениемПоплавка();
+        // Положение поплавка обновляет КорневаяСистемаУправленияПоплавком.
 
         // Цель корректируется только пока действительно выполняется
         // автоматическое подплытие к берегу. Обычный полёт не затрагиваем.
