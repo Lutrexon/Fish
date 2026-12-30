@@ -10,6 +10,8 @@ public class ДанныеПоПоимке : MonoBehaviour
     public List<float> полученныеВесы = new List<float>();
     public List<float> полученныеЦены = new List<float>();
 
+    private bool инициализирован;
+
     public void Инициализировать(
         УправлениеПоплавком владелец,
         List<float> старыеВесы,
@@ -17,6 +19,9 @@ public class ДанныеПоПоимке : MonoBehaviour
     {
         if (управление == null)
             управление = владелец;
+
+        if (инициализирован)
+            return;
 
         if ((полученныеВесы == null || полученныеВесы.Count == 0) &&
             старыеВесы != null && старыеВесы.Count > 0)
@@ -29,6 +34,8 @@ public class ДанныеПоПоимке : MonoBehaviour
         {
             полученныеЦены = старыеЦены;
         }
+
+        инициализирован = true;
     }
 
     public void УстановитьЦенуИВес(List<float> веса, List<float> цены)
