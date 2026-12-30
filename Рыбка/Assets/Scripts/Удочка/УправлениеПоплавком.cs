@@ -65,10 +65,27 @@ public class УправлениеПоплавком : MonoBehaviour
         StartCoroutine(ПодплытьКБерегуИПоказатьУлов());
     }
 
+    public bool ОбновитьСсылкиИзПереходника()
+    {
+        if (переходник == null)
+        {
+            удочка = null;
+            poplavok = null;
+            поплавокRb = null;
+            поплавокTransform = null;
+            return false;
+        }
+
+        удочка = переходник.удочка;
+        poplavok = переходник.poplavok;
+        поплавокRb = poplavok != null ? poplavok.rb : null;
+        поплавокTransform = poplavokRb != null ? поплавокRb.transform : null;
+        return удочка != null && poplavok != null;
+    }
+
     private void FixedUpdate()
     {
-        if (удочка == null && переходник != null)
-            удочка = переходник.удочка;
+        ОбновитьСсылкиИзПереходника();
 
         if (удочка == null)
             return;
@@ -102,6 +119,7 @@ public class УправлениеПоплавком : MonoBehaviour
 
     private IEnumerator ПодплытьКБерегуИПоказатьУлов()
     {
+        ОбновитьСсылкиИзПереходника();
         Корень.НайтиКоллайдерОстрова();
 
         if (поплавокRb == null ||
@@ -155,6 +173,8 @@ public class УправлениеПоплавком : MonoBehaviour
 
     public void Победа()
     {
+        ОбновитьСсылкиИзПереходника();
+
         if (добычаУжеВыброшена)
         {
             Debug.LogWarning(
