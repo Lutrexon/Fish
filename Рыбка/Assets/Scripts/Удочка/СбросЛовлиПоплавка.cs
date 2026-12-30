@@ -38,7 +38,7 @@ public class СбросЛовлиПоплавка : MonoBehaviour
 
         if (управление.poplavok != null)
         {
-            управление.poplavok.ПрерватьАнимациюКлева();
+            управление.poplavok.GetComponent<КорневаяСистемаПоплавка>().ПрерватьАнимациюКлева();
 
             if (управление.poplavok.стрелка != null)
                 управление.poplavok.стрелка.SetActive(false);
