@@ -146,7 +146,7 @@ public class Poplavok : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-if (КлевоеМесто)
+    if (КлевоеМесто)
             return;
 
         if (other.CompareTag("КлевоеМесто") && !КлевоеМесто)
