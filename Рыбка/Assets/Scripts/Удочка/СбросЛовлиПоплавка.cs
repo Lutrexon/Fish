@@ -14,7 +14,7 @@ public class СбросЛовлиПоплавка : MonoBehaviour
     public void ОстановитьКоррутины()
     {
         if (управление != null)
-            управление.ОстановитьКоррутиныДляСброса();
+            управление.StopAllCoroutines();
     }
 
     public void ОстановитьМиниИгру()
