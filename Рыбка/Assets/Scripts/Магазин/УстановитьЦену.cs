@@ -287,7 +287,19 @@ public class УстановитьЦену : MonoBehaviour
         if (префабЗолото == null || контейнерЗолота == null)
             return null;
 
-        объект = Instantiate(префабЗолото, контейнерЗолота);
+        // Не создаём всплывающие подписи внутри контейнера цены:
+        // он и его родитель "наша цена" используют LayoutGroup,
+        // который каждый кадр перезаписывает localPosition дочерних элементов.
+        // Canvas — общий родитель вне этих LayoutGroup, поэтому ручное
+        // позиционирование зелёной суммы и жёлтого множителя сохраняется.
+        Canvas canvas = контейнерЗолота.GetComponentInParent<Canvas>();
+        Transform родительВсплывающихЭлементов = canvas != null
+            ? canvas.transform
+            : контейнерЗолота.parent != null && контейнерЗолота.parent.parent != null
+                ? контейнерЗолота.parent.parent
+                : контейнерЗолота;
+
+        объект = Instantiate(префабЗолото, родительВсплывающихЭлементов);
         TMP_Text текст = объект.GetComponentInChildren<TMP_Text>();
 
         if (текст == null)
