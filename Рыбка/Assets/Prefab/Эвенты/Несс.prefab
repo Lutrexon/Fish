@@ -534,7 +534,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7570327315444594011}
-  - component: {fileID: 4750073236487856891}
+  - component: {fileID: 3841022990497374819}
   m_Layer: 31
   m_Name: "\u041D\u0435\u0441\u0441\u0438\u0438"
   m_TagString: "\u041D\u0435\u0441\u0441\u0438"
@@ -558,7 +558,7 @@ Transform:
   - {fileID: 1203645629046974597}
   m_Father: {fileID: 2888511742211513052}
   m_LocalEulerAnglesHint: {x: 0, y: 187.32, z: 0}
---- !u!114 &4750073236487856891
+--- !u!114 &3841022990497374819
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -567,6 +567,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 8432520911971183022}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ea5a1a43f3ad74498d84f03022635fb, type: 3}
+  m_Script: {fileID: 11500000, guid: b4733df321f39ba4aaf06b54f5b3ccb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  "\u0438\u0433\u0440\u043E\u043A": {fileID: 0}
+  "\u0441\u043C\u0435\u0449\u0435\u043D\u0438\u0435\u0423\u0433\u043B\u0430\u041F\u043EY": 90
