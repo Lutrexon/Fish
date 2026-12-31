@@ -27,7 +27,7 @@ public class УстановитьЦену : MonoBehaviour
     [Range(0f, 0.3f)]
     public float максимальныйБонусЗолота = 0.15f;
     [Min(1f)]
-    public float насыщениеБонуса = 50f;
+    public float насыщениеБонуса = 25f;
 
     public СохранитьЦену сохранитьЦ;
 
@@ -145,7 +145,7 @@ public class УстановитьЦену : MonoBehaviour
                     ? текстБазовойСуммы.preferredWidth
                     : 0f;
                 if (rectМножителя != null)
-                    rectМножителя.localPosition += new Vector3(ширинаБазовойСуммы + 16f, 0f, 0f);
+                    rectМножителя.localPosition += new Vector3(ширинаБазовойСуммы + 28f, 0f, 0f);
             }
 
             появлениеМножителя = объектМножителя != null
