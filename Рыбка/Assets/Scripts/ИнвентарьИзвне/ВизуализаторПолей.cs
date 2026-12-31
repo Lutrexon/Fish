@@ -367,7 +367,7 @@ public class ВизуализаторПолей : MonoBehaviour
 
         while (time < duration)
         {
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             float t = time / duration;
             t = Mathf.Pow(t, 3f); // плавное ускорение
 
@@ -423,7 +423,7 @@ public class ВизуализаторПолей : MonoBehaviour
             text.colorGradient = new VertexGradient(top, top, bottom, bottom);
 
             // Мерцающее сияние
-            float glow = Mathf.PingPong(Time.time * 0.5f, 0.4f) + 0.6f;
+            float glow = Mathf.PingPong(Time.unscaledTime * 0.5f, 0.4f) + 0.6f;
             text.fontMaterial.SetFloat(ShaderUtilities.ID_UnderlaySoftness, glow * 0.3f);
             text.fontMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, Color.white);
 
