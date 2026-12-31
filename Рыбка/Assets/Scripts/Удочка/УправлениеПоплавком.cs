@@ -79,7 +79,7 @@ public class УправлениеПоплавком : MonoBehaviour
         удочка = переходник.удочка;
         poplavok = переходник.poplavok;
         поплавокRb = poplavok != null ? poplavok.rb : null;
-        поплавокTransform = poplavokRb != null ? поплавокRb.transform : null;
+        поплавокTransform = поплавокRb != null ? поплавокRb.transform : null;
         return удочка != null && poplavok != null;
     }
 

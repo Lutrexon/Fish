@@ -255,7 +255,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2755944750864474194}
-  - component: {fileID: 5749548694801679681}
+  - component: {fileID: 8828496324796174429}
   m_Layer: 0
   m_Name: "\u0423\u043C"
   m_TagString: Untagged
@@ -280,7 +280,7 @@ Transform:
   - {fileID: 6341205414255991384}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5749548694801679681
+--- !u!114 &8828496324796174429
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -289,11 +289,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3889339076380336769}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 630ac1678dd22e94280c803740a13424, type: 3}
+  m_Script: {fileID: 11500000, guid: b4733df321f39ba4aaf06b54f5b3ccb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  "\u0440\u0435\u0436\u0438\u043C": 1
-  "\u0438\u0433\u0440\u043E\u043A": {fileID: 0}
 --- !u!1 &5570398380161869827
 GameObject:
   m_ObjectHideFlags: 0
