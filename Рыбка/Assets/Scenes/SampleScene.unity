@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 1828497}
   - component: {fileID: 1828496}
   m_Layer: 0
-  m_Name: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430\u0427\u0430\u0441\u0442\u0438\u0446\u0420\u044F\u0431\u0438"
+  m_Name: СистемаЧастицРяби
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5023,7 +5023,7 @@ GameObject:
   - component: {fileID: 2050265}
   - component: {fileID: 2050264}
   m_Layer: 5
-  m_Name: "\u0421\u043B\u043E\u043C\u0430\u0442\u044C"
+  m_Name: Сломать
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5159,7 +5159,7 @@ GameObject:
   - component: {fileID: 2860299}
   - component: {fileID: 2860298}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u0434\u043A\u043E\u0441\u0442\u044C"
+  m_Name: Редкость
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5450,7 +5450,7 @@ GameObject:
   - component: {fileID: 10753612}
   - component: {fileID: 10753611}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (5)"
+  m_Name: Рамка (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5529,7 +5529,7 @@ GameObject:
   - component: {fileID: 11106073}
   - component: {fileID: 11106074}
   m_Layer: 5
-  m_Name: "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C 4"
+  m_Name: Инвентарь 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6044,7 +6044,7 @@ GameObject:
   - component: {fileID: 21792247}
   - component: {fileID: 21792246}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6964,7 +6964,7 @@ GameObject:
   - component: {fileID: 36224508}
   - component: {fileID: 36224507}
   m_Layer: 0
-  m_Name: "\u0417\u043D\u0430\u0447\u0435\u043D\u0438\u0435\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u0438"
+  m_Name: ЗначениеГромкости
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7152,7 +7152,7 @@ GameObject:
   - component: {fileID: 46008017}
   - component: {fileID: 46008016}
   m_Layer: 5
-  m_Name: "\u0417\u043E\u043B\u043E\u0442\u043E"
+  m_Name: Золото
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7301,7 +7301,7 @@ GameObject:
   - component: {fileID: 54440705}
   - component: {fileID: 54440704}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0438\u0441\u0435\u0441\u0442\u044C"
+  m_Name: Присесть
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7530,7 +7530,7 @@ GameObject:
   - component: {fileID: 57041741}
   - component: {fileID: 57041740}
   m_Layer: 5
-  m_Name: "\u0410\u043A\u0442\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442"
+  m_Name: АктивироватьИнструмент
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7665,7 +7665,7 @@ GameObject:
   - component: {fileID: 59376083}
   - component: {fileID: 59376082}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7926,7 +7926,7 @@ GameObject:
   - component: {fileID: 65789510}
   - component: {fileID: 65789511}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8070,7 +8070,7 @@ GameObject:
   - component: {fileID: 69741677}
   - component: {fileID: 69741676}
   m_Layer: 5
-  m_Name: "\u0412\u043F\u0435\u0440\u0435\u0434"
+  m_Name: Вперед
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8180,7 +8180,7 @@ GameObject:
   - component: {fileID: 74408873}
   - component: {fileID: 74408874}
   m_Layer: 5
-  m_Name: "\u0410\u043D\u0433\u043B\u0438\u0441\u043A\u0438\u0439"
+  m_Name: Англиский
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8449,7 +8449,7 @@ GameObject:
   - component: {fileID: 79553734}
   - component: {fileID: 79553735}
   m_Layer: 0
-  m_Name: "\u041C\u043E\u0434+\u041C\u043E\u0440\u0435"
+  m_Name: Мод+Море
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8604,7 +8604,7 @@ GameObject:
   - component: {fileID: 80900361}
   - component: {fileID: 80900360}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"
+  m_Name: Прочность
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9032,7 +9032,7 @@ GameObject:
   - component: {fileID: 88266723}
   - component: {fileID: 88266722}
   m_Layer: 5
-  m_Name: "\u041A\u0438\u043D\u0443\u0442\u044C \u043F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Кинуть предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9168,7 +9168,7 @@ GameObject:
   - component: {fileID: 90656827}
   - component: {fileID: 90656826}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u0434\u043A\u043E\u0441\u0442\u044C"
+  m_Name: Редкость
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9699,7 +9699,7 @@ GameObject:
   m_Component:
   - component: {fileID: 106116345}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u0440\u043E\u0433\u043E"
+  m_Name: Дорого
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9818,7 +9818,7 @@ GameObject:
   - component: {fileID: 111384366}
   - component: {fileID: 111384365}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u0434\u043A\u0412\u0438\u0434"
+  m_Name: РедкВид
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9918,7 +9918,7 @@ GameObject:
   - component: {fileID: 112197121}
   - component: {fileID: 112197120}
   m_Layer: 0
-  m_Name: "\u0421\u0443\u0440\u0441\u042E\u0430\u0439"
+  m_Name: СурсЮай
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10193,7 +10193,7 @@ GameObject:
   - component: {fileID: 115383533}
   - component: {fileID: 115383534}
   m_Layer: 0
-  m_Name: "\u0417\u0435\u0432\u043E\u043A"
+  m_Name: Зевок
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10238,7 +10238,7 @@ GameObject:
   - component: {fileID: 115917900}
   - component: {fileID: 115917901}
   m_Layer: 0
-  m_Name: "\u041F\u0440\u0430\u0432\u0430\u044F"
+  m_Name: Правая
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10296,7 +10296,7 @@ GameObject:
   - component: {fileID: 116388973}
   - component: {fileID: 116388974}
   m_Layer: 0
-  m_Name: "\u0417\u0430\u043A\u0440\u044B\u043B\u0441\u044F\u0417\u0430\u043D\u0430\u0432\u0435\u0441"
+  m_Name: ЗакрылсяЗанавес
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10420,7 +10420,7 @@ GameObject:
   - component: {fileID: 118610778}
   - component: {fileID: 118610779}
   m_Layer: 0
-  m_Name: "\u0421\u043E\u0431\u044B\u0442\u0438\u044F"
+  m_Name: События
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10571,7 +10571,7 @@ GameObject:
   - component: {fileID: 124682711}
   - component: {fileID: 124682710}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10964,7 +10964,7 @@ GameObject:
   - component: {fileID: 128063563}
   - component: {fileID: 128063566}
   m_Layer: 5
-  m_Name: "Canvas\u041C\u0435\u043D\u044E\u041C\u0430\u0433\u0430\u0437\u0438\u043D"
+  m_Name: CanvasМенюМагазин
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11093,7 +11093,7 @@ GameObject:
   - component: {fileID: 130068225}
   - component: {fileID: 130068224}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png"
+  m_Name: Лад2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11471,7 +11471,7 @@ GameObject:
   - component: {fileID: 135276957}
   - component: {fileID: 135276956}
   m_Layer: 5
-  m_Name: "\u0427\u0430\u0440\u044B"
+  m_Name: Чары
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11551,7 +11551,7 @@ GameObject:
   - component: {fileID: 142206810}
   - component: {fileID: 142206809}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11952,7 +11952,7 @@ GameObject:
   m_Component:
   - component: {fileID: 157871036}
   m_Layer: 0
-  m_Name: "\u0418\u043D\u0441\u0442\u0430\u043D\u0441\u044B"
+  m_Name: Инстансы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12103,7 +12103,7 @@ GameObject:
   - component: {fileID: 165652132}
   - component: {fileID: 165652131}
   m_Layer: 5
-  m_Name: "\u0414\u043E\u0441\u0442\u0438\u0436\u0435\u043D\u0438\u044F"
+  m_Name: Достижения
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12364,7 +12364,7 @@ GameObject:
   - component: {fileID: 167481274}
   - component: {fileID: 167481273}
   m_Layer: 29
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png"
+  m_Name: Фаланги.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12754,7 +12754,7 @@ GameObject:
   - component: {fileID: 168531687}
   - component: {fileID: 168531686}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12832,7 +12832,7 @@ GameObject:
   - component: {fileID: 169015318}
   - component: {fileID: 169015317}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B"
+  m_Name: Предметы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13112,7 +13112,7 @@ GameObject:
   - component: {fileID: 171661307}
   - component: {fileID: 171661306}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B"
+  m_Name: Предметы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13221,7 +13221,7 @@ GameObject:
   - component: {fileID: 172686247}
   - component: {fileID: 172686246}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png"
+  m_Name: Большой палец.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13463,7 +13463,7 @@ GameObject:
   - component: {fileID: 174577658}
   - component: {fileID: 174577663}
   m_Layer: 0
-  m_Name: "\u0410\u043F\u0434\u0430\u0442\u0435\u0440"
+  m_Name: Апдатер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13626,7 +13626,7 @@ GameObject:
   - component: {fileID: 176696072}
   - component: {fileID: 176696071}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13870,7 +13870,7 @@ GameObject:
   - component: {fileID: 181497363}
   - component: {fileID: 181497364}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u04403"
+  m_Name: Контейнер3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14146,7 +14146,7 @@ GameObject:
   - component: {fileID: 188220148}
   - component: {fileID: 188220147}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14226,7 +14226,7 @@ GameObject:
   - component: {fileID: 195259166}
   - component: {fileID: 195259165}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (2)"
+  m_Name: Рамка (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14302,7 +14302,7 @@ GameObject:
   - component: {fileID: 202580582}
   - component: {fileID: 202580581}
   m_Layer: 5
-  m_Name: "\u0421\u043B\u043E\u0432\u0430"
+  m_Name: Слова
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14409,7 +14409,7 @@ GameObject:
   - component: {fileID: 204851037}
   - component: {fileID: 204851036}
   m_Layer: 5
-  m_Name: "UI_\u041F\u0430\u043D\u0435\u043B\u044C\u0425\u0430\u0440\u0430\u043A\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043A"
+  m_Name: UI_ПанельХарактеристик
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14486,7 +14486,7 @@ GameObject:
   - component: {fileID: 208075120}
   - component: {fileID: 208075119}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14562,7 +14562,7 @@ GameObject:
   - component: {fileID: 213449008}
   - component: {fileID: 213449007}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"
+  m_Name: Подсказка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15173,7 +15173,7 @@ GameObject:
   - component: {fileID: 231495517}
   - component: {fileID: 231495520}
   m_Layer: 6
-  m_Name: "\u0414\u0443\u0431\u0438\u043D\u043A\u04301"
+  m_Name: Дубинка1
   m_TagString: "\u0414\u0443\u0431\u0438\u043D\u043A\u0430"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15794,7 +15794,7 @@ GameObject:
   m_Component:
   - component: {fileID: 240705434}
   m_Layer: 5
-  m_Name: "\u0413\u0440\u0430\u0444\u0438\u043A"
+  m_Name: График
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16141,7 +16141,7 @@ GameObject:
   - component: {fileID: 248137565}
   - component: {fileID: 8800000000000001014}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u0422\u0435\u043A\u0441\u0442_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16461,7 +16461,7 @@ GameObject:
   - component: {fileID: 249148953}
   - component: {fileID: 249148952}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16690,7 +16690,7 @@ GameObject:
   - component: {fileID: 252556712}
   - component: {fileID: 252556711}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u0440\u043E\u0433\u043E"
+  m_Name: Дорого
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16840,7 +16840,7 @@ GameObject:
   - component: {fileID: 252723939}
   - component: {fileID: 252723938}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png"
+  m_Name: онь.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16928,7 +16928,7 @@ GameObject:
   - component: {fileID: 252798321}
   - component: {fileID: 252798320}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17159,7 +17159,7 @@ GameObject:
   - component: {fileID: 258625311}
   - component: {fileID: 258625310}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17517,7 +17517,7 @@ GameObject:
   - component: {fileID: 269506463}
   - component: {fileID: 269506462}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0441"
+  m_Name: Вес
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17624,7 +17624,7 @@ GameObject:
   - component: {fileID: 270583237}
   - component: {fileID: 270583238}
   m_Layer: 5
-  m_Name: "\u0421\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"
+  m_Name: Стоимость
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17970,7 +17970,7 @@ GameObject:
   - component: {fileID: 281287816}
   - component: {fileID: 281287815}
   m_Layer: 0
-  m_Name: "\u0410\u043D\u0438\u043C\u0430\u0446\u0438\u044F"
+  m_Name: Анимация
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18014,7 +18014,7 @@ GameObject:
   m_Component:
   - component: {fileID: 284792206}
   m_Layer: 0
-  m_Name: "\u0412\u043E\u0434\u043E\u0440\u043E\u0441\u043B\u0438_\u041E\u0441\u0442\u0440\u043E\u0432\u0413\u043B\u0430\u0432\u043D\u044B\u0439"
+  m_Name: Водоросли_ОстровГлавный
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18634,7 +18634,7 @@ GameObject:
   - component: {fileID: 301578747}
   - component: {fileID: 8800000000000001017}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u041F\u0440\u043E\u0446\u0435\u043D\u0442_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18920,7 +18920,7 @@ GameObject:
   - component: {fileID: 305330065}
   - component: {fileID: 305330064}
   m_Layer: 5
-  m_Name: "\u041C\u0438\u0440\u043E\u0432\u043E\u0435\u0412\u0440\u0435\u043C\u044F"
+  m_Name: МировоеВремя
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19206,7 +19206,7 @@ GameObject:
   - component: {fileID: 314893372}
   - component: {fileID: 314893371}
   m_Layer: 29
-  m_Name: "\u043E\u043D\u044C.png"
+  m_Name: онь.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19746,7 +19746,7 @@ GameObject:
   - component: {fileID: 324337932}
   - component: {fileID: 324337931}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png.001"
+  m_Name: Лад2.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19834,7 +19834,7 @@ GameObject:
   - component: {fileID: 326040721}
   - component: {fileID: 326040720}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20014,7 +20014,7 @@ GameObject:
   m_Component:
   - component: {fileID: 327624155}
   m_Layer: 0
-  m_Name: "\u0421\u043A\u0438\u0434\u043A\u0430"
+  m_Name: Скидка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20207,7 +20207,7 @@ GameObject:
   - component: {fileID: 332627308}
   - component: {fileID: 332627307}
   m_Layer: 5
-  m_Name: "\u0432\u043F\u0435\u0440\u0435\u0434"
+  m_Name: вперед
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20339,7 +20339,7 @@ GameObject:
   m_Component:
   - component: {fileID: 333769199}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u0440\u043E\u0431\u043A\u0430\u0418"
+  m_Name: КоробкаИ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20476,7 +20476,7 @@ GameObject:
   - component: {fileID: 335619446}
   - component: {fileID: 335619445}
   m_Layer: 5
-  m_Name: "\u041A\u0443\u043F\u0438\u0442\u044C"
+  m_Name: Купить
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21106,7 +21106,7 @@ GameObject:
   - component: {fileID: 352057727}
   - component: {fileID: 352057726}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u0434\u043A\u043E\u0441\u0442\u044C"
+  m_Name: Редкость
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21249,7 +21249,7 @@ GameObject:
   - component: {fileID: 354345385}
   - component: {fileID: 354345384}
   m_Layer: 29
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png"
+  m_Name: Пальцы2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21337,7 +21337,7 @@ GameObject:
   - component: {fileID: 354393508}
   - component: {fileID: 354393507}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21680,7 +21680,7 @@ GameObject:
   - component: {fileID: 372780561}
   - component: {fileID: 372780560}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Название
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21979,7 +21979,7 @@ GameObject:
   - component: {fileID: 379884051}
   - component: {fileID: 379884054}
   m_Layer: 5
-  m_Name: "\u0412\u0438\u0437"
+  m_Name: Виз
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22472,7 +22472,7 @@ GameObject:
   - component: {fileID: 387326487}
   - component: {fileID: 387326486}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0412\u0438\u0434"
+  m_Name: ЦенВид
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22701,7 +22701,7 @@ GameObject:
   - component: {fileID: 389798037}
   - component: {fileID: 389798036}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u044B\u0433\u0430\u0439!"
+  m_Name: Прыгай!
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23214,7 +23214,7 @@ GameObject:
   - component: {fileID: 396226288}
   - component: {fileID: 396226287}
   m_Layer: 5
-  m_Name: "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435"
+  m_Name: Здоровье
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23541,7 +23541,7 @@ GameObject:
   - component: {fileID: 400039364}
   - component: {fileID: 400039363}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u043A\u043E\u0440\u0434\u044B"
+  m_Name: Рекорды
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23776,7 +23776,7 @@ GameObject:
   - component: {fileID: 401032924}
   - component: {fileID: 401032925}
   m_Layer: 0
-  m_Name: "\u0421\u041C"
+  m_Name: СМ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24155,7 +24155,7 @@ GameObject:
   - component: {fileID: 407343537}
   - component: {fileID: 407343540}
   m_Layer: 5
-  m_Name: "\u0410\u0440\u0442\u0435\u0444\u0430\u043A\u0442"
+  m_Name: Артефакт
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24966,7 +24966,7 @@ GameObject:
   - component: {fileID: 433903277}
   - component: {fileID: 433903278}
   m_Layer: 0
-  m_Name: "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435"
+  m_Name: Сохранение
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25267,7 +25267,7 @@ GameObject:
   - component: {fileID: 434523366}
   - component: {fileID: 434523368}
   m_Layer: 0
-  m_Name: "\u0422\u0435\u043B\u0435\u043F\u043E\u0440\u0442"
+  m_Name: Телепорт
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25439,7 +25439,7 @@ GameObject:
   - component: {fileID: 436572718}
   - component: {fileID: 436572717}
   m_Layer: 5
-  m_Name: "\u0414\u043E\u043F\u0426\u0435\u043D\u0430"
+  m_Name: ДопЦена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25889,7 +25889,7 @@ GameObject:
   - component: {fileID: 445699440}
   - component: {fileID: 445699439}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25966,7 +25966,7 @@ GameObject:
   - component: {fileID: 446424557}
   - component: {fileID: 446424558}
   m_Layer: 0
-  m_Name: "\u0421\u043F\u0430\u0432\u043D"
+  m_Name: Спавн
   m_TagString: "\u041E\u0441\u0442\u0440\u043E\u0432"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26225,7 +26225,7 @@ GameObject:
   - component: {fileID: 452491365}
   - component: {fileID: 452491366}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u0440\u0435\u043B\u043A\u0438"
+  m_Name: Стрелки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26297,7 +26297,7 @@ GameObject:
   - component: {fileID: 457031501}
   - component: {fileID: 457031500}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (2)"
+  m_Name: Рамка (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26372,7 +26372,7 @@ GameObject:
   - component: {fileID: 458818314}
   - component: {fileID: 458818313}
   m_Layer: 12
-  m_Name: "\u041E\u0441\u0442\u0440\u043E\u0432\u0413\u043B\u0430\u0432\u043D\u044B\u0439"
+  m_Name: ОстровГлавный
   m_TagString: "\u041F\u043E\u043B"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26619,7 +26619,7 @@ GameObject:
   - component: {fileID: 466957765}
   - component: {fileID: 466957764}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26767,7 +26767,7 @@ GameObject:
   - component: {fileID: 470924071}
   - component: {fileID: 470924072}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u0440"
+  m_Name: Контейнер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27039,7 +27039,7 @@ GameObject:
   - component: {fileID: 476103632}
   - component: {fileID: 476103631}
   m_Layer: 5
-  m_Name: "\u0420\u044B\u0431\u0430"
+  m_Name: Рыба
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27214,7 +27214,7 @@ GameObject:
   - component: {fileID: 476428756}
   - component: {fileID: 476428755}
   m_Layer: 5
-  m_Name: "Canvas\u0413\u043B\u0430\u0432\u043D\u044B\u0439"
+  m_Name: CanvasГлавный
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27321,7 +27321,7 @@ GameObject:
   - component: {fileID: 476560617}
   - component: {fileID: 476560616}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0412\u0438\u0434"
+  m_Name: ЦенВид
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27422,7 +27422,7 @@ GameObject:
   - component: {fileID: 480617016}
   - component: {fileID: 480617015}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Название
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27843,7 +27843,7 @@ GameObject:
   - component: {fileID: 489059639}
   - component: {fileID: 489059638}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28202,7 +28202,7 @@ GameObject:
   - component: {fileID: 497063226}
   - component: {fileID: 497063225}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28349,7 +28349,7 @@ GameObject:
   - component: {fileID: 500111080}
   - component: {fileID: 500111081}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u04402"
+  m_Name: Контейнер2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28722,7 +28722,7 @@ GameObject:
   - component: {fileID: 506740421}
   - component: {fileID: 506740422}
   m_Layer: 0
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0412\u0440\u0435\u043C\u044F"
+  m_Name: ВернутьВремя
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29129,7 +29129,7 @@ GameObject:
   - component: {fileID: 515732347}
   - component: {fileID: 515732350}
   m_Layer: 5
-  m_Name: "\u0417\u043E\u043B\u043E\u0442\u043E"
+  m_Name: Золото
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29243,7 +29243,7 @@ GameObject:
   - component: {fileID: 518385550}
   - component: {fileID: 518385549}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"
+  m_Name: Подсказка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29456,7 +29456,7 @@ GameObject:
   - component: {fileID: 520949202}
   - component: {fileID: 520949205}
   m_Layer: 5
-  m_Name: "Canvas\u041C\u0435\u043D\u044E"
+  m_Name: CanvasМеню
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29835,7 +29835,7 @@ GameObject:
   - component: {fileID: 521446665}
   - component: {fileID: 521446664}
   m_Layer: 29
-  m_Name: "\u043F\u0443\u0441\u0442\u043E"
+  m_Name: пусто
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30289,7 +30289,7 @@ GameObject:
   - component: {fileID: 533172719}
   - component: {fileID: 533172718}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30365,7 +30365,7 @@ GameObject:
   - component: {fileID: 535361623}
   - component: {fileID: 535361622}
   m_Layer: 0
-  m_Name: "\u0422\u043E\u0432\u0430\u0440"
+  m_Name: Товар
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30706,7 +30706,7 @@ GameObject:
   - component: {fileID: 543245516}
   - component: {fileID: 543245515}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31063,7 +31063,7 @@ GameObject:
   - component: {fileID: 556805036}
   - component: {fileID: 556805035}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31318,7 +31318,7 @@ GameObject:
   - component: {fileID: 564609293}
   - component: {fileID: 8800000000000001008}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0422\u0435\u043A\u0441\u0442_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31606,7 +31606,7 @@ GameObject:
   - component: {fileID: 564951197}
   - component: {fileID: 8800000000000001002}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0422\u0435\u043A\u0441\u0442_\u0428\u0430\u0440\u043C"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31921,7 +31921,7 @@ GameObject:
   - component: {fileID: 566417086}
   - component: {fileID: 566417087}
   m_Layer: 0
-  m_Name: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430\u0427\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u044F"
+  m_Name: СистемаЧарования
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32051,7 +32051,7 @@ GameObject:
   - component: {fileID: 567467759}
   - component: {fileID: 567467760}
   m_Layer: 5
-  m_Name: "\u0420\u044B\u0431\u0430"
+  m_Name: Рыба
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32224,7 +32224,7 @@ GameObject:
   - component: {fileID: 568639256}
   - component: {fileID: 568639257}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u0441\u0442\u0430\u043B\u0420\u044B\u0431\u0443"
+  m_Name: ДосталРыбу
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32270,7 +32270,7 @@ GameObject:
   - component: {fileID: 571732104}
   - component: {fileID: 571732103}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32404,7 +32404,7 @@ GameObject:
   - component: {fileID: 574643470}
   - component: {fileID: 574643469}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"
+  m_Name: Прочность
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32559,7 +32559,7 @@ GameObject:
   - component: {fileID: 582711233}
   - component: {fileID: 582711232}
   m_Layer: 0
-  m_Name: "\u041F\u0443\u043D\u043A\u0442\u0438\u043A\u0438"
+  m_Name: Пунктики
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32727,7 +32727,7 @@ GameObject:
   m_Component:
   - component: {fileID: 583226435}
   m_Layer: 26
-  m_Name: "\u0420\u0430\u0441\u0442\u0435\u043D\u0438\u044F (1)"
+  m_Name: Растения (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32778,7 +32778,7 @@ GameObject:
   - component: {fileID: 585219984}
   - component: {fileID: 585219983}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33237,7 +33237,7 @@ GameObject:
   m_Component:
   - component: {fileID: 595352651}
   m_Layer: 0
-  m_Name: "\u041F\u0440\u0430\u0432\u0430\u044F"
+  m_Name: Правая
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34173,7 +34173,7 @@ GameObject:
   - component: {fileID: 628078258}
   - component: {fileID: 628078260}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34518,7 +34518,7 @@ GameObject:
   - component: {fileID: 632843061}
   - component: {fileID: 632843062}
   m_Layer: 0
-  m_Name: "\u041F\u043E\u0442\u044F\u043D\u0443\u043B\u0412\u0435\u0440\u0435\u0432\u043A\u0443"
+  m_Name: ПотянулВеревку
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34634,7 +34634,7 @@ GameObject:
   - component: {fileID: 635592209}
   - component: {fileID: 635592211}
   m_Layer: 5
-  m_Name: "\u0418\u043A\u043E\u043D\u043A\u0430"
+  m_Name: Иконка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34782,7 +34782,7 @@ GameObject:
   - component: {fileID: 636527850}
   - component: {fileID: 636527849}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34858,7 +34858,7 @@ GameObject:
   - component: {fileID: 642673771}
   - component: {fileID: 8800000000000001011}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u041F\u0440\u043E\u0446\u0435\u043D\u0442_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34992,7 +34992,7 @@ GameObject:
   - component: {fileID: 643000296}
   - component: {fileID: 643000295}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u0436\u0434\u044C"
+  m_Name: Дождь
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39826,7 +39826,7 @@ GameObject:
   - component: {fileID: 646688538}
   - component: {fileID: 646688537}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"
+  m_Name: Подсказка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39931,7 +39931,7 @@ GameObject:
   - component: {fileID: 648172112}
   - component: {fileID: 648172111}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40172,7 +40172,7 @@ GameObject:
   - component: {fileID: 649368005}
   - component: {fileID: 649368004}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40635,7 +40635,7 @@ GameObject:
   - component: {fileID: 657601077}
   - component: {fileID: 657601076}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41037,7 +41037,7 @@ GameObject:
   - component: {fileID: 669152915}
   - component: {fileID: 669152914}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B (1)"
+  m_Name: Предметы (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41194,7 +41194,7 @@ GameObject:
   - component: {fileID: 671233692}
   - component: {fileID: 671233691}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png"
+  m_Name: Большой палец.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41658,7 +41658,7 @@ GameObject:
   - component: {fileID: 683188324}
   - component: {fileID: 683188325}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0441"
+  m_Name: Вес
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41875,7 +41875,7 @@ GameObject:
   - component: {fileID: 684311530}
   - component: {fileID: 684311529}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png.001"
+  m_Name: Пальцы2.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42033,7 +42033,7 @@ GameObject:
   - component: {fileID: 687763009}
   - component: {fileID: 687763008}
   m_Layer: 5
-  m_Name: "\u041F\u0443\u043B\u044C\u0441"
+  m_Name: Пульс
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42244,7 +42244,7 @@ GameObject:
   - component: {fileID: 689915640}
   - component: {fileID: 689915639}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png"
+  m_Name: Фаланги.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42586,7 +42586,7 @@ GameObject:
   - component: {fileID: 699632366}
   - component: {fileID: 699632365}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0434\u0430\u0442\u044C"
+  m_Name: Продать
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42736,7 +42736,7 @@ GameObject:
   - component: {fileID: 702145117}
   - component: {fileID: 702145116}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43061,7 +43061,7 @@ GameObject:
   - component: {fileID: 714361885}
   - component: {fileID: 714361884}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0422\u0435\u043A\u0441\u0442\u0423\u0440\u043E\u0432\u043D\u044F"
+  m_Name: Level
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43264,7 +43264,7 @@ GameObject:
   - component: {fileID: 717538861}
   - component: {fileID: 717538860}
   m_Layer: 5
-  m_Name: "\u041D\u041C"
+  m_Name: НМ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43337,7 +43337,7 @@ GameObject:
   m_Component:
   - component: {fileID: 718063376}
   m_Layer: 14
-  m_Name: "\u0411\u0430\u0440\u0430\u0431\u0430\u043D\u0449\u0438\u043A\u0414"
+  m_Name: БарабанщикД
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43516,7 +43516,7 @@ GameObject:
   m_Component:
   - component: {fileID: 720055277}
   m_Layer: 5
-  m_Name: "\u041C\u044B\u0448\u043A\u0430"
+  m_Name: Мышка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43626,7 +43626,7 @@ GameObject:
   - component: {fileID: 724717861}
   - component: {fileID: 724717860}
   m_Layer: 5
-  m_Name: "\u0412\u043B\u0435\u0432\u043E (1)"
+  m_Name: Влево (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43777,7 +43777,7 @@ GameObject:
   - component: {fileID: 725652318}
   - component: {fileID: 725652317}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43911,7 +43911,7 @@ GameObject:
   - component: {fileID: 727250743}
   - component: {fileID: 727250742}
   m_Layer: 5
-  m_Name: "\u0412\u041C (1)"
+  m_Name: ВМ (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43984,7 +43984,7 @@ GameObject:
   m_Component:
   - component: {fileID: 730712345}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043F\u043C\u043F\u044B"
+  m_Name: Лапмпы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44256,7 +44256,7 @@ GameObject:
   - component: {fileID: 736908629}
   - component: {fileID: 736908628}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png.001"
+  m_Name: Фаланги.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44427,7 +44427,7 @@ GameObject:
   - component: {fileID: 739002768}
   - component: {fileID: 739002769}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435"
+  m_Name: Дополнение
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44677,7 +44677,7 @@ GameObject:
   - component: {fileID: 746700301}
   - component: {fileID: 746700304}
   m_Layer: 10
-  m_Name: "\u0421\u0438\u043D\u0438\u0439"
+  m_Name: Синий
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44933,7 +44933,7 @@ GameObject:
   - component: {fileID: 747780928}
   - component: {fileID: 747780927}
   m_Layer: 29
-  m_Name: "\u041A\u043D\u043E\u043F\u043A\u0430 (1)"
+  m_Name: Кнопка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45016,7 +45016,7 @@ GameObject:
   - component: {fileID: 751723384}
   - component: {fileID: 751723383}
   m_Layer: 5
-  m_Name: "\u0412\u041C"
+  m_Name: ВМ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45230,7 +45230,7 @@ GameObject:
   - component: {fileID: 756832308}
   - component: {fileID: 756832307}
   m_Layer: 29
-  m_Name: "\u043A\u0430\u0440\u0442\u0438\u043D\u043A\u0430"
+  m_Name: картинка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45427,7 +45427,7 @@ GameObject:
   - component: {fileID: 768438929}
   - component: {fileID: 768438928}
   m_Layer: 5
-  m_Name: "\u0410\u0440\u0442\u0435\u0444\u0430\u043A\u0442"
+  m_Name: Артефакт
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45500,7 +45500,7 @@ GameObject:
   m_Component:
   - component: {fileID: 772071303}
   m_Layer: 26
-  m_Name: "\u0420\u0430\u0441\u0442\u0435\u043D\u0438\u044F (2)"
+  m_Name: Растения (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45651,7 +45651,7 @@ GameObject:
   - component: {fileID: 779792417}
   - component: {fileID: 779792416}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45751,7 +45751,7 @@ GameObject:
   m_Component:
   - component: {fileID: 783353093}
   m_Layer: 5
-  m_Name: "\u0412\u0415\u0421"
+  m_Name: ВЕС
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45793,7 +45793,7 @@ GameObject:
   - component: {fileID: 786145590}
   - component: {fileID: 786145589}
   m_Layer: 5
-  m_Name: "\u0422\u044F\u043D\u0438 \u043C\u044B\u0448\u044C!"
+  m_Name: Тяни мышь!
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46138,7 +46138,7 @@ GameObject:
   - component: {fileID: 792252391}
   - component: {fileID: 792252390}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46219,7 +46219,7 @@ GameObject:
   - component: {fileID: 794895079}
   - component: {fileID: 794895078}
   m_Layer: 0
-  m_Name: "\u0421\u043A\u0438\u0434\u043A\u0430"
+  m_Name: Скидка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46375,7 +46375,7 @@ GameObject:
   - component: {fileID: 795646231}
   - component: {fileID: 795646232}
   m_Layer: 5
-  m_Name: "\u0420\u044B\u0431\u0430\u043B\u043A\u0430\u041E\u043A\u043D\u043E"
+  m_Name: РыбалкаОкно
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46607,7 +46607,7 @@ GameObject:
   - component: {fileID: 799101198}
   - component: {fileID: 799101197}
   m_Layer: 29
-  m_Name: "\u0443\u0440\u043E\u043D"
+  m_Name: урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46802,7 +46802,7 @@ GameObject:
   - component: {fileID: 803100074}
   - component: {fileID: 803100073}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u044B\u0436\u043E\u043A"
+  m_Name: Прыжок
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47361,7 +47361,7 @@ GameObject:
   m_Component:
   - component: {fileID: 818232183}
   m_Layer: 29
-  m_Name: "\u041F\u0440\u0430\u0432\u0430\u044F"
+  m_Name: Правая
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47503,7 +47503,7 @@ GameObject:
   - component: {fileID: 821989611}
   - component: {fileID: 821989610}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47732,7 +47732,7 @@ GameObject:
   m_Component:
   - component: {fileID: 832387228}
   m_Layer: 26
-  m_Name: "\u0420\u0430\u0441\u0442\u0435\u043D\u0438\u044F"
+  m_Name: Растения
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47883,7 +47883,7 @@ GameObject:
   m_Component:
   - component: {fileID: 834543717}
   m_Layer: 0
-  m_Name: "\u041A\u0430\u043C\u043D\u0438"
+  m_Name: Камни
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47937,7 +47937,7 @@ GameObject:
   - component: {fileID: 839181589}
   - component: {fileID: 839181588}
   m_Layer: 0
-  m_Name: "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440\u0417\u0432\u0443\u043A\u043E\u0432"
+  m_Name: МенеджерЗвуков
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48344,7 +48344,7 @@ GameObject:
   - component: {fileID: 842388606}
   - component: {fileID: 842388609}
   m_Layer: 5
-  m_Name: "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"
+  m_Name: Управление
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48562,7 +48562,7 @@ GameObject:
   - component: {fileID: 856826881}
   - component: {fileID: 856826882}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u0440"
+  m_Name: Контейнер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48637,7 +48637,7 @@ GameObject:
   - component: {fileID: 862149584}
   - component: {fileID: 862149583}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48756,7 +48756,7 @@ GameObject:
   m_Component:
   - component: {fileID: 867860797}
   m_Layer: 0
-  m_Name: "\u041B\u0435\u0432\u0430\u044F (1)"
+  m_Name: Левая (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48795,7 +48795,7 @@ GameObject:
   - component: {fileID: 868179061}
   - component: {fileID: 868179060}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49074,7 +49074,7 @@ GameObject:
   - component: {fileID: 879952648}
   - component: {fileID: 879952647}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49284,7 +49284,7 @@ GameObject:
   - component: {fileID: 882126257}
   - component: {fileID: 882126256}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49406,7 +49406,7 @@ GameObject:
   - component: {fileID: 885465923}
   - component: {fileID: 885465922}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png"
+  m_Name: Лад2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49868,7 +49868,7 @@ GameObject:
   - component: {fileID: 902057612}
   - component: {fileID: 902057611}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50014,7 +50014,7 @@ GameObject:
   - component: {fileID: 903923017}
   - component: {fileID: 903923020}
   m_Layer: 5
-  m_Name: "\u0417\u0432\u0443\u043A"
+  m_Name: Звук
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50270,7 +50270,7 @@ GameObject:
   m_Component:
   - component: {fileID: 914928875}
   m_Layer: 5
-  m_Name: "\u041C\u0435\u043D\u044E\u041C\u0430\u0433\u0430\u0437\u0438\u043D"
+  m_Name: МенюМагазин
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50582,7 +50582,7 @@ GameObject:
   - component: {fileID: 923132939}
   - component: {fileID: 923132938}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u044B\u0436\u043E\u043A (1)"
+  m_Name: Прыжок (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50658,7 +50658,7 @@ GameObject:
   - component: {fileID: 925695411}
   - component: {fileID: 925695410}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"
+  m_Name: Прочность
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50952,7 +50952,7 @@ GameObject:
   - component: {fileID: 932165739}
   - component: {fileID: 932165738}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51203,7 +51203,7 @@ GameObject:
   - component: {fileID: 934892848}
   - component: {fileID: 934892847}
   m_Layer: 0
-  m_Name: "\u0412\u0437\u0430\u0438\u043C\u043E\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F\u0421\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u0430\u043C\u0438\u041D\u0430\u041A\u0430\u0440\u0442\u0435"
+  m_Name: ВзаимодействияСПредметамиНаКарте
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51249,7 +51249,7 @@ GameObject:
   - component: {fileID: 936523807}
   - component: {fileID: 936523806}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51433,7 +51433,7 @@ GameObject:
   - component: {fileID: 941572790}
   - component: {fileID: 941572791}
   m_Layer: 0
-  m_Name: "\u0412\u043E\u0434\u0430"
+  m_Name: Вода
   m_TagString: "\u041C\u043E\u0440\u0435"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51626,7 +51626,7 @@ GameObject:
   - component: {fileID: 942576396}
   - component: {fileID: 942576395}
   m_Layer: 5
-  m_Name: "\u0423\u0440\u043E\u043D"
+  m_Name: Урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51730,7 +51730,7 @@ GameObject:
   - component: {fileID: 948838272}
   - component: {fileID: 948838271}
   m_Layer: 5
-  m_Name: "\u0410\u0440\u0442\u0435\u0444\u0430\u043A\u0442"
+  m_Name: Артефакт
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51913,7 +51913,7 @@ GameObject:
   - component: {fileID: 952779607}
   - component: {fileID: 952779613}
   m_Layer: 0
-  m_Name: "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"
+  m_Name: Управление
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51975,7 +51975,7 @@ GameObject:
   - component: {fileID: 954237364}
   - component: {fileID: 8800000000000001029}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u041F\u0440\u043E\u0446\u0435\u043D\u0442_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -52964,7 +52964,7 @@ GameObject:
   - component: {fileID: 971422159}
   - component: {fileID: 971422158}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png"
+  m_Name: Пальцы2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53129,7 +53129,7 @@ GameObject:
   - component: {fileID: 974701226}
   - component: {fileID: 974701225}
   m_Layer: 5
-  m_Name: "\u041F\u0435\u0440\u043A\u0438"
+  m_Name: Перки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53625,7 +53625,7 @@ GameObject:
   - component: {fileID: 983676605}
   - component: {fileID: 983676604}
   m_Layer: 5
-  m_Name: "\u0421\u043B\u043E\u0432\u0430"
+  m_Name: Слова
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53734,7 +53734,7 @@ GameObject:
   - component: {fileID: 984409585}
   - component: {fileID: 984409584}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u0434\u043A\u0412\u0438\u0434"
+  m_Name: РедкВид
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54274,7 +54274,7 @@ GameObject:
   - component: {fileID: 999341469}
   - component: {fileID: 999341468}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54350,7 +54350,7 @@ GameObject:
   - component: {fileID: 1000015783}
   - component: {fileID: 1000015782}
   m_Layer: 5
-  m_Name: "\u042F\u0437"
+  m_Name: Яз
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54429,7 +54429,7 @@ GameObject:
   - component: {fileID: 1005012785}
   - component: {fileID: 8800000000000001020}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0422\u0435\u043A\u0441\u0442_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54855,7 +54855,7 @@ GameObject:
   - component: {fileID: 1011887717}
   - component: {fileID: 1011887716}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B"
+  m_Name: Предметы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -55656,7 +55656,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1030844117}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442"
+  m_Name: Конт
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -55767,7 +55767,7 @@ GameObject:
   - component: {fileID: 1032222750}
   - component: {fileID: 1032222751}
   m_Layer: 0
-  m_Name: "\u0416\u0443\u0435\u0442"
+  m_Name: Жует
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -55818,7 +55818,7 @@ GameObject:
   - component: {fileID: 1038909164}
   - component: {fileID: 1038909163}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -55894,7 +55894,7 @@ GameObject:
   - component: {fileID: 1044043179}
   - component: {fileID: 1044043178}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 (1)"
+  m_Name: Подсказка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -56003,7 +56003,7 @@ GameObject:
   - component: {fileID: 1045481860}
   - component: {fileID: 1045481861}
   m_Layer: 0
-  m_Name: "\u0412\u044B\u0434\u0440\u0430"
+  m_Name: Выдра
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -56258,7 +56258,7 @@ GameObject:
   - component: {fileID: 1049737998}
   - component: {fileID: 1049737997}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57030,7 +57030,7 @@ GameObject:
   - component: {fileID: 1062978363}
   - component: {fileID: 1062978362}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png.001"
+  m_Name: Большой палец.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57132,7 +57132,7 @@ GameObject:
   - component: {fileID: 1073871190}
   - component: {fileID: 1073871189}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57207,7 +57207,7 @@ GameObject:
   - component: {fileID: 1073932880}
   - component: {fileID: 1073932879}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57285,7 +57285,7 @@ GameObject:
   - component: {fileID: 1074732560}
   - component: {fileID: 1074732561}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u04401"
+  m_Name: Контейнер1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57663,7 +57663,7 @@ GameObject:
   - component: {fileID: 1085673372}
   - component: {fileID: 1085673371}
   m_Layer: 5
-  m_Name: "\u041D\u041C (1)"
+  m_Name: НМ (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57828,7 +57828,7 @@ GameObject:
   - component: {fileID: 1086857556}
   - component: {fileID: 1086857555}
   m_Layer: 5
-  m_Name: "\u0412\u043F\u0435\u0440\u0435\u0434 (1)"
+  m_Name: Вперед (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62744,7 +62744,7 @@ GameObject:
   - component: {fileID: 1101587862}
   - component: {fileID: 1101587864}
   m_Layer: 5
-  m_Name: "\u0412\u0430\u0448 \u0443\u043B\u043E\u0432"
+  m_Name: Ваш улов
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -63337,7 +63337,7 @@ GameObject:
   - component: {fileID: 1105312229}
   - component: {fileID: 1105312231}
   m_Layer: 0
-  m_Name: "\u0422\u0430\u0441\u043A\u0438"
+  m_Name: Таски
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -63487,7 +63487,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1110022930}
   m_Layer: 0
-  m_Name: "\u0421\u043F\u0430\u0432\u043D\u0435\u0440"
+  m_Name: Спавнер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -63617,7 +63617,7 @@ GameObject:
   - component: {fileID: 1119365515}
   - component: {fileID: 1119365514}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -63696,7 +63696,7 @@ GameObject:
   - component: {fileID: 1119642675}
   - component: {fileID: 1119642676}
   m_Layer: 5
-  m_Name: "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C 1"
+  m_Name: Инвентарь 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64061,7 +64061,7 @@ GameObject:
   - component: {fileID: 1125667810}
   - component: {fileID: 1125667811}
   m_Layer: 0
-  m_Name: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430\u0410\u0447\u0438\u0432\u043E\u043A"
+  m_Name: СистемаАчивок
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64128,7 +64128,7 @@ GameObject:
   - component: {fileID: 1126717554}
   - component: {fileID: 1126717553}
   m_Layer: 5
-  m_Name: "UI_\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A\u0425\u0430\u0440\u0430\u043A\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043A"
+  m_Name: UI_ЗаголовокХарактеристик
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64401,7 +64401,7 @@ GameObject:
   - component: {fileID: 1130460189}
   - component: {fileID: 1130460188}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64611,7 +64611,7 @@ GameObject:
   - component: {fileID: 1131761548}
   - component: {fileID: 1131761547}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png.001"
+  m_Name: онь.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65301,7 +65301,7 @@ GameObject:
   - component: {fileID: 1147466088}
   - component: {fileID: 1147466087}
   m_Layer: 5
-  m_Name: "\u0417\u0432"
+  m_Name: Зв
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65387,7 +65387,7 @@ GameObject:
   - component: {fileID: 1149233540}
   - component: {fileID: 1149233539}
   m_Layer: 5
-  m_Name: "\u0414\u0435\u043D\u044C"
+  m_Name: День
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65521,7 +65521,7 @@ GameObject:
   - component: {fileID: 1149486679}
   - component: {fileID: 1149486678}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png.001"
+  m_Name: Фаланги.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65616,7 +65616,7 @@ GameObject:
   - component: {fileID: 1153411747}
   - component: {fileID: 1153411746}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65695,7 +65695,7 @@ GameObject:
   - component: {fileID: 1155669912}
   - component: {fileID: 1155669913}
   m_Layer: 5
-  m_Name: "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C 3"
+  m_Name: Инвентарь 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65888,7 +65888,7 @@ GameObject:
   - component: {fileID: 1156102987}
   - component: {fileID: 1156102986}
   m_Layer: 5
-  m_Name: "\u041B\u041C (1)"
+  m_Name: ЛМ (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65963,7 +65963,7 @@ GameObject:
   - component: {fileID: 1156154174}
   - component: {fileID: 1156154173}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67062,7 +67062,7 @@ GameObject:
   - component: {fileID: 1175464841}
   - component: {fileID: 1175464842}
   m_Layer: 10
-  m_Name: "\u0443\u0440\u043E\u043D"
+  m_Name: урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67181,7 +67181,7 @@ GameObject:
   - component: {fileID: 1175657699}
   - component: {fileID: 1175657698}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67331,7 +67331,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1181549459}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u0440\u043E\u0431\u043A\u0430\u0418"
+  m_Name: КоробкаИ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67441,7 +67441,7 @@ GameObject:
   - component: {fileID: 1185852030}
   - component: {fileID: 1185852029}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"
+  m_Name: Подсказка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68001,7 +68001,7 @@ GameObject:
   - component: {fileID: 1200026388}
   - component: {fileID: 1200026387}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68076,7 +68076,7 @@ GameObject:
   - component: {fileID: 1203761081}
   - component: {fileID: 1203761080}
   m_Layer: 5
-  m_Name: "\u0412\u043F\u0440\u0430\u0432\u043E (1)"
+  m_Name: Вправо (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68151,7 +68151,7 @@ GameObject:
   - component: {fileID: 1204350556}
   - component: {fileID: 1204350555}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68227,7 +68227,7 @@ GameObject:
   - component: {fileID: 1204559870}
   - component: {fileID: 1204559871}
   m_Layer: 5
-  m_Name: "\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  m_Name: ИнтерфейсСтрелок
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68464,7 +68464,7 @@ GameObject:
   - component: {fileID: 1213176980}
   - component: {fileID: 1213176981}
   m_Layer: 0
-  m_Name: "\u041B\u0443\u0447"
+  m_Name: Луч
   m_TagString: "\u041B\u0443\u0447"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68819,7 +68819,7 @@ GameObject:
   - component: {fileID: 1214340312}
   - component: {fileID: 1214340311}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png.001"
+  m_Name: Лад2.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68912,7 +68912,7 @@ GameObject:
   - component: {fileID: 1220607870}
   - component: {fileID: 1220607869}
   m_Layer: 5
-  m_Name: "\u0423\u0440\u043E\u043D"
+  m_Name: Урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69630,7 +69630,7 @@ GameObject:
   - component: {fileID: 1232058724}
   - component: {fileID: 1232058723}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png"
+  m_Name: Большой палец.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69954,7 +69954,7 @@ GameObject:
   - component: {fileID: 1237135237}
   - component: {fileID: 1237135236}
   m_Layer: 10
-  m_Name: "\u041A\u0440\u0430\u0441\u043D\u044B\u0439"
+  m_Name: Красный
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70139,7 +70139,7 @@ GameObject:
   - component: {fileID: 1248870904}
   - component: {fileID: 1248870903}
   m_Layer: 10
-  m_Name: "\u0416\u0435\u043B\u0442\u044B\u0439"
+  m_Name: Желтый
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70247,7 +70247,7 @@ GameObject:
   - component: {fileID: 1251393913}
   - component: {fileID: 1251393912}
   m_Layer: 5
-  m_Name: "\u041F\u041C"
+  m_Name: ПМ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70466,7 +70466,7 @@ GameObject:
   - component: {fileID: 1266383432}
   - component: {fileID: 1266383431}
   m_Layer: 5
-  m_Name: "\u0417\u043E\u043B\u043E\u0442\u043E"
+  m_Name: Золото
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70601,7 +70601,7 @@ GameObject:
   - component: {fileID: 1266794098}
   - component: {fileID: 1266794097}
   m_Layer: 0
-  m_Name: "\u0421\u043A\u0438\u0434\u043A\u0430"
+  m_Name: Скидка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70756,7 +70756,7 @@ GameObject:
   - component: {fileID: 1269009249}
   - component: {fileID: 1269009250}
   m_Layer: 5
-  m_Name: "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435"
+  m_Name: Здоровье
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70930,7 +70930,7 @@ GameObject:
   - component: {fileID: 1270647434}
   - component: {fileID: 1270647433}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71255,7 +71255,7 @@ GameObject:
   - component: {fileID: 1278476443}
   - component: {fileID: 1278476445}
   m_Layer: 5
-  m_Name: "\u0420\u044B\u0431\u0430\u043B\u043A\u0430"
+  m_Name: Рыбалка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71603,7 +71603,7 @@ GameObject:
   - component: {fileID: 1285164653}
   - component: {fileID: 1285164652}
   m_Layer: 5
-  m_Name: "\u041C\u0430\u0433\u0430\u0437\u0438\u043D"
+  m_Name: Магазин
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71679,7 +71679,7 @@ GameObject:
   - component: {fileID: 1286803323}
   - component: {fileID: 1286803322}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71759,7 +71759,7 @@ GameObject:
   - component: {fileID: 1290830268}
   - component: {fileID: 1290830267}
   m_Layer: 5
-  m_Name: "\u0412\u043F\u0440\u0430\u0432\u043E"
+  m_Name: Вправо
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71832,7 +71832,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1290935396}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u0440\u043E\u0431\u043A\u0430\u0418"
+  m_Name: КоробкаИ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72056,7 +72056,7 @@ GameObject:
   - component: {fileID: 1298957137}
   - component: {fileID: 1298957136}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72523,7 +72523,7 @@ GameObject:
   - component: {fileID: 1320550945}
   - component: {fileID: 1320550944}
   m_Layer: 0
-  m_Name: "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C"
+  m_Name: Громкость
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72636,7 +72636,7 @@ GameObject:
   - component: {fileID: 1323945515}
   - component: {fileID: 1323945514}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u0437\u0430"
+  m_Name: База
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72795,7 +72795,7 @@ GameObject:
   - component: {fileID: 1329615501}
   - component: {fileID: 1329615505}
   m_Layer: 5
-  m_Name: "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435"
+  m_Name: Здоровье
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73136,7 +73136,7 @@ GameObject:
   - component: {fileID: 1349293364}
   - component: {fileID: 1349293363}
   m_Layer: 5
-  m_Name: "\u041E\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u0435: (5)"
+  m_Name: Очарование: (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73334,7 +73334,7 @@ GameObject:
   - component: {fileID: 1355171164}
   - component: {fileID: 1355171163}
   m_Layer: 29
-  m_Name: "\u041B\u0430\u04342.png"
+  m_Name: Лад2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73421,7 +73421,7 @@ GameObject:
   - component: {fileID: 1357547407}
   - component: {fileID: 1357547408}
   m_Layer: 10
-  m_Name: "\u0418\u0433\u0440\u043E\u043A"
+  m_Name: Игрок
   m_TagString: "\u0418\u0433\u0440\u043E\u043A"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73476,7 +73476,7 @@ GameObject:
   - component: {fileID: 1358526945}
   - component: {fileID: 1358526944}
   m_Layer: 5
-  m_Name: "\u0421\u043C\u0435\u0440\u0442\u044C"
+  m_Name: Смерть
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73582,7 +73582,7 @@ GameObject:
   - component: {fileID: 1359415872}
   - component: {fileID: 1359415871}
   m_Layer: 0
-  m_Name: "\u041F\u0435\u0440\u0435\u0445\u043E\u0434\u043D\u0438\u043A"
+  m_Name: Переходник
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73711,7 +73711,7 @@ GameObject:
   - component: {fileID: 1361813689}
   - component: {fileID: 1361813688}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png"
+  m_Name: Фаланги.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74018,7 +74018,7 @@ GameObject:
   - component: {fileID: 1363124169}
   - component: {fileID: 1363124168}
   m_Layer: 5
-  m_Name: "\u0420\u044B\u0431\u0430"
+  m_Name: Рыба
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74204,7 +74204,7 @@ GameObject:
   - component: {fileID: 1363846877}
   - component: {fileID: 1363846876}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74284,7 +74284,7 @@ GameObject:
   - component: {fileID: 1364942496}
   - component: {fileID: 1364942495}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74360,7 +74360,7 @@ GameObject:
   - component: {fileID: 1365471744}
   - component: {fileID: 1365471743}
   m_Layer: 0
-  m_Name: "\u0421\u0443\u0440\u0441\u0417\u0432\u0443\u043A\u0430"
+  m_Name: СурсЗвука
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75083,7 +75083,7 @@ GameObject:
   - component: {fileID: 1386231002}
   - component: {fileID: 1386231001}
   m_Layer: 10
-  m_Name: "\u0443\u0440\u043E\u043D"
+  m_Name: урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75203,7 +75203,7 @@ GameObject:
   - component: {fileID: 1390306897}
   - component: {fileID: 1390306896}
   m_Layer: 5
-  m_Name: "\u0412\u044B\u043A\u0438\u043D\u0443\u0442\u044C"
+  m_Name: Выкинуть
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75518,7 +75518,7 @@ GameObject:
   - component: {fileID: 1392362856}
   - component: {fileID: 1392362855}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75595,7 +75595,7 @@ GameObject:
   - component: {fileID: 1394991122}
   - component: {fileID: 1394991125}
   m_Layer: 5
-  m_Name: "\u042F\u0437\u044B\u043A"
+  m_Name: Язык
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75892,7 +75892,7 @@ GameObject:
   - component: {fileID: 1402247981}
   - component: {fileID: 1402247980}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png.001"
+  m_Name: онь.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75978,7 +75978,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1402367358}
   m_Layer: 5
-  m_Name: "\u0413\u0440\u0430\u0444"
+  m_Name: Граф
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76020,7 +76020,7 @@ GameObject:
   - component: {fileID: 1403203545}
   - component: {fileID: 1403203548}
   m_Layer: 5
-  m_Name: "\u0420\u044B\u0431\u0430"
+  m_Name: Рыба
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76213,7 +76213,7 @@ GameObject:
   - component: {fileID: 1406037807}
   - component: {fileID: 1406037810}
   m_Layer: 5
-  m_Name: "\u0414\u0432\u0438\u0433\u0430\u0439\u0441\u044F!"
+  m_Name: Двигайся!
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76384,7 +76384,7 @@ GameObject:
   - component: {fileID: 1407386971}
   - component: {fileID: 1407386970}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76544,7 +76544,7 @@ GameObject:
   - component: {fileID: 1412184625}
   - component: {fileID: 1412184624}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76629,7 +76629,7 @@ GameObject:
   - component: {fileID: 1412931744}
   - component: {fileID: 1412931743}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77122,7 +77122,7 @@ GameObject:
   - component: {fileID: 1427702621}
   - component: {fileID: 1427702620}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77197,7 +77197,7 @@ GameObject:
   - component: {fileID: 1428009342}
   - component: {fileID: 1428009341}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77595,7 +77595,7 @@ GameObject:
   - component: {fileID: 1436014983}
   - component: {fileID: 1436014984}
   m_Layer: 5
-  m_Name: "\u0410\u0440\u0442\u0435\u0444\u0430\u043A\u0442"
+  m_Name: Артефакт
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78017,7 +78017,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1440542124}
   m_Layer: 0
-  m_Name: "\u0414\u0435\u0440\u0435\u0432\u044C\u044F"
+  m_Name: Деревья
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78050,7 +78050,7 @@ GameObject:
   - component: {fileID: 1441040041}
   - component: {fileID: 1441040040}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"
+  m_Name: Прочность
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78351,7 +78351,7 @@ GameObject:
   - component: {fileID: 1450701433}
   - component: {fileID: 1450701432}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B"
+  m_Name: Предметы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79403,7 +79403,7 @@ GameObject:
   - component: {fileID: 1460545737}
   - component: {fileID: 1460545738}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0433\u043E\u0434\u0430"
+  m_Name: Погода
   m_TagString: UISlider
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79514,7 +79514,7 @@ GameObject:
   - component: {fileID: 1465542150}
   - component: {fileID: 1465542149}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u044B\u0436\u043E\u043A"
+  m_Name: Прыжок
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79735,7 +79735,7 @@ GameObject:
   - component: {fileID: 1467797112}
   - component: {fileID: 1467797111}
   m_Layer: 5
-  m_Name: "\u0423\u043F\u0440"
+  m_Name: Упр
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79948,7 +79948,7 @@ GameObject:
   - component: {fileID: 1473723026}
   - component: {fileID: 1473723025}
   m_Layer: 5
-  m_Name: "\u041C\u043E\u043D\u0435\u0442\u0430"
+  m_Name: Монета
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80145,7 +80145,7 @@ GameObject:
   - component: {fileID: 1475393946}
   - component: {fileID: 1475393945}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80493,7 +80493,7 @@ GameObject:
   - component: {fileID: 1488917954}
   - component: {fileID: 1488917955}
   m_Layer: 5
-  m_Name: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"
+  m_Name: Русский
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81161,7 +81161,7 @@ GameObject:
   - component: {fileID: 1492495334}
   - component: {fileID: 1492495333}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0437\u0430\u0434 (1)"
+  m_Name: Назад (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81236,7 +81236,7 @@ GameObject:
   - component: {fileID: 1493481724}
   - component: {fileID: 1493481723}
   m_Layer: 5
-  m_Name: "\u041E\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u0435: (2)"
+  m_Name: Очарование: (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81370,7 +81370,7 @@ GameObject:
   - component: {fileID: 1493576067}
   - component: {fileID: 1493576066}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0437\u0430\u0434"
+  m_Name: Назад
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82174,7 +82174,7 @@ GameObject:
   - component: {fileID: 1528760513}
   - component: {fileID: 1528760515}
   m_Layer: 5
-  m_Name: "\u041C\u0435\u043D\u044E"
+  m_Name: Меню
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82279,7 +82279,7 @@ GameObject:
   - component: {fileID: 1531110934}
   - component: {fileID: 1531110933}
   m_Layer: 5
-  m_Name: "\u0412\u0437\u044F\u0442\u044C \u043F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Взять предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82415,7 +82415,7 @@ GameObject:
   - component: {fileID: 1532115245}
   - component: {fileID: 1532115244}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83345,7 +83345,7 @@ GameObject:
   - component: {fileID: 1545704585}
   - component: {fileID: 1545704584}
   m_Layer: 0
-  m_Name: "\u0410\u0434\u0430\u043F\u0442\u0435\u0440"
+  m_Name: Адаптер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83464,7 +83464,7 @@ GameObject:
   - component: {fileID: 1546268887}
   - component: {fileID: 1546268888}
   m_Layer: 0
-  m_Name: "\u041B\u0435\u0432\u0430\u044F"
+  m_Name: Левая
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83604,7 +83604,7 @@ GameObject:
   - component: {fileID: 1561471081}
   - component: {fileID: 1561471080}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83682,7 +83682,7 @@ GameObject:
   - component: {fileID: 1561917735}
   - component: {fileID: 8800000000000001032}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0422\u0435\u043A\u0441\u0442_\u041C\u0443\u043B\u044C\u0442\u0438\u041A\u0440\u044E\u043A"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84144,7 +84144,7 @@ GameObject:
   - component: {fileID: 1562903830}
   - component: {fileID: 1562903832}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0441"
+  m_Name: Вес
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84327,7 +84327,7 @@ GameObject:
   - component: {fileID: 1563543056}
   - component: {fileID: 1563543055}
   m_Layer: 5
-  m_Name: "\u041E\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u0435: (3)"
+  m_Name: Очарование: (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84664,7 +84664,7 @@ GameObject:
   - component: {fileID: 1566364958}
   - component: {fileID: 1566364957}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84739,7 +84739,7 @@ GameObject:
   - component: {fileID: 1567943555}
   - component: {fileID: 1567943554}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84814,7 +84814,7 @@ GameObject:
   - component: {fileID: 1569541482}
   - component: {fileID: 1569541481}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84950,7 +84950,7 @@ GameObject:
   - component: {fileID: 1570980063}
   - component: {fileID: 1570980062}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85123,7 +85123,7 @@ GameObject:
   - component: {fileID: 1573695425}
   - component: {fileID: 1573695424}
   m_Layer: 5
-  m_Name: "\u0414\u043E\u0441\u0442\u0438\u0436\u0435\u043D\u0438\u044F"
+  m_Name: Достижения
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85748,7 +85748,7 @@ GameObject:
   - component: {fileID: 1584858726}
   - component: {fileID: 1584858725}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png"
+  m_Name: Пальцы2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85896,7 +85896,7 @@ GameObject:
   - component: {fileID: 1586484683}
   - component: {fileID: 1586484684}
   m_Layer: 5
-  m_Name: "\u041C\u0443\u0437"
+  m_Name: Муз
   m_TagString: MusicSlider
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86462,7 +86462,7 @@ GameObject:
   - component: {fileID: 1592329700}
   - component: {fileID: 1592329699}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png"
+  m_Name: онь.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86767,7 +86767,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1596331222}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u0440\u043E\u0431\u043A\u0430\u0418"
+  m_Name: КоробкаИ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86884,7 +86884,7 @@ GameObject:
   - component: {fileID: 1597938586}
   - component: {fileID: 1597938585}
   m_Layer: 5
-  m_Name: "\u0412\u043B\u0435\u0432\u043E"
+  m_Name: Влево
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86959,7 +86959,7 @@ GameObject:
   - component: {fileID: 1598527034}
   - component: {fileID: 1598527035}
   m_Layer: 5
-  m_Name: "\u0421\u043B\u043E\u0432\u0430"
+  m_Name: Слова
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87109,7 +87109,7 @@ GameObject:
   - component: {fileID: 1606383997}
   - component: {fileID: 1606383996}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png"
+  m_Name: Лад2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87197,7 +87197,7 @@ GameObject:
   - component: {fileID: 1609518798}
   - component: {fileID: 1609518797}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87276,7 +87276,7 @@ GameObject:
   - component: {fileID: 1613575968}
   - component: {fileID: 1613575969}
   m_Layer: 0
-  m_Name: "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"
+  m_Name: Управление
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87531,7 +87531,7 @@ GameObject:
   - component: {fileID: 1623887600}
   - component: {fileID: 1623887601}
   m_Layer: 0
-  m_Name: "\u0420\u0443\u043A\u0438\u041A\u0440\u044E\u043A\u0438"
+  m_Name: РукиКрюки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87753,7 +87753,7 @@ GameObject:
   - component: {fileID: 1626829692}
   - component: {fileID: 1626829693}
   m_Layer: 5
-  m_Name: "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C 2"
+  m_Name: Инвентарь 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88234,7 +88234,7 @@ GameObject:
   - component: {fileID: 1643577442}
   - component: {fileID: 1643577441}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Название
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88457,7 +88457,7 @@ GameObject:
   - component: {fileID: 1655183407}
   - component: {fileID: 1655183406}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88614,7 +88614,7 @@ GameObject:
   - component: {fileID: 1656160839}
   - component: {fileID: 1656160838}
   m_Layer: 5
-  m_Name: "\u041E\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u0435:"
+  m_Name: Очарование:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88749,7 +88749,7 @@ GameObject:
   - component: {fileID: 1657017882}
   - component: {fileID: 1657017881}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u0440\u043E\u0433\u043E"
+  m_Name: Дорого
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88903,7 +88903,7 @@ GameObject:
   - component: {fileID: 1657989615}
   - component: {fileID: 1657989614}
   m_Layer: 5
-  m_Name: "\u042E\u0430\u0439"
+  m_Name: Юай
   m_TagString: UISlider
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89395,7 +89395,7 @@ GameObject:
   - component: {fileID: 1673754069}
   - component: {fileID: 1673754068}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89653,7 +89653,7 @@ GameObject:
   - component: {fileID: 1678430504}
   - component: {fileID: 8800000000000001023}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u041F\u0440\u043E\u0446\u0435\u043D\u0442_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89787,7 +89787,7 @@ GameObject:
   - component: {fileID: 1681865091}
   - component: {fileID: 1681865090}
   m_Layer: 5
-  m_Name: "\u041F\u041C (1)"
+  m_Name: ПМ (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90077,7 +90077,7 @@ GameObject:
   - component: {fileID: 1683670183}
   - component: {fileID: 1683670184}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442\u044B"
+  m_Name: Предметы
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90249,7 +90249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1687624560}
   m_Layer: 0
-  m_Name: "\u041E\u0431\u044A\u0435\u043A\u0442\u044B"
+  m_Name: Объекты
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90479,7 +90479,7 @@ GameObject:
   - component: {fileID: 1695974999}
   - component: {fileID: 1695974998}
   m_Layer: 29
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png"
+  m_Name: Большой палец.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90644,7 +90644,7 @@ GameObject:
   - component: {fileID: 1697645538}
   - component: {fileID: 1697645539}
   m_Layer: 0
-  m_Name: "\u041F\u0443\u043B\u044C\u0441"
+  m_Name: Пульс
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90706,7 +90706,7 @@ GameObject:
   - component: {fileID: 1698908674}
   - component: {fileID: 1698908677}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90839,7 +90839,7 @@ GameObject:
   - component: {fileID: 1699335119}
   - component: {fileID: 1699335118}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90985,7 +90985,7 @@ GameObject:
   - component: {fileID: 1702779964}
   - component: {fileID: 1702779963}
   m_Layer: 10
-  m_Name: "\u0417\u0435\u043B\u0435\u043D\u044B\u0439"
+  m_Name: Зеленый
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91112,7 +91112,7 @@ GameObject:
   - component: {fileID: 1706830479}
   - component: {fileID: 1706830478}
   m_Layer: 5
-  m_Name: "\u0421\u043B\u043E\u0432\u0430"
+  m_Name: Слова
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91625,7 +91625,7 @@ GameObject:
   - component: {fileID: 1720814870}
   - component: {fileID: 1720814869}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png"
+  m_Name: Фаланги.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92073,7 +92073,7 @@ GameObject:
   - component: {fileID: 1741368335}
   - component: {fileID: 8800000000000001026}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0422\u0435\u043A\u0441\u0442_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92622,7 +92622,7 @@ GameObject:
   - component: {fileID: 1742156577}
   - component: {fileID: 1742156576}
   m_Layer: 5
-  m_Name: "\u0413\u0440"
+  m_Name: Гр
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93018,7 +93018,7 @@ GameObject:
   - component: {fileID: 1745577619}
   - component: {fileID: 1745577620}
   m_Layer: 5
-  m_Name: "\u041E\u0431\u0449\u0438\u0439\u0421\u043B\u0430\u0439\u0434"
+  m_Name: ОбщийСлайд
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93130,7 +93130,7 @@ GameObject:
   - component: {fileID: 1746299460}
   - component: {fileID: 1746299461}
   m_Layer: 0
-  m_Name: "\u041F\u0440\u043E\u0433\u043B\u043E\u0442\u0438\u043B"
+  m_Name: Проглотил
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93177,7 +93177,7 @@ GameObject:
   - component: {fileID: 1752129041}
   - component: {fileID: 1752129043}
   m_Layer: 5
-  m_Name: "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"
+  m_Name: Управление
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93394,7 +93394,7 @@ GameObject:
   - component: {fileID: 1753518154}
   - component: {fileID: 1753518153}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Название
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93663,7 +93663,7 @@ GameObject:
   - component: {fileID: 1766596430}
   - component: {fileID: 1766596433}
   m_Layer: 5
-  m_Name: "\u0417\u0434\u043E\u0440\u043E\u0432\u044C\u0435"
+  m_Name: Здоровье
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93749,7 +93749,7 @@ GameObject:
   - component: {fileID: 1766995034}
   - component: {fileID: 1766995035}
   m_Layer: 0
-  m_Name: "\u041E\u0442\u043A\u0443\u0441\u0438\u043B"
+  m_Name: Откусил
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93795,7 +93795,7 @@ GameObject:
   - component: {fileID: 1769318672}
   - component: {fileID: 1769318671}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93871,7 +93871,7 @@ GameObject:
   - component: {fileID: 1770803527}
   - component: {fileID: 1770803526}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Подобрать предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94011,7 +94011,7 @@ GameObject:
   - component: {fileID: 1773199437}
   - component: {fileID: 1773199436}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94250,7 +94250,7 @@ GameObject:
   - component: {fileID: 1778073416}
   - component: {fileID: 1778073415}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94394,7 +94394,7 @@ GameObject:
   - component: {fileID: 1783059147}
   - component: {fileID: 1783059146}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png.001"
+  m_Name: Пальцы2.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94482,7 +94482,7 @@ GameObject:
   - component: {fileID: 1783181545}
   - component: {fileID: 1783181544}
   m_Layer: 5
-  m_Name: "\u0423\u0440\u043E\u043D"
+  m_Name: Урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94559,7 +94559,7 @@ GameObject:
   - component: {fileID: 1786754437}
   - component: {fileID: 1786754438}
   m_Layer: 0
-  m_Name: "\u0421\u0442\u0430\u043C\u0438\u043D\u044B"
+  m_Name: Стамины
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94883,7 +94883,7 @@ GameObject:
   - component: {fileID: 1793207677}
   - component: {fileID: 1793207678}
   m_Layer: 0
-  m_Name: "\u042F\u0437\u044B\u043A"
+  m_Name: Язык
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94933,7 +94933,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1793719250}
   m_Layer: 0
-  m_Name: "\u0413\u0440"
+  m_Name: Гр
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94971,7 +94971,7 @@ GameObject:
   - component: {fileID: 1794282665}
   - component: {fileID: 1794282664}
   m_Layer: 5
-  m_Name: "\u043D\u0430\u0448\u0430 \u0446\u0435\u043D\u0430"
+  m_Name: наша цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95208,7 +95208,7 @@ GameObject:
   - component: {fileID: 1799847141}
   - component: {fileID: 1799847140}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95796,7 +95796,7 @@ GameObject:
   - component: {fileID: 1819718947}
   - component: {fileID: 8800000000000001005}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u041F\u0440\u043E\u0446\u0435\u043D\u0442_\u0428\u0430\u0440\u043C"
+  m_Name: Value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95930,7 +95930,7 @@ GameObject:
   - component: {fileID: 1821244957}
   - component: {fileID: 1821244956}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96140,7 +96140,7 @@ GameObject:
   - component: {fileID: 1828872890}
   - component: {fileID: 1828872889}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96220,7 +96220,7 @@ GameObject:
   - component: {fileID: 1831155683}
   - component: {fileID: 1831155682}
   m_Layer: 5
-  m_Name: "\u041B\u041C"
+  m_Name: ЛМ
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96295,7 +96295,7 @@ GameObject:
   - component: {fileID: 1837654991}
   - component: {fileID: 1837654990}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96476,7 +96476,7 @@ GameObject:
   - component: {fileID: 1844800504}
   - component: {fileID: 1844800503}
   m_Layer: 5
-  m_Name: "\u041E\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u0435: (1)"
+  m_Name: Очарование: (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96610,7 +96610,7 @@ GameObject:
   - component: {fileID: 1846641016}
   - component: {fileID: 1846641015}
   m_Layer: 5
-  m_Name: "\u0422\u0438\u043F"
+  m_Name: Тип
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96743,7 +96743,7 @@ GameObject:
   - component: {fileID: 1849930420}
   - component: {fileID: 1849930421}
   m_Layer: 0
-  m_Name: "\u0417\u0430\u0433\u0440\u0443\u0437\u0447\u0438\u043A"
+  m_Name: Загрузчик
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96789,7 +96789,7 @@ GameObject:
   - component: {fileID: 1852443763}
   - component: {fileID: 1852443762}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (3)"
+  m_Name: Рамка (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96952,7 +96952,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1856898215}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u0437\u0430"
+  m_Name: База
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -97568,7 +97568,7 @@ GameObject:
   - component: {fileID: 1872968905}
   - component: {fileID: 1872968906}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430"
+  m_Name: Крыша
   m_TagString: "\u041A\u0440\u044B\u0448\u0430"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -97860,7 +97860,7 @@ GameObject:
   - component: {fileID: 1876703137}
   - component: {fileID: 1876703138}
   m_Layer: 0
-  m_Name: "\u041E\u0442\u043A\u0440\u044B\u043B\u0441\u044F\u0417\u0430\u043D\u0430\u0432\u0435\u0441"
+  m_Name: ОткрылсяЗанавес
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -97907,7 +97907,7 @@ GameObject:
   - component: {fileID: 1877240147}
   - component: {fileID: 1877240146}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"
+  m_Name: Прочность
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98076,7 +98076,7 @@ GameObject:
   - component: {fileID: 1884131982}
   - component: {fileID: 1884131981}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png"
+  m_Name: онь.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98613,7 +98613,7 @@ GameObject:
   - component: {fileID: 1891791409}
   - component: {fileID: 1891791408}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -99109,7 +99109,7 @@ GameObject:
   - component: {fileID: 1902276367}
   - component: {fileID: 1902276368}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u0440"
+  m_Name: Контейнер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -99176,7 +99176,7 @@ GameObject:
   - component: {fileID: 1903373116}
   - component: {fileID: 1903373115}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -99364,7 +99364,7 @@ GameObject:
   - component: {fileID: 1908738709}
   - component: {fileID: 1908738708}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u0437\u0430"
+  m_Name: База
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -99591,7 +99591,7 @@ GameObject:
   - component: {fileID: 1910036366}
   - component: {fileID: 1910036365}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430"
+  m_Name: Подсказка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -99918,7 +99918,7 @@ GameObject:
   - component: {fileID: 1913647515}
   - component: {fileID: 1913647514}
   m_Layer: 5
-  m_Name: "\u041A\u043B\u0430\u0432\u0438\u0448\u0430"
+  m_Name: Клавиша
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -100140,7 +100140,7 @@ GameObject:
   - component: {fileID: 1914379072}
   - component: {fileID: 1914379071}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u0442\u0435\u0442\u044C \u043F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Вертеть предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -100372,7 +100372,7 @@ GameObject:
   - component: {fileID: 1916756978}
   - component: {fileID: 1916756977}
   m_Layer: 5
-  m_Name: "\u043D\u0430\u0437\u0430\u0434"
+  m_Name: назад
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101001,7 +101001,7 @@ GameObject:
   - component: {fileID: 1933150638}
   - component: {fileID: 1933150637}
   m_Layer: 5
-  m_Name: "\u0412\u0438\u0434"
+  m_Name: Вид
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101081,7 +101081,7 @@ GameObject:
   - component: {fileID: 1933382722}
   - component: {fileID: 1933382723}
   m_Layer: 5
-  m_Name: "\u0413\u0440\u0430\u0444\u0438\u043A\u0430"
+  m_Name: Графика
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101251,7 +101251,7 @@ GameObject:
   - component: {fileID: 1936405359}
   - component: {fileID: 1936405358}
   m_Layer: 0
-  m_Name: "\u0421\u0443\u0440\u0441\u041C\u0443\u0437\u044B\u043A\u0438"
+  m_Name: СурсМузыки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101747,7 +101747,7 @@ GameObject:
   - component: {fileID: 1957477865}
   - component: {fileID: 1957477864}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png"
+  m_Name: Пальцы2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101915,7 +101915,7 @@ GameObject:
   - component: {fileID: 1960975495}
   - component: {fileID: 1960975494}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (4)"
+  m_Name: Рамка (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101991,7 +101991,7 @@ GameObject:
   - component: {fileID: 1964504930}
   - component: {fileID: 1964504933}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442"
+  m_Name: Предмет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102536,7 +102536,7 @@ GameObject:
   - component: {fileID: 1980864429}
   - component: {fileID: 1980864428}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102692,7 +102692,7 @@ GameObject:
   - component: {fileID: 1981935988}
   - component: {fileID: 1981935987}
   m_Layer: 5
-  m_Name: "\u0412\u044B\u0439\u0442\u0438"
+  m_Name: Выйти
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102895,7 +102895,7 @@ GameObject:
   - component: {fileID: 1982841418}
   - component: {fileID: 1982841421}
   m_Layer: 5
-  m_Name: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
+  m_Name: Описание
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103097,7 +103097,7 @@ GameObject:
   - component: {fileID: 1987869233}
   - component: {fileID: 1987869232}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430 (1)"
+  m_Name: Рамка (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103172,7 +103172,7 @@ GameObject:
   - component: {fileID: 1988324061}
   - component: {fileID: 1988324060}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103544,7 +103544,7 @@ GameObject:
   - component: {fileID: 1999609169}
   - component: {fileID: 1999609168}
   m_Layer: 5
-  m_Name: "\u041F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"
+  m_Name: Прочность
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103923,7 +103923,7 @@ GameObject:
   - component: {fileID: 2011441275}
   - component: {fileID: 2011441278}
   m_Layer: 0
-  m_Name: "\u041C\u0430\u0433\u0430\u0437\u0438\u043D"
+  m_Name: Магазин
   m_TagString: "\u041B\u0443\u0447"
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -104537,7 +104537,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2024977570}
   m_Layer: 5
-  m_Name: "\u0422\u0430\u0441\u043A\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  m_Name: ТаскСтрелок
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105147,7 +105147,7 @@ GameObject:
   - component: {fileID: 2050297328}
   - component: {fileID: 2050297327}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png.001"
+  m_Name: Большой палец.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105321,7 +105321,7 @@ GameObject:
   - component: {fileID: 2051657316}
   - component: {fileID: 2051657315}
   m_Layer: 5
-  m_Name: "\u0423\u0440\u043E\u043D"
+  m_Name: Урон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105651,7 +105651,7 @@ GameObject:
   - component: {fileID: 2054177933}
   - component: {fileID: 2054177934}
   m_Layer: 5
-  m_Name: "\u0417\u0432\u0443\u043A"
+  m_Name: Звук
   m_TagString: SFXSlider
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105867,7 +105867,7 @@ GameObject:
   - component: {fileID: 2055308626}
   - component: {fileID: 2055308625}
   m_Layer: 5
-  m_Name: "\u0424\u043E\u043D"
+  m_Name: Фон
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -106331,7 +106331,7 @@ GameObject:
   - component: {fileID: 2063306011}
   - component: {fileID: 2063306012}
   m_Layer: 0
-  m_Name: "\u0411\u0443\u0440\u0447\u0438\u0442\u0416\u0438\u0432\u043E\u0442"
+  m_Name: БурчитЖивот
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -106888,7 +106888,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2079978883}
   m_Layer: 0
-  m_Name: "\u041F\u0440\u0430\u0432\u0430\u044F"
+  m_Name: Правая
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -106926,7 +106926,7 @@ GameObject:
   - component: {fileID: 2084111092}
   - component: {fileID: 2084111091}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -106999,7 +106999,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2085142493}
   m_Layer: 0
-  m_Name: "\u041F\u0440\u0430\u0432\u0430\u044F"
+  m_Name: Правая
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107037,7 +107037,7 @@ GameObject:
   - component: {fileID: 2085460928}
   - component: {fileID: 2085460927}
   m_Layer: 5
-  m_Name: "\u0426\u0435\u043D\u0430"
+  m_Name: Цена
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107181,7 +107181,7 @@ GameObject:
   - component: {fileID: 2088617729}
   - component: {fileID: 2088617728}
   m_Layer: 5
-  m_Name: "\u0412\u0438\u0434"
+  m_Name: Вид
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107258,7 +107258,7 @@ GameObject:
   - component: {fileID: 2088791500}
   - component: {fileID: 2088791499}
   m_Layer: 5
-  m_Name: "\u0422\u043E\u0447\u043A\u0430\u0413\u0440\u0430\u0444\u0438\u043A\u0430(Clone)"
+  m_Name: ТочкаГрафика(Clone)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107331,7 +107331,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2090619860}
   m_Layer: 29
-  m_Name: "\u041C\u0435\u0441\u0442\u043E"
+  m_Name: Место
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107581,7 +107581,7 @@ GameObject:
   - component: {fileID: 2097264023}
   - component: {fileID: 2097264025}
   m_Layer: 5
-  m_Name: "\u042F\u0437\u044B\u043A"
+  m_Name: Язык
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -108063,7 +108063,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2107592612}
   m_Layer: 10
-  m_Name: "\u0414\u0443\u0431\u0438\u043D\u043A\u0430"
+  m_Name: Дубинка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -108174,7 +108174,7 @@ GameObject:
   - component: {fileID: 2110045496}
   - component: {fileID: 2110045495}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -108572,7 +108572,7 @@ GameObject:
   - component: {fileID: 2120882860}
   - component: {fileID: 2120882861}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u04404"
+  m_Name: Контейнер4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -108738,7 +108738,7 @@ GameObject:
   - component: {fileID: 2124693205}
   - component: {fileID: 2124693204}
   m_Layer: 5
-  m_Name: "\u0411\u0435\u0433"
+  m_Name: Бег
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109122,7 +109122,7 @@ GameObject:
   - component: {fileID: 2142473713}
   - component: {fileID: 2142473712}
   m_Layer: 5
-  m_Name: "\u041E\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u0438\u0435: (4)"
+  m_Name: Очарование: (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109257,7 +109257,7 @@ GameObject:
   - component: {fileID: 2143575394}
   - component: {fileID: 2143575396}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"
+  m_Name: Настройки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109425,7 +109425,7 @@ GameObject:
   - component: {fileID: 2748482272995668856}
   - component: {fileID: 6816870529322286701}
   m_Layer: 0
-  m_Name: "\u041F\u0435\u0440\u0435\u0434\u0414\u043E\u043C\u0430.png"
+  m_Name: ПередДома.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109443,7 +109443,7 @@ GameObject:
   - component: {fileID: 3864856351291520975}
   - component: {fileID: 1353630787166519347}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.003"
+  m_Name: Лампа.png.003
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109513,7 +109513,7 @@ GameObject:
   - component: {fileID: 1893590300750649899}
   - component: {fileID: 2652635653899660724}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u043C\u0421\u0442\u0435\u043D\u043A\u0438\u0417\u0430\u0434.png.001"
+  m_Name: ДомСтенкиЗад.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109585,7 +109585,7 @@ GameObject:
   - component: {fileID: 2074294900681261156}
   - component: {fileID: 5154764265179474834}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109646,7 +109646,7 @@ GameObject:
   - component: {fileID: 4202592124577343963}
   - component: {fileID: 1469463872622299930}
   m_Layer: 0
-  m_Name: "\u0441\u0442\u043E\u043B.png"
+  m_Name: стол.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109665,7 +109665,7 @@ GameObject:
   - component: {fileID: 563182162478796320}
   - component: {fileID: 1765375942326757283}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109683,7 +109683,7 @@ GameObject:
   - component: {fileID: 502653542137513669}
   - component: {fileID: 1979770434271899126}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png"
+  m_Name: Лампа.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110305,7 +110305,7 @@ GameObject:
   - component: {fileID: 2832507454888115519}
   - component: {fileID: 5634663772345892893}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.028"
+  m_Name: Лампа.png.028
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110408,7 +110408,7 @@ GameObject:
   - component: {fileID: 5795130269993874495}
   - component: {fileID: 5949226559945579265}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.025"
+  m_Name: Лампа.png.025
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110439,7 +110439,7 @@ GameObject:
   m_Component:
   - component: {fileID: 543450652612825049}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u043C\u0438\u043A4"
+  m_Name: Домик4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110542,7 +110542,7 @@ GameObject:
   - component: {fileID: 3338794047931688538}
   - component: {fileID: 1960619571682043446}
   m_Layer: 0
-  m_Name: "\u0441\u0442\u043E\u043B.png.002"
+  m_Name: стол.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110560,7 +110560,7 @@ GameObject:
   - component: {fileID: 8771188539775405875}
   - component: {fileID: 97297820379849708}
   m_Layer: 0
-  m_Name: "\u041F\u043E\u043B.png"
+  m_Name: Пол.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110734,7 +110734,7 @@ GameObject:
   - component: {fileID: 8259633770783875691}
   - component: {fileID: 2112686870181157620}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.033"
+  m_Name: Лампа.png.033
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110934,7 +110934,7 @@ GameObject:
   - component: {fileID: 3532877923768529395}
   - component: {fileID: 360616699412040139}
   m_Layer: 5
-  m_Name: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"
+  m_Name: Настройки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111080,7 +111080,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1866370103624398554}
   m_Layer: 0
-  m_Name: "\u0420\u0443\u043A\u0438"
+  m_Name: Руки
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111162,7 +111162,7 @@ GameObject:
   - component: {fileID: 9005849953397107975}
   - component: {fileID: 6062973496504396021}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.032"
+  m_Name: Лампа.png.032
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111180,7 +111180,7 @@ GameObject:
   - component: {fileID: 7617057432687164792}
   - component: {fileID: 4130538051158675613}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u043C\u0421\u0442\u0435\u043D\u043A\u0438\u0417\u0430\u0434.png"
+  m_Name: ДомСтенкиЗад.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111210,7 +111210,7 @@ GameObject:
   - component: {fileID: 7812377855461265627}
   - component: {fileID: 4630116573198004048}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.023"
+  m_Name: Лампа.png.023
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111439,7 +111439,7 @@ GameObject:
   - component: {fileID: 4094529761481143082}
   - component: {fileID: 1800422495206950811}
   m_Layer: 0
-  m_Name: "\u0414\u043E\u043C\u0421\u0442\u0435\u043D\u043A\u0438\u0417\u0430\u0434.png.002"
+  m_Name: ДомСтенкиЗад.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111478,7 +111478,7 @@ GameObject:
   - component: {fileID: 1040955837602646782}
   - component: {fileID: 1547992507706849841}
   m_Layer: 0
-  m_Name: "\u0422\u0430\u0431\u043B\u0438\u0447\u043A\u0430.png"
+  m_Name: Табличка.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111497,7 +111497,7 @@ GameObject:
   - component: {fileID: 1463988192116612979}
   - component: {fileID: 7805999396238911649}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u0440"
+  m_Name: Контейнер
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111558,7 +111558,7 @@ GameObject:
   - component: {fileID: 2838376662984854155}
   - component: {fileID: 5333797958247768137}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.021"
+  m_Name: Лампа.png.021
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111962,7 +111962,7 @@ GameObject:
   - component: {fileID: 2940760076951148110}
   - component: {fileID: 420930416781524259}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.024"
+  m_Name: Лампа.png.024
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111989,7 +111989,7 @@ GameObject:
   - component: {fileID: 4275034874082959266}
   - component: {fileID: 5594950738614902828}
   m_Layer: 5
-  m_Name: "\u0421\u043A\u0440\u043E\u043B\u0420\u0435\u043A\u0442"
+  m_Name: СкролРект
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112010,7 +112010,7 @@ GameObject:
   - component: {fileID: 4771088958814025022}
   - component: {fileID: 2093580796895889189}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112246,7 +112246,7 @@ GameObject:
   - component: {fileID: 8081636509829664419}
   - component: {fileID: 8081636509829664420}
   m_Layer: 5
-  m_Name: "\u0412\u044B\u0439\u0442\u0438"
+  m_Name: Выйти
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112323,7 +112323,7 @@ GameObject:
   - component: {fileID: 2725277887778255477}
   - component: {fileID: 5546457640951422740}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png.001"
+  m_Name: онь.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112341,7 +112341,7 @@ GameObject:
   - component: {fileID: 2118159536098162090}
   - component: {fileID: 9085768777225036764}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png.001"
+  m_Name: Большой палец.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112359,7 +112359,7 @@ GameObject:
   - component: {fileID: 5808543384593358134}
   - component: {fileID: 3546494582298237040}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.030"
+  m_Name: Лампа.png.030
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112498,7 +112498,7 @@ GameObject:
   - component: {fileID: 1015388245200924563}
   - component: {fileID: 5916459012151756915}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.011"
+  m_Name: Лампа.png.011
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112562,7 +112562,7 @@ GameObject:
   - component: {fileID: 5898316960960466948}
   - component: {fileID: 5806852648712669312}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u043B\u043A\u0430.png.004"
+  m_Name: Балка.png.004
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112580,7 +112580,7 @@ GameObject:
   - component: {fileID: 7274353845511935963}
   - component: {fileID: 2057382449774162217}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png"
+  m_Name: Фаланги.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112598,7 +112598,7 @@ GameObject:
   - component: {fileID: 6706656557233077547}
   - component: {fileID: 1297844504211584397}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.014"
+  m_Name: Лампа.png.014
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112708,7 +112708,7 @@ GameObject:
   - component: {fileID: 8845896926729553099}
   - component: {fileID: 2620881124604846460}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.022"
+  m_Name: Лампа.png.022
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112932,7 +112932,7 @@ GameObject:
   - component: {fileID: 6635323397222383453}
   - component: {fileID: 1720098995985970861}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u043B\u043A\u0430.png.002"
+  m_Name: Балка.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113124,7 +113124,7 @@ GameObject:
   - component: {fileID: 3124751807206429759}
   - component: {fileID: 7240738327892280609}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png.001"
+  m_Name: Пальцы2.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113325,7 +113325,7 @@ GameObject:
   - component: {fileID: 4997335182512667976}
   - component: {fileID: 4657987238771141440}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u043B\u043A\u0430.png.003"
+  m_Name: Балка.png.003
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113343,7 +113343,7 @@ GameObject:
   - component: {fileID: 6879078935237364274}
   - component: {fileID: 1412000184566790050}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113590,7 +113590,7 @@ GameObject:
   - component: {fileID: 5002493245900887516}
   - component: {fileID: 6800314206508892097}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png"
+  m_Name: Лад2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113661,7 +113661,7 @@ GameObject:
   - component: {fileID: 3128806220875922502}
   - component: {fileID: 8828336300050406349}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u043B\u043A\u0430.png.005"
+  m_Name: Балка.png.005
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113827,7 +113827,7 @@ GameObject:
   - component: {fileID: 6400257622542917095}
   - component: {fileID: 705891223541897621}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113845,7 +113845,7 @@ GameObject:
   - component: {fileID: 2493247134048329555}
   - component: {fileID: 882342540233091427}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.010"
+  m_Name: Лампа.png.010
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113863,7 +113863,7 @@ GameObject:
   - component: {fileID: 535561886327176319}
   - component: {fileID: 39848510824480348}
   m_Layer: 0
-  m_Name: "\u0412\u043D\u0443\u0442\u0440\u0438\u0421\u0442\u0435\u043D\u043A\u0438.png"
+  m_Name: ВнутриСтенки.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114055,7 +114055,7 @@ GameObject:
   - component: {fileID: 7667656923862163033}
   - component: {fileID: 4893419349205194663}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.018"
+  m_Name: Лампа.png.018
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114081,7 +114081,7 @@ GameObject:
   - component: {fileID: 4740692107793770160}
   - component: {fileID: 9079527243210167709}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.029"
+  m_Name: Лампа.png.029
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114114,7 +114114,7 @@ GameObject:
   - component: {fileID: 1678237608953109683}
   - component: {fileID: 5349740622555135067}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430\u041F\u0435\u0440\u0435\u0434.png.001"
+  m_Name: КрышаПеред.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114312,7 +114312,7 @@ GameObject:
   - component: {fileID: 6531463874012522337}
   - component: {fileID: 533851853146802074}
   m_Layer: 0
-  m_Name: "\u0441\u0442\u043E\u043B.png.001"
+  m_Name: стол.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114384,7 +114384,7 @@ GameObject:
   - component: {fileID: 3092028518989600927}
   - component: {fileID: 6648724949092942850}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.006"
+  m_Name: Лампа.png.006
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114449,7 +114449,7 @@ GameObject:
   - component: {fileID: 8615124594284579705}
   - component: {fileID: 8525159627536802454}
   m_Layer: 5
-  m_Name: "\u0420\u0435\u043A\u043E\u0440\u0434\u044B"
+  m_Name: Рекорды
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114681,7 +114681,7 @@ GameObject:
   - component: {fileID: 5442259313547019985}
   - component: {fileID: 5787932259798640791}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114700,7 +114700,7 @@ GameObject:
   - component: {fileID: 6060724278908693324}
   - component: {fileID: 2580585728190291800}
   m_Layer: 5
-  m_Name: "\u041C\u0435\u043D\u044E"
+  m_Name: Меню
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114791,7 +114791,7 @@ GameObject:
   - component: {fileID: 5463776912499609099}
   - component: {fileID: 2341254821073893258}
   m_Layer: 5
-  m_Name: "\u041A\u0440\u0430\u0439"
+  m_Name: Край
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114865,7 +114865,7 @@ GameObject:
   - component: {fileID: 578872577784255451}
   - component: {fileID: 2411632267354547588}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.027"
+  m_Name: Лампа.png.027
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114929,7 +114929,7 @@ GameObject:
   - component: {fileID: 4259702146589644800}
   - component: {fileID: 1222064143117184346}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430\u041F\u0435\u0440\u0435\u0434.png"
+  m_Name: КрышаПеред.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115024,7 +115024,7 @@ GameObject:
   - component: {fileID: 3222833458076877401}
   - component: {fileID: 618739859867320188}
   m_Layer: 0
-  m_Name: "\u0441\u0442\u043E\u043B.png.003"
+  m_Name: стол.png.003
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115062,7 +115062,7 @@ GameObject:
   - component: {fileID: 5956089789598438436}
   - component: {fileID: 7434175475642619954}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.013"
+  m_Name: Лампа.png.013
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115200,7 +115200,7 @@ GameObject:
   - component: {fileID: 3411141522211238109}
   - component: {fileID: 6061784963935681688}
   m_Layer: 0
-  m_Name: "\u041F\u043E\u043B\u043A\u0430.png.002"
+  m_Name: Полка.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115218,7 +115218,7 @@ GameObject:
   - component: {fileID: 4101715719872766066}
   - component: {fileID: 5022567322802810665}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115259,7 +115259,7 @@ GameObject:
   - component: {fileID: 5744059222010964703}
   - component: {fileID: 4701010901655210388}
   m_Layer: 0
-  m_Name: "\u041A\u043E\u0432\u0435\u0440.png"
+  m_Name: Ковер.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115293,7 +115293,7 @@ GameObject:
   - component: {fileID: 6566578490518711215}
   - component: {fileID: 1264156952053806353}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430\u041F\u0435\u0440\u0435\u0434\u0421\u0442\u0430\u0432\u043D\u0438.png"
+  m_Name: КрышаПередСтавни.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115579,7 +115579,7 @@ GameObject:
   - component: {fileID: 8961170627071577174}
   - component: {fileID: 613104811249926533}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.002"
+  m_Name: Лампа.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115745,7 +115745,7 @@ GameObject:
   - component: {fileID: 2019294039970683762}
   - component: {fileID: 1002882465538484633}
   m_Layer: 0
-  m_Name: "\u0420\u0443\u0447\u043A\u0430\u0414\u0432\u0435\u0440\u0438.png"
+  m_Name: РучкаДвери.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115763,7 +115763,7 @@ GameObject:
   - component: {fileID: 4379580652923379486}
   - component: {fileID: 4783791762457832559}
   m_Layer: 0
-  m_Name: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043F\u0430\u043B\u0435\u0446.png"
+  m_Name: Большой палец.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115975,7 +115975,7 @@ GameObject:
   - component: {fileID: 7095314286631482049}
   - component: {fileID: 3716816185737400330}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.005"
+  m_Name: Лампа.png.005
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115991,7 +115991,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4799703298961394599}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442"
+  m_Name: Контент
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116152,7 +116152,7 @@ GameObject:
   - component: {fileID: 5630987647971797077}
   - component: {fileID: 2236947974764673573}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u04342.png.001"
+  m_Name: Лад2.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116170,7 +116170,7 @@ GameObject:
   - component: {fileID: 118069440249165089}
   - component: {fileID: 5364577180440917151}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.012"
+  m_Name: Лампа.png.012
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116631,7 +116631,7 @@ GameObject:
   - component: {fileID: 3539043616678516457}
   - component: {fileID: 3910029843276756781}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.020"
+  m_Name: Лампа.png.020
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116684,7 +116684,7 @@ GameObject:
   - component: {fileID: 4041949796633241277}
   - component: {fileID: 2073939427865874257}
   m_Layer: 0
-  m_Name: "\u0420\u0443\u0447\u043A\u0430\u0414\u0432\u0435\u0440\u0438.png.001"
+  m_Name: РучкаДвери.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116725,7 +116725,7 @@ GameObject:
   - component: {fileID: 8716164191998473043}
   - component: {fileID: 7991620988664259983}
   m_Layer: 0
-  m_Name: "\u043E\u043D\u044C.png"
+  m_Name: онь.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116792,7 +116792,7 @@ GameObject:
   - component: {fileID: 5454873135847519356}
   - component: {fileID: 8665615500186929446}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.016"
+  m_Name: Лампа.png.016
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116923,7 +116923,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6279245678645304126}
   m_Layer: 5
-  m_Name: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442"
+  m_Name: Контент
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116984,7 +116984,7 @@ GameObject:
   - component: {fileID: 5804985259917506235}
   - component: {fileID: 1166276959277450918}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430\u041F\u0435\u0440\u0435\u0434\u0421\u0442\u0430\u0432\u043D\u0438.png.001"
+  m_Name: КрышаПередСтавни.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117136,7 +117136,7 @@ GameObject:
   - component: {fileID: 2131541481754965294}
   - component: {fileID: 6269271086046199451}
   m_Layer: 5
-  m_Name: "\u0420\u0430\u043C\u043A\u0430"
+  m_Name: Рамка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117182,7 +117182,7 @@ GameObject:
   - component: {fileID: 5717405016305486569}
   - component: {fileID: 5301314482185256867}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.019"
+  m_Name: Лампа.png.019
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117291,7 +117291,7 @@ GameObject:
   - component: {fileID: 551686409170469530}
   - component: {fileID: 4689592469962469189}
   m_Layer: 5
-  m_Name: "\u041A\u041E\u041D\u0422\u0415\u0419\u041D\u0415\u0420"
+  m_Name: КОНТЕЙНЕР
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117329,7 +117329,7 @@ GameObject:
   - component: {fileID: 689274998468710044}
   - component: {fileID: 2824530651373068398}
   m_Layer: 0
-  m_Name: "\u0428\u0438\u0444\u0435\u0440.png.001"
+  m_Name: Шифер.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117355,7 +117355,7 @@ GameObject:
   - component: {fileID: 9112815366936256282}
   - component: {fileID: 4007939795898257852}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u043B\u043A\u0430.png.001"
+  m_Name: Балка.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117373,7 +117373,7 @@ GameObject:
   - component: {fileID: 8818354422622617915}
   - component: {fileID: 3752718697385670799}
   m_Layer: 0
-  m_Name: "\u0424\u0430\u043B\u0430\u043D\u0433\u0438.png.001"
+  m_Name: Фаланги.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117391,7 +117391,7 @@ GameObject:
   - component: {fileID: 8928771161668358857}
   - component: {fileID: 8702745975419379383}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.004"
+  m_Name: Лампа.png.004
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117429,7 +117429,7 @@ GameObject:
   - component: {fileID: 5116530816748359750}
   - component: {fileID: 7667218292547875816}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.007"
+  m_Name: Лампа.png.007
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117521,7 +117521,7 @@ GameObject:
   - component: {fileID: 7439484261055030440}
   - component: {fileID: 1079250680170618466}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.031"
+  m_Name: Лампа.png.031
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117539,7 +117539,7 @@ GameObject:
   - component: {fileID: 8914439315486593747}
   - component: {fileID: 4312396161157307672}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.026"
+  m_Name: Лампа.png.026
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117557,7 +117557,7 @@ GameObject:
   - component: {fileID: 8856627923722017179}
   - component: {fileID: 5560765606842124756}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.017"
+  m_Name: Лампа.png.017
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117591,7 +117591,7 @@ GameObject:
   - component: {fileID: 879233604482673456}
   - component: {fileID: 3950517182628683623}
   m_Layer: 0
-  m_Name: "\u0428\u0438\u0444\u0435\u0440.png.002"
+  m_Name: Шифер.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117868,7 +117868,7 @@ GameObject:
   - component: {fileID: 3420249177639894865}
   - component: {fileID: 5184444237367865751}
   m_Layer: 0
-  m_Name: "\u0411\u0430\u043B\u043A\u0430.png.006"
+  m_Name: Балка.png.006
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118201,7 +118201,7 @@ GameObject:
   - component: {fileID: 1769870498792821325}
   - component: {fileID: 2631281311843704028}
   m_Layer: 5
-  m_Name: "\u0412\u0435\u0440\u043D\u0443\u0442\u0441\u044F"
+  m_Name: Вернутся
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118228,7 +118228,7 @@ GameObject:
   - component: {fileID: 5943602138148367265}
   - component: {fileID: 7938059170951079766}
   m_Layer: 0
-  m_Name: "\u041E\u0431\u0435\u0434.png"
+  m_Name: Обед.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118311,7 +118311,7 @@ GameObject:
   - component: {fileID: 6273764754613064080}
   - component: {fileID: 1308555664839211901}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.001"
+  m_Name: Лампа.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118377,7 +118377,7 @@ GameObject:
   - component: {fileID: 2717583111943897227}
   - component: {fileID: 808048021}
   m_Layer: 0
-  m_Name: "\u0417\u0430\u043D\u0430\u0432\u0435\u0441.png"
+  m_Name: Занавес.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118527,7 +118527,7 @@ GameObject:
   - component: {fileID: 8148799961908114097}
   - component: {fileID: 2242750385398717129}
   m_Layer: 0
-  m_Name: "\u041F\u043E\u043B\u043A\u0430.png.001"
+  m_Name: Полка.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118633,7 +118633,7 @@ GameObject:
   - component: {fileID: 8761802740011141504}
   - component: {fileID: 8272478851251322448}
   m_Layer: 0
-  m_Name: "\u0412\u043D\u0443\u0442\u0440\u0438\u0421\u0442\u0435\u043D\u043A\u0438.png.001"
+  m_Name: ВнутриСтенки.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118651,7 +118651,7 @@ GameObject:
   - component: {fileID: 5906386338983814348}
   - component: {fileID: 6198003510779028776}
   m_Layer: 0
-  m_Name: "\u041F\u0430\u043B\u044C\u0446\u044B2.png"
+  m_Name: Пальцы2.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118699,7 +118699,7 @@ GameObject:
   - component: {fileID: 1343563006065563298}
   - component: {fileID: 7975572156692080341}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430\u041F\u0435\u0440\u0435\u0434\u0411\u0430\u043B\u043A\u0430.png.001"
+  m_Name: КрышаПередБалка.png.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118717,7 +118717,7 @@ GameObject:
   - component: {fileID: 1076546320881848209}
   - component: {fileID: 6589188768868041315}
   m_Layer: 5
-  m_Name: "\u0417\u0430\u0442\u0435\u043C\u043D\u0435\u043D\u0438\u0435"
+  m_Name: Затемнение
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118781,7 +118781,7 @@ GameObject:
   - component: {fileID: 2241163579138797967}
   - component: {fileID: 7499030978050810471}
   m_Layer: 5
-  m_Name: "\u0421\u0435\u043A\u0440\u0435\u0442"
+  m_Name: Секрет
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119015,7 +119015,7 @@ GameObject:
   - component: {fileID: 7760790229815787555}
   - component: {fileID: 7645827013786246917}
   m_Layer: 5
-  m_Name: "\u041F\u043E\u043B\u0435"
+  m_Name: Поле
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119041,7 +119041,7 @@ GameObject:
   - component: {fileID: 8739596987987411180}
   - component: {fileID: 2735900090293351303}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.008"
+  m_Name: Лампа.png.008
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119074,7 +119074,7 @@ GameObject:
   - component: {fileID: 8800000000000000001}
   - component: {fileID: 8800000000000000002}
   m_Layer: 5
-  m_Name: "UI_\u041A\u043E\u043D\u0442\u0435\u0439\u043D\u0435\u0440\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0439"
+  m_Name: Категории
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119143,7 +119143,7 @@ GameObject:
   - component: {fileID: 8800000000000000007}
   - component: {fileID: 8800000000000000008}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436"
+  m_Name: Персонаж
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119266,7 +119266,7 @@ GameObject:
   - component: {fileID: 8800000000000000010}
   - component: {fileID: 8800000000000000011}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A"
+  m_Name: Header
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119325,7 +119325,7 @@ GameObject:
   - component: {fileID: 8800000000000000014}
   - component: {fileID: 8800000000000000015}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0418\u043A\u043E\u043D\u043A\u0430\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119401,7 +119401,7 @@ GameObject:
   - component: {fileID: 8800000000000000018}
   - component: {fileID: 8800000000000000019}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0421\u0438\u043C\u0432\u043E\u043B\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438"
+  m_Name: Marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119536,7 +119536,7 @@ GameObject:
   - component: {fileID: 8800000000000000023}
   - component: {fileID: 8800000000000000024}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119687,7 +119687,7 @@ GameObject:
   - component: {fileID: 8800000000000000028}
   - component: {fileID: 8800000000000000029}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0420\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C"
+  m_Name: Divider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119784,7 +119784,7 @@ GameObject:
   - component: {fileID: 8800000000000000034}
   - component: {fileID: 8800000000000000035}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430"
+  m_Name: Рыба
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119907,7 +119907,7 @@ GameObject:
   - component: {fileID: 8800000000000000037}
   - component: {fileID: 8800000000000000038}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A"
+  m_Name: Header
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119966,7 +119966,7 @@ GameObject:
   - component: {fileID: 8800000000000000041}
   - component: {fileID: 8800000000000000042}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u0418\u043A\u043E\u043D\u043A\u0430\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120042,7 +120042,7 @@ GameObject:
   - component: {fileID: 8800000000000000045}
   - component: {fileID: 8800000000000000046}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u0421\u0438\u043C\u0432\u043E\u043B"
+  m_Name: Marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120177,7 +120177,7 @@ GameObject:
   - component: {fileID: 8800000000000000050}
   - component: {fileID: 8800000000000000051}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120328,7 +120328,7 @@ GameObject:
   - component: {fileID: 8800000000000000055}
   - component: {fileID: 8800000000000000056}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u0420\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C"
+  m_Name: Divider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120425,7 +120425,7 @@ GameObject:
   - component: {fileID: 8800000000000000061}
   - component: {fileID: 8800000000000000062}
   m_Layer: 5
-  m_Name: "03_\u0423\u0434\u043E\u0447\u043A\u0430_\u0421\u043D\u0430\u0441\u0442\u0438"
+  m_Name: Удочка
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120548,7 +120548,7 @@ GameObject:
   - component: {fileID: 8800000000000000064}
   - component: {fileID: 8800000000000000065}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A"
+  m_Name: Header
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120607,7 +120607,7 @@ GameObject:
   - component: {fileID: 8800000000000000068}
   - component: {fileID: 8800000000000000069}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0418\u043A\u043E\u043D\u043A\u0430\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120683,7 +120683,7 @@ GameObject:
   - component: {fileID: 8800000000000000072}
   - component: {fileID: 8800000000000000073}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0421\u0438\u043C\u0432\u043E\u043B"
+  m_Name: Marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120818,7 +120818,7 @@ GameObject:
   - component: {fileID: 8800000000000000077}
   - component: {fileID: 8800000000000000078}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120970,7 +120970,7 @@ GameObject:
   - component: {fileID: 8800000000000000082}
   - component: {fileID: 8800000000000000083}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0420\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C"
+  m_Name: Divider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121067,7 +121067,7 @@ GameObject:
   - component: {fileID: 8800000000000000088}
   - component: {fileID: 8800000000000000089}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F"
+  m_Name: Локация
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121190,7 +121190,7 @@ GameObject:
   - component: {fileID: 8800000000000000091}
   - component: {fileID: 8800000000000000092}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A"
+  m_Name: Header
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121249,7 +121249,7 @@ GameObject:
   - component: {fileID: 8800000000000000095}
   - component: {fileID: 8800000000000000096}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0418\u043A\u043E\u043D\u043A\u0430\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121325,7 +121325,7 @@ GameObject:
   - component: {fileID: 8800000000000000099}
   - component: {fileID: 8800000000000000100}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0421\u0438\u043C\u0432\u043E\u043B"
+  m_Name: Marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121460,7 +121460,7 @@ GameObject:
   - component: {fileID: 8800000000000000104}
   - component: {fileID: 8800000000000000105}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435"
+  m_Name: Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121611,7 +121611,7 @@ GameObject:
   - component: {fileID: 8800000000000000109}
   - component: {fileID: 8800000000000000110}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0420\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C"
+  m_Name: Divider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121706,7 +121706,7 @@ GameObject:
   - component: {fileID: 8800000000000000113}
   - component: {fileID: 8800000000000000134}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0430"
+  m_Name: Scroll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121766,7 +121766,7 @@ GameObject:
   - component: {fileID: 8800000000000000117}
   - component: {fileID: 8800000000000000118}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Viewport"
+  m_Name: Viewport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121855,7 +121855,7 @@ GameObject:
   - component: {fileID: 8800000000000000121}
   - component: {fileID: 8800000000000000122}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Content"
+  m_Name: Content
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121935,7 +121935,7 @@ GameObject:
   - component: {fileID: 8800000000000000126}
   - component: {fileID: 8800000000000000133}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Scrollbar"
+  m_Name: Scrollbar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122009,7 +122009,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8800000000000000128}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_SlidingArea"
+  m_Name: Sliding Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122047,7 +122047,7 @@ GameObject:
   - component: {fileID: 8800000000000000131}
   - component: {fileID: 8800000000000000132}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Handle"
+  m_Name: Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122201,7 +122201,7 @@ GameObject:
   - component: {fileID: 8800000000000000137}
   - component: {fileID: 8800000000000000158}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0430"
+  m_Name: Scroll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122261,7 +122261,7 @@ GameObject:
   - component: {fileID: 8800000000000000141}
   - component: {fileID: 8800000000000000142}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_Viewport"
+  m_Name: Viewport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122350,7 +122350,7 @@ GameObject:
   - component: {fileID: 8800000000000000145}
   - component: {fileID: 8800000000000000146}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_Content"
+  m_Name: Content
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122429,7 +122429,7 @@ GameObject:
   - component: {fileID: 8800000000000000150}
   - component: {fileID: 8800000000000000157}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_Scrollbar"
+  m_Name: Scrollbar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122503,7 +122503,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8800000000000000152}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_SlidingArea"
+  m_Name: Sliding Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122541,7 +122541,7 @@ GameObject:
   - component: {fileID: 8800000000000000155}
   - component: {fileID: 8800000000000000156}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_Handle"
+  m_Name: Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122695,7 +122695,7 @@ GameObject:
   - component: {fileID: 8800000000000000161}
   - component: {fileID: 8800000000000000182}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0430"
+  m_Name: Scroll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122755,7 +122755,7 @@ GameObject:
   - component: {fileID: 8800000000000000165}
   - component: {fileID: 8800000000000000166}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Viewport"
+  m_Name: Viewport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122844,7 +122844,7 @@ GameObject:
   - component: {fileID: 8800000000000000169}
   - component: {fileID: 8800000000000000170}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Content"
+  m_Name: Content
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122924,7 +122924,7 @@ GameObject:
   - component: {fileID: 8800000000000000174}
   - component: {fileID: 8800000000000000181}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Scrollbar"
+  m_Name: Scrollbar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122998,7 +122998,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8800000000000000176}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_SlidingArea"
+  m_Name: Sliding Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123036,7 +123036,7 @@ GameObject:
   - component: {fileID: 8800000000000000179}
   - component: {fileID: 8800000000000000180}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Handle"
+  m_Name: Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123190,7 +123190,7 @@ GameObject:
   - component: {fileID: 8800000000000000185}
   - component: {fileID: 8800000000000001000}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0421\u0442\u0440\u043E\u043A\u0430_\u0428\u0430\u0440\u043C"
+  m_Name: Шарм
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123252,7 +123252,7 @@ GameObject:
   - component: {fileID: 8800000000000000189}
   - component: {fileID: 8800000000000001001}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u041C\u0430\u0440\u043A\u0435\u0440_\u0428\u0430\u0440\u043C"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123329,7 +123329,7 @@ GameObject:
   - component: {fileID: 8800000000000001003}
   - component: {fileID: 8800000000000001004}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Slider_\u0428\u0430\u0440\u043C"
+  m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123405,7 +123405,7 @@ GameObject:
   - component: {fileID: 8800000000000000196}
   - component: {fileID: 8800000000000000197}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Fill_\u0428\u0430\u0440\u043C"
+  m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123480,7 +123480,7 @@ GameObject:
   - component: {fileID: 8800000000000000200}
   - component: {fileID: 8800000000000001006}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u0421\u0442\u0440\u043E\u043A\u0430_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Мастерство
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123542,7 +123542,7 @@ GameObject:
   - component: {fileID: 8800000000000000204}
   - component: {fileID: 8800000000000001007}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_\u041C\u0430\u0440\u043A\u0435\u0440_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123619,7 +123619,7 @@ GameObject:
   - component: {fileID: 8800000000000001009}
   - component: {fileID: 8800000000000001010}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Slider_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123695,7 +123695,7 @@ GameObject:
   - component: {fileID: 8800000000000000211}
   - component: {fileID: 8800000000000000212}
   m_Layer: 5
-  m_Name: "01_\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u0436_Fill_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123770,7 +123770,7 @@ GameObject:
   - component: {fileID: 8800000000000000215}
   - component: {fileID: 8800000000000001012}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u0421\u0442\u0440\u043E\u043A\u0430_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Свежесть
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123832,7 +123832,7 @@ GameObject:
   - component: {fileID: 8800000000000000219}
   - component: {fileID: 8800000000000001013}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u041C\u0430\u0440\u043A\u0435\u0440_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123909,7 +123909,7 @@ GameObject:
   - component: {fileID: 8800000000000001015}
   - component: {fileID: 8800000000000001016}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_Slider_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123985,7 +123985,7 @@ GameObject:
   - component: {fileID: 8800000000000000226}
   - component: {fileID: 8800000000000000227}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_Fill_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124060,7 +124060,7 @@ GameObject:
   - component: {fileID: 8800000000000000230}
   - component: {fileID: 8800000000000001018}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0421\u0442\u0440\u043E\u043A\u0430_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Удача
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124122,7 +124122,7 @@ GameObject:
   - component: {fileID: 8800000000000000234}
   - component: {fileID: 8800000000000001019}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u041C\u0430\u0440\u043A\u0435\u0440_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124199,7 +124199,7 @@ GameObject:
   - component: {fileID: 8800000000000001021}
   - component: {fileID: 8800000000000001022}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Slider_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124275,7 +124275,7 @@ GameObject:
   - component: {fileID: 8800000000000000241}
   - component: {fileID: 8800000000000000242}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Fill_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124350,7 +124350,7 @@ GameObject:
   - component: {fileID: 8800000000000000245}
   - component: {fileID: 8800000000000001024}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u0421\u0442\u0440\u043E\u043A\u0430_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Бедствие
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124412,7 +124412,7 @@ GameObject:
   - component: {fileID: 8800000000000000249}
   - component: {fileID: 8800000000000001025}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_\u041C\u0430\u0440\u043A\u0435\u0440_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124489,7 +124489,7 @@ GameObject:
   - component: {fileID: 8800000000000001027}
   - component: {fileID: 8800000000000001028}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Slider_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124565,7 +124565,7 @@ GameObject:
   - component: {fileID: 8800000000000000256}
   - component: {fileID: 8800000000000000257}
   m_Layer: 5
-  m_Name: "04_\u041B\u043E\u043A\u0430\u0446\u0438\u044F_Fill_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124640,7 +124640,7 @@ GameObject:
   - component: {fileID: 8800000000000000260}
   - component: {fileID: 8800000000000001030}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0421\u0442\u0440\u043E\u043A\u0430_\u041C\u0443\u043B\u044C\u0442\u0438\u041A\u0440\u044E\u043A"
+  m_Name: МультиКрюк
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124701,7 +124701,7 @@ GameObject:
   - component: {fileID: 8800000000000000264}
   - component: {fileID: 8800000000000001031}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u041C\u0430\u0440\u043A\u0435\u0440_\u041C\u0443\u043B\u044C\u0442\u0438\u041A\u0440\u044E\u043A"
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124777,7 +124777,7 @@ GameObject:
   - component: {fileID: 8800000000000000268}
   - component: {fileID: 8800000000000001033}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0411\u0435\u0439\u0434\u0436\u0423\u0440\u043E\u0432\u043D\u044F"
+  m_Name: Level Badge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124853,7 +124853,7 @@ GameObject:
   - component: {fileID: 8800000000000000271}
   - component: {fileID: 8800000000000000272}
   m_Layer: 5
-  m_Name: "03_\u0421\u043D\u0430\u0441\u0442\u0438_\u0424\u043E\u043D\u0411\u0435\u0439\u0434\u0436\u0430"
+  m_Name: Badge Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124930,7 +124930,7 @@ GameObject:
   - component: {fileID: 8800000000000000303}
   - component: {fileID: 8800000000000002120}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_Content"
+  m_Name: Content
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -125885,7 +125885,7 @@ GameObject:
   - component: {fileID: 8800000000000002102}
   - component: {fileID: 8800000000000002103}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0430"
+  m_Name: Scroll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -125975,7 +125975,7 @@ GameObject:
   - component: {fileID: 8800000000000002107}
   - component: {fileID: 8800000000000002108}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_Viewport"
+  m_Name: Viewport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126065,7 +126065,7 @@ GameObject:
   - component: {fileID: 8800000000000002112}
   - component: {fileID: 8800000000000002113}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_Scrollbar"
+  m_Name: Scrollbar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126188,7 +126188,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8800000000000002115}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_SlidingArea"
+  m_Name: Sliding Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126226,7 +126226,7 @@ GameObject:
   - component: {fileID: 8800000000000002118}
   - component: {fileID: 8800000000000002119}
   m_Layer: 5
-  m_Name: "02_\u0420\u044B\u0431\u0430_Handle"
+  m_Name: Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126314,7 +126314,7 @@ GameObject:
   - component: {fileID: 8800000000000003001}
   - component: {fileID: 8800000000000003002}
   m_Layer: 5
-  m_Name: "FillArea_\u0428\u0430\u0440\u043C"
+  m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126365,7 +126365,7 @@ GameObject:
   - component: {fileID: 8800000000000003004}
   - component: {fileID: 8800000000000003005}
   m_Layer: 5
-  m_Name: "FillArea_\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u0442\u0432\u043E"
+  m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126416,7 +126416,7 @@ GameObject:
   - component: {fileID: 8800000000000003007}
   - component: {fileID: 8800000000000003008}
   m_Layer: 5
-  m_Name: "FillArea_\u0421\u0432\u0435\u0436\u0435\u0441\u0442\u044C"
+  m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126467,7 +126467,7 @@ GameObject:
   - component: {fileID: 8800000000000003010}
   - component: {fileID: 8800000000000003011}
   m_Layer: 5
-  m_Name: "FillArea_\u0423\u0434\u0430\u0447\u0430"
+  m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126518,7 +126518,7 @@ GameObject:
   - component: {fileID: 8800000000000003013}
   - component: {fileID: 8800000000000003014}
   m_Layer: 5
-  m_Name: "FillArea_\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
+  m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126666,7 +126666,7 @@ GameObject:
   - component: {fileID: 1641930023206383798}
   - component: {fileID: 759195999051339972}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.009"
+  m_Name: Лампа.png.009
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126729,7 +126729,7 @@ GameObject:
   - component: {fileID: 69385241395016922}
   - component: {fileID: 8700653604380711467}
   m_Layer: 0
-  m_Name: "\u041B\u0430\u043C\u043F\u0430.png.015"
+  m_Name: Лампа.png.015
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126867,7 +126867,7 @@ GameObject:
   - component: {fileID: 1989731831903758092}
   - component: {fileID: 1071434948559216381}
   m_Layer: 0
-  m_Name: "\u041A\u0440\u044B\u0448\u0430\u041F\u0435\u0440\u0435\u0434\u0411\u0430\u043B\u043A\u0430.png"
+  m_Name: КрышаПередБалка.png
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -127015,7 +127015,7 @@ GameObject:
   - component: {fileID: 4106504167194690678}
   - component: {fileID: 1516946460869640797}
   m_Layer: 0
-  m_Name: "\u0412\u043D\u0443\u0442\u0440\u0438\u0421\u0442\u0435\u043D\u043A\u0438.png.002"
+  m_Name: ВнутриСтенки.png.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -106,17 +106,17 @@ public class ПоказательХарактеристикиUIDrawer : Property
         if (string.IsNullOrEmpty(имя)) имя = поле;
         КатегорияПоказателяUI категория = (КатегорияПоказателяUI)property.FindPropertyRelative("категория").enumValueIndex;
 
-        string contentName = "01_Персонаж_Content";
-        if (категория == КатегорияПоказателяUI.Рыба) contentName = "02_Рыба_Content";
-        else if (категория == КатегорияПоказателяUI.УдочкаСнасти) contentName = "03_Снасти_Content";
-        else if (категория == КатегорияПоказателяUI.Локация) contentName = "04_Локация_Content";
+        string имяКатегории = "Персонаж";
+        if (категория == КатегорияПоказателяUI.Рыба) имяКатегории = "Рыба";
+        else if (категория == КатегорияПоказателяUI.УдочкаСнасти) имяКатегории = "Удочка";
+        else if (категория == КатегорияПоказателяUI.Локация) имяКатегории = "Локация";
 
-        GameObject content = НайтиОбъект(contentName);
-        GameObject template = НайтиОбъект("01_Персонаж_Строка_Шарм");
+        GameObject content = НайтиВКатегории(имяКатегории, "Scroll/Viewport/Content");
+        GameObject template = НайтиВКатегории("Персонаж", "Scroll/Viewport/Content/Шарм");
         if (content == null || template == null)
         {
             EditorUtility.DisplayDialog("Не удалось создать показатель",
-                "Не найдены Content выбранной категории или строка-шаблон «01_Персонаж_Строка_Шарм» в открытой сцене.", "OK");
+                "Не найдены Content выбранной категории или строка-шаблон «Шарм» в открытой сцене.", "OK");
             return;
         }
 
@@ -129,8 +129,8 @@ public class ПоказательХарактеристикиUIDrawer : Property
         foreach (TMP_Text tmp in row.GetComponentsInChildren<TMP_Text>(true))
         {
             string objectName = tmp.gameObject.name;
-            if (objectName.Contains("_Текст_")) labelText = tmp;
-            else if (objectName.Contains("_Процент_")) valueText = tmp;
+            if (objectName == "Name") labelText = tmp;
+            else if (objectName == "Value") valueText = tmp;
         }
         Slider slider = row.GetComponentInChildren<Slider>(true);
         if (labelText == null || valueText == null || slider == null)
@@ -146,11 +146,8 @@ public class ПоказательХарактеристикиUIDrawer : Property
         EditorUtility.SetDirty(labelText);
         EditorUtility.SetDirty(valueText);
 
-        foreach (Transform child in row.GetComponentsInChildren<Transform>(true))
-        {
-            if (child == row.transform) continue;
-            child.name = child.name.Replace("01_Персонаж_", "").Replace("Шарм", имя);
-        }
+        // Дочерние объекты уже имеют короткие семантические имена:
+        // Icon, Name, Value, Slider, Fill Area и Fill.
         row.name = имя;
 
         property.FindPropertyRelative("текстЗначения").objectReferenceValue = valueText;
@@ -158,6 +155,15 @@ public class ПоказательХарактеристикиUIDrawer : Property
         property.serializedObject.ApplyModifiedProperties();
         EditorSceneManager.MarkSceneDirty(row.scene);
         Selection.activeGameObject = row;
+    }
+
+    private static GameObject НайтиВКатегории(string имяКатегории, string путь)
+    {
+        GameObject корень = НайтиОбъект("Категории");
+        if (корень == null) return null;
+
+        Transform найденный = корень.transform.Find(имяКатегории + "/" + путь);
+        return найденный != null ? найденный.gameObject : null;
     }
 
     private static GameObject НайтиОбъект(string name)
