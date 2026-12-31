@@ -143,7 +143,7 @@ public class ВизуализаторПолей : MonoBehaviour
    
     private IEnumerator АвтоУдалениеАчивки(GameObject карточка)
     {
-        yield return new WaitForSecondsRealtime(времяЖизниАчивки);
+        yield return new WaitForSeconds(времяЖизниАчивки);
 
         if (карточка != null)
         {
@@ -249,7 +249,7 @@ public class ВизуализаторПолей : MonoBehaviour
 
     private IEnumerator АвтоУдаление(GameObject карточка)
     {
-        yield return new WaitForSecondsRealtime(времяЖизни);
+        yield return new WaitForSeconds(времяЖизни);
 
         if (карточка != null)
         {
@@ -327,7 +327,7 @@ public class ВизуализаторПолей : MonoBehaviour
     }
     private IEnumerator УдалитьКарточкуУрона()
     {
-        yield return new WaitForSecondsRealtime(времяЖизни);
+        yield return new WaitForSeconds(времяЖизни);
 
         if (текущаяКарточкаУрона != null)
         {
@@ -367,7 +367,7 @@ public class ВизуализаторПолей : MonoBehaviour
 
         while (time < duration)
         {
-            time += Time.unscaledDeltaTime;
+            time += Time.deltaTime;
             float t = time / duration;
             t = Mathf.Pow(t, 3f); // плавное ускорение
 
@@ -395,7 +395,7 @@ public class ВизуализаторПолей : MonoBehaviour
         // ===== Фаза сверхновой =====
         while (elapsed < flashDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Time.deltaTime;
             float alpha = Mathf.Clamp01(elapsed / flashDuration);
 
             // Яркий белый свет
@@ -414,7 +414,7 @@ public class ВизуализаторПолей : MonoBehaviour
         t = Random.Range(0f, Mathf.PI * 2f); // случайная фаза
         while (text != null)
         {
-            t += Time.unscaledDeltaTime * speed;
+            t += Time.deltaTime * speed;
 
             float wave = (Mathf.Sin(t) + 1f) * 0.5f; // 0 → 1
 
@@ -423,7 +423,7 @@ public class ВизуализаторПолей : MonoBehaviour
             text.colorGradient = new VertexGradient(top, top, bottom, bottom);
 
             // Мерцающее сияние
-            float glow = Mathf.PingPong(Time.unscaledTime * 0.5f, 0.4f) + 0.6f;
+            float glow = Mathf.PingPong(Time.time * 0.5f, 0.4f) + 0.6f;
             text.fontMaterial.SetFloat(ShaderUtilities.ID_UnderlaySoftness, glow * 0.3f);
             text.fontMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, Color.white);
 
