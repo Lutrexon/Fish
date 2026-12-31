@@ -11059,7 +11059,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 2000
+  m_SortingOrder: 1986
   m_TargetDisplay: 0
 --- !u!114 &128063566
 MonoBehaviour:
@@ -14433,7 +14433,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 675, y: -97.30183}
+  m_AnchoredPosition: {x: 675, y: -77.30183}
   m_SizeDelta: {x: -23.7, y: 244.1383}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &204851036
@@ -119436,7 +119436,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F"
+  m_text: C
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
   m_sharedMaterial: {fileID: 2164040, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
@@ -120077,7 +120077,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420"
+  m_text: F
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
   m_sharedMaterial: {fileID: 2164040, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
@@ -120718,7 +120718,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421"
+  m_text: R
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
   m_sharedMaterial: {fileID: 2164040, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
@@ -121360,7 +121360,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041B"
+  m_text: L
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
   m_sharedMaterial: {fileID: 2164040, guid: 16ef77aa2d05d984e8803db46d9cdfed, type: 2}
