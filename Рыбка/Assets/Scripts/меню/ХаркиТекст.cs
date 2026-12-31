@@ -15,12 +15,12 @@ public class ХаркиТекст : MonoBehaviour
     public TMP_Text свежесть;
     public TMP_Text мультиКрюк;
 
-    [Header("Прогресс-бары")]
-    public Image привлекательностьПрогресс;
-    public Image удачаПрогресс;
-    public Image бедствиеПрогресс;
-    public Image мастерствоПрогресс;
-    public Image свежестьПрогресс;
+    [Header("Настоящие UI Slider")]
+    public Slider привлекательностьПрогресс;
+    public Slider удачаПрогресс;
+    public Slider бедствиеПрогресс;
+    public Slider мастерствоПрогресс;
+    public Slider свежестьПрогресс;
 
     private void Update()
     {
@@ -36,14 +36,17 @@ public class ХаркиТекст : MonoBehaviour
             мультиКрюк.text = "Ур. " + харки.МультиКрюк.ToString("0.#");
     }
 
-    private void Проценты(TMP_Text текст, float значение, Image прогресс, float максимум)
+    private void Проценты(TMP_Text текст, float значение, Slider прогресс, float максимум)
     {
         if (текст != null)
             текст.text = Mathf.RoundToInt(значение) + "%";
 
         if (прогресс != null)
-            прогресс.fillAmount = максимум > 0f
+        {
+            float нормализованноеЗначение = максимум > 0f
                 ? Mathf.Clamp01(значение / максимум)
                 : 0f;
+            прогресс.value = нормализованноеЗначение;
+        }
     }
 }
