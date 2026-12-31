@@ -23,11 +23,11 @@ public class УстановитьЦену : MonoBehaviour
     public float длительность = 0.15f;
 
     [Header("Бонус от характеристики")]
-    [Tooltip("При 100 очках МножителяЗолота бонус составляет около 10%. Рост имеет убывающую отдачу.")]
+    [Tooltip("При 25 очках бонус около 10%, при 50 — 15%, при 100 — 20%.")]
     [Range(0f, 0.3f)]
-    public float максимальныйБонусЗолота = 0.15f;
+    public float максимальныйБонусЗолота = 0.30f;
     [Min(1f)]
-    public float насыщениеБонуса = 25f;
+    public float насыщениеБонуса = 50f;
 
     public СохранитьЦену сохранитьЦ;
 
@@ -145,7 +145,7 @@ public class УстановитьЦену : MonoBehaviour
                     ? текстБазовойСуммы.preferredWidth
                     : 0f;
                 if (rectМножителя != null)
-                    rectМножителя.localPosition += new Vector3(ширинаБазовойСуммы + 28f, 0f, 0f);
+                    rectМножителя.anchoredPosition += new Vector2(ширинаБазовойСуммы + 48f, 0f);
             }
 
             появлениеМножителя = объектМножителя != null
