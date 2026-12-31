@@ -106,35 +106,64 @@ public class УстановитьЦену : MonoBehaviour
         float базовоеИзменение = запрос.прибавить ? запрос.сумма : -запрос.сумма;
         float золотоПослеБазы = начальноеЗолото + базовоеИзменение;
         float бонуснаяСумма = запрос.прибавить ? запрос.сумма * запрос.процентБонуса : 0f;
+        float длительностьЭтапа = Mathf.Clamp(0.95f / Mathf.Max(0.25f, скоростьАнимации), 0.7f, 1.2f);
 
-        // Сначала показываем обычную сумму продажи и доводим счётчик до неё.
-        yield return StartCoroutine(АнимироватьЭтап(
-            запрос.сумма,
-            запрос.прибавить,
-            начальноеЗолото,
-            золотоПослеБазы,
-            false));
+        TMP_Text текстБазовойСуммы = СоздатьВсплывающийТекст(
+            запрос.сумма, запрос.прибавить, false, 1f, out GameObject объектБазовойСуммы);
+        ПодготовитьВсплывающийЭлемент(объектБазовойСуммы, текстБазовойСуммы);
+
+        Coroutine появлениеБазовойСуммы = объектБазовойСуммы != null
+            ? StartCoroutine(АнимироватьПоявлениеВсплывающегоЭлемента(объектБазовойСуммы, текстБазовойСуммы))
+            : null;
+
+        yield return StartCoroutine(АнимироватьСчётчик(
+            начальноеЗолото, золотоПослеБазы, длительностьЭтапа));
+        if (появлениеБазовойСуммы != null)
+            yield return появлениеБазовойСуммы;
 
         золото = золотоПослеБазы;
 
-        // Затем отдельным всплывающим элементом показываем коэффициент характеристики.
+        GameObject объектМножителя = null;
+        TMP_Text текстМножителя = null;
+        Coroutine появлениеМножителя = null;
+
         if (бонуснаяСумма > 0.001f)
         {
-            yield return new WaitForSecondsRealtime(0.12f);
-
+            yield return new WaitForSecondsRealtime(0.18f);
             float итоговоеЗолото = золотоПослеБазы + бонуснаяСумма;
             float коэффициент = 1f + запрос.процентБонуса;
 
-            yield return StartCoroutine(АнимироватьЭтап(
-                бонуснаяСумма,
-                true,
-                золотоПослеБазы,
-                итоговоеЗолото,
-                true,
-                коэффициент));
+            текстМножителя = СоздатьВсплывающийТекст(
+                бонуснаяСумма, true, true, коэффициент, out объектМножителя);
+            ПодготовитьВсплывающийЭлемент(объектМножителя, текстМножителя);
+
+            появлениеМножителя = объектМножителя != null
+                ? StartCoroutine(АнимироватьПоявлениеВсплывающегоЭлемента(объектМножителя, текстМножителя))
+                : null;
+
+            yield return StartCoroutine(АнимироватьСчётчик(
+                золотоПослеБазы, итоговоеЗолото, длительностьЭтапа));
+            if (появлениеМножителя != null)
+                yield return появлениеМножителя;
 
             золото = итоговоеЗолото;
         }
+
+        // Зелёная сумма остаётся видимой, пока появляется жёлтый множитель.
+        // Затем обе подписи исчезают одновременно.
+        yield return new WaitForSecondsRealtime(0.55f);
+
+        Coroutine исчезновениеБазовойСуммы = объектБазовойСуммы != null
+            ? StartCoroutine(АнимироватьИсчезновениеВсплывающегоЭлемента(объектБазовойСуммы, текстБазовойСуммы))
+            : null;
+        Coroutine исчезновениеМножителя = объектМножителя != null
+            ? StartCoroutine(АнимироватьИсчезновениеВсплывающегоЭлемента(объектМножителя, текстМножителя))
+            : null;
+
+        if (исчезновениеБазовойСуммы != null)
+            yield return исчезновениеБазовойСуммы;
+        if (исчезновениеМножителя != null)
+            yield return исчезновениеМножителя;
 
         if (текстЗолото != null)
         {
@@ -143,37 +172,64 @@ public class УстановитьЦену : MonoBehaviour
             текстЗолото.rectTransform.localScale = Vector3.one;
         }
 
-        // Сохраняем уже обновлённый баланс, а не прежнее значение.
         if (сохранитьЦ != null)
             сохранитьЦ.СохранитьЗолото();
     }
 
-    private IEnumerator АнимироватьЭтап(
-        float отображаемаяСумма,
-        bool прибавить,
-        float начальноеЗолото,
-        float конечноеЗолото,
-        bool этоМножитель,
-        float коэффициент = 1f)
+    private void ПодготовитьВсплывающийЭлемент(GameObject объект, TMP_Text текст)
     {
-        TMP_Text всплывающийТекст = СоздатьВсплывающийТекст(
-            отображаемаяСумма,
-            прибавить,
-            этоМножитель,
-            коэффициент,
-            out GameObject всплывающийОбъект);
+        if (объект == null) return;
+        RectTransform rect = объект.GetComponent<RectTransform>();
+        if (rect == null) return;
 
-        // Даём числу и всплывающей подписи достаточно времени, чтобы движение читалось спокойно.
-        float длительностьЭтапа = Mathf.Clamp(0.95f / Mathf.Max(0.25f, скоростьАнимации), 0.7f, 1.2f);
+        Transform родитель = rect.parent;
+        Vector3 позицияБаланса = родитель != null && текстЗолото != null
+            ? родитель.InverseTransformPoint(текстЗолото.rectTransform.position)
+            : rect.localPosition;
+        rect.localPosition = позицияБаланса + new Vector3(138f, 12f, 0f);
+        rect.localScale = Vector3.one * 0.62f;
 
-        Coroutine анимацияВсплытия = всплывающийОбъект != null
-            ? StartCoroutine(АнимироватьВсплывающийЭлемент(всплывающийОбъект, всплывающийТекст, длительностьЭтапа))
-            : null;
+        if (текст != null)
+        {
+            Color цвет = текст.color;
+            цвет.a = 0f;
+            текст.color = цвет;
+        }
+    }
 
-        yield return StartCoroutine(АнимироватьСчётчик(начальноеЗолото, конечноеЗолото, длительностьЭтапа));
+    private IEnumerator АнимироватьПоявлениеВсплывающегоЭлемента(GameObject объект, TMP_Text текст)
+    {
+        if (объект == null) yield break;
+        RectTransform rect = объект.GetComponent<RectTransform>();
+        if (rect == null) yield break;
 
-        if (анимацияВсплытия != null)
-            yield return анимацияВсплытия;
+        const float длительностьПоявления = 0.42f;
+        float время = 0f;
+        Color исходныйЦвет = текст != null ? текст.color : Color.white;
+
+        while (время < длительностьПоявления)
+        {
+            время += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(время / длительностьПоявления);
+            float отклик = 1f - Mathf.Exp(-7f * t) * Mathf.Cos(11f * t);
+            rect.localScale = Vector3.one * (0.62f + 0.38f * отклик);
+
+            if (текст != null)
+            {
+                Color цвет = исходныйЦвет;
+                цвет.a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.8f));
+                текст.color = цвет;
+            }
+            yield return null;
+        }
+
+        rect.localScale = Vector3.one;
+        if (текст != null)
+        {
+            Color цвет = исходныйЦвет;
+            цвет.a = 1f;
+            текст.color = цвет;
+        }
     }
 
     private TMP_Text СоздатьВсплывающийТекст(
@@ -213,11 +269,9 @@ public class УстановитьЦену : MonoBehaviour
         return текст;
     }
 
-    private IEnumerator АнимироватьВсплывающийЭлемент(GameObject объект, TMP_Text текст, float длительностьАнимации)
+    private IEnumerator АнимироватьИсчезновениеВсплывающегоЭлемента(GameObject объект, TMP_Text текст)
     {
-        if (объект == null)
-            yield break;
-
+        if (объект == null) yield break;
         RectTransform rect = объект.GetComponent<RectTransform>();
         if (rect == null)
         {
@@ -225,65 +279,24 @@ public class УстановитьЦену : MonoBehaviour
             yield break;
         }
 
-        // Ставим подпись сразу в её постоянную точку справа от баланса.
-        // Никакого перелёта к тексту баланса или движения между Transform.
-        Transform родитель = rect.parent;
-        Vector3 позицияБаланса = родитель != null && текстЗолото != null
-            ? родитель.InverseTransformPoint(текстЗолото.rectTransform.position)
-            : rect.localPosition;
-        Vector3 позицияПоказа = позицияБаланса + new Vector3(138f, 12f, 0f);
-        rect.localPosition = позицияПоказа;
-        rect.localScale = Vector3.one * 0.62f;
-
-        Color исходныйЦвет = текст != null ? текст.color : Color.white;
+        const float длительностьИсчезновения = 0.34f;
         float время = 0f;
-        const float конецПружины = 0.34f;
-        const float началоИсчезновения = 0.70f;
+        Color исходныйЦвет = текст != null ? текст.color : Color.white;
 
-        while (время < длительностьАнимации)
+        while (время < длительностьИсчезновения)
         {
             время += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(время / длительностьАнимации);
-            float масштаб;
-            float альфа;
-
-            if (t < конецПружины)
-            {
-                float фаза = t / конецПружины;
-                // Выраженный, но затухающий пружинный отклик: небольшой перелёт и возврат.
-                float отклик = 1f - Mathf.Exp(-7f * фаза) * Mathf.Cos(11f * фаза);
-                масштаб = 0.62f + 0.38f * отклик;
-                альфа = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(фаза * 1.8f));
-            }
-            else if (t < началоИсчезновения)
-            {
-                масштаб = 1f;
-                альфа = 1f;
-            }
-            else
-            {
-                float фаза = (t - началоИсчезновения) / (1f - началоИсчезновения);
-                float плавность = фаза * фаза * (3f - 2f * фаза);
-                масштаб = Mathf.Lerp(1f, 0.88f, плавность);
-                альфа = 1f - плавность;
-            }
-
-            // Позиция остаётся неизменной на протяжении всей анимации.
-            rect.localScale = Vector3.one * масштаб;
-
+            float t = Mathf.Clamp01(время / длительностьИсчезновения);
+            float плавность = t * t * (3f - 2f * t);
+            rect.localScale = Vector3.one * Mathf.Lerp(1f, 0.9f, плавность);
             if (текст != null)
             {
                 Color цвет = исходныйЦвет;
-                цвет.a = исходныйЦвет.a * альфа;
+                цвет.a = 1f - плавность;
                 текст.color = цвет;
-
-                RectTransform текстовыйRect = текст.rectTransform;
-                текстовыйRect.sizeDelta = new Vector2(текст.preferredWidth, текстовыйRect.sizeDelta.y);
             }
-
             yield return null;
         }
-
         Destroy(объект);
     }
 
