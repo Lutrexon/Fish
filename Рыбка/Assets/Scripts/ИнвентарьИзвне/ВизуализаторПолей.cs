@@ -143,7 +143,7 @@ public class ВизуализаторПолей : MonoBehaviour
    
     private IEnumerator АвтоУдалениеАчивки(GameObject карточка)
     {
-        yield return new WaitForSeconds(времяЖизниАчивки);
+        yield return new WaitForSecondsRealtime(времяЖизниАчивки);
 
         if (карточка != null)
         {
@@ -249,7 +249,7 @@ public class ВизуализаторПолей : MonoBehaviour
 
     private IEnumerator АвтоУдаление(GameObject карточка)
     {
-        yield return new WaitForSeconds(времяЖизни);
+        yield return new WaitForSecondsRealtime(времяЖизни);
 
         if (карточка != null)
         {
@@ -269,7 +269,7 @@ public class ВизуализаторПолей : MonoBehaviour
 
         while (t < dur)
         {
-            t += Time.deltaTime;
+            t += Time.unscaledDeltaTime;
             cg.alpha = 1f - t / dur;
             yield return null;
         }
@@ -327,7 +327,7 @@ public class ВизуализаторПолей : MonoBehaviour
     }
     private IEnumerator УдалитьКарточкуУрона()
     {
-        yield return new WaitForSeconds(времяЖизни);
+        yield return new WaitForSecondsRealtime(времяЖизни);
 
         if (текущаяКарточкаУрона != null)
         {
@@ -395,7 +395,7 @@ public class ВизуализаторПолей : MonoBehaviour
         // ===== Фаза сверхновой =====
         while (elapsed < flashDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float alpha = Mathf.Clamp01(elapsed / flashDuration);
 
             // Яркий белый свет
@@ -414,7 +414,7 @@ public class ВизуализаторПолей : MonoBehaviour
         t = Random.Range(0f, Mathf.PI * 2f); // случайная фаза
         while (text != null)
         {
-            t += Time.deltaTime * speed;
+            t += Time.unscaledDeltaTime * speed;
 
             float wave = (Mathf.Sin(t) + 1f) * 0.5f; // 0 → 1
 
