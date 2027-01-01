@@ -162,16 +162,24 @@ public class ЗаписьРекордов : MonoBehaviour
                     имя.IndexOf(запрос, System.StringComparison.OrdinalIgnoreCase) >= 0;
             });
 
+        // Рейтинги показывают только пойманные виды: неизвестные рыбы
+        // остаются в общей вкладке и не занимают места в сортировках.
+        if (текущаяВкладка == ВкладкаЖурнала.ПоЦене ||
+            текущаяВкладка == ВкладкаЖурнала.ПоВесу)
+        {
+            результат = результат.Where(p => НайтиРекорд(p) != null);
+        }
+
         switch (текущаяВкладка)
         {
             case ВкладкаЖурнала.ПоЦене:
-                результат = результат.OrderByDescending(p => НайтиРекорд(p) != null)
-                    .ThenByDescending(p => НайтиРекорд(p) != null ? НайтиРекорд(p).цена : 0f)
+                результат = результат
+                    .OrderByDescending(p => НайтиРекорд(p).цена)
                     .ThenBy(ПолучитьИндексКаталога);
                 break;
             case ВкладкаЖурнала.ПоВесу:
-                результат = результат.OrderByDescending(p => НайтиРекорд(p) != null)
-                    .ThenByDescending(p => НайтиРекорд(p) != null ? НайтиРекорд(p).вес : 0f)
+                результат = результат
+                    .OrderByDescending(p => НайтиРекорд(p).вес)
                     .ThenBy(ПолучитьИндексКаталога);
                 break;
             default:
@@ -343,6 +351,7 @@ public class ЗаписьРекордов : MonoBehaviour
     public void СоздатьИнтерфейсВРедакторе()
     {
         СобратьПолнуюКомпоновку();
+        НастроитьОтступыЖурналаВИерархии();
         ИсправитьРазметкуЖурнала();
         ПривязатьСтрелкиПрокрутки();
         ОбновитьВидВкладок();
@@ -380,6 +389,76 @@ public class ЗаписьРекордов : MonoBehaviour
             if (viewport != null) scrollRectЖурнала.viewport = viewport;
             if (content != null) scrollRectЖурнала.content = content;
         }
+    }
+
+    /// <summary>
+    /// Настраивает расстояния между вкладками, областью прокрутки и карточками
+    /// непосредственно на существующих объектах иерархии сцены.
+    /// Вызывается только из Edit Mode, чтобы не перезаписывать сцену при запуске.
+    /// </summary>
+    private void НастроитьОтступыЖурналаВИерархии()
+    {
+        if (Application.isPlaying || кореньЖурнала == null || контейнерСлотов == null)
+            return;
+
+        Transform toolbar = кореньЖурнала.Find("Toolbar");
+        if (toolbar != null)
+        {
+            // Равные ячейки остаются на anchors, а увеличенные внутренние
+            // отступы создают стабильный зазор между плашками вкладок.
+            for (int i = 0; i < 4; i++)
+            {
+                Transform tab = toolbar.Find("Tab_" + i);
+                RectTransform tabRect = tab as RectTransform;
+                if (tabRect == null) continue;
+                tabRect.offsetMin = new Vector2(8f, 5f);
+                tabRect.offsetMax = new Vector2(-8f, -5f);
+            }
+        }
+
+        RectTransform viewport = контейнерСлотов.parent as RectTransform;
+        if (viewport != null)
+        {
+            // Оставляем свободное место между Toolbar и первым рядом,
+            // а также между последним рядом и Footer.
+            viewport.anchorMin = new Vector2(0.035f, 0.20f);
+            viewport.anchorMax = new Vector2(0.955f, 0.745f);
+            viewport.offsetMin = Vector2.zero;
+            viewport.offsetMax = Vector2.zero;
+
+            RectMask2D mask = viewport.GetComponent<RectMask2D>();
+            if (mask == null) mask = viewport.gameObject.AddComponent<RectMask2D>();
+            mask.enabled = true;
+        }
+
+        GridLayoutGroup grid = контейнерСлотов.GetComponent<GridLayoutGroup>();
+        if (grid != null)
+        {
+            grid.padding = new RectOffset(18, 18, 22, 22);
+            grid.spacing = new Vector2(18f, 18f);
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.childAlignment = TextAnchor.UpperLeft;
+        }
+
+        ContentSizeFitter fitter = контейнерСлотов.GetComponent<ContentSizeFitter>();
+        if (fitter == null) fitter = контейнерСлотов.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        scrollRectЖурнала = кореньЖурнала.GetComponent<ScrollRect>();
+        if (scrollRectЖурнала != null)
+        {
+            scrollRectЖурнала.viewport = viewport;
+            scrollRectЖурнала.content = контейнерСлотов as RectTransform;
+            scrollRectЖурнала.horizontal = false;
+            scrollRectЖурнала.vertical = true;
+        }
+
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(контейнерСлотов as RectTransform);
+        if (viewport != null) LayoutRebuilder.ForceRebuildLayoutImmediate(viewport);
+        Canvas.ForceUpdateCanvases();
     }
 
     private void ПривязатьСтрелкиПрокрутки()
