@@ -4,21 +4,29 @@ using System.Collections;
 
 public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    [Header("Цель масштабирования")]
     public Transform цельДляМасштабирования;
+
+    [Header("Анимация наведения")]
+    [Tooltip("Масштаб наведения. Значения меньше 1 трактуются как прежняя настройка силы эффекта и преобразуются в увеличение.")]
+    public Vector3 масштабПриНаведении = new Vector3(1.2f, 1.2f, 1f);
+    public float времяАнимации = 0.2f;
+
+    [Tooltip("Для UI масштабирование всегда равномерное и относительно исходного размера.")]
+    public bool равномерноеМасштабированиеUI = true;
+
     private Vector3 исходныйРазмер;
     private Vector2 исходнаяПозиция;
     private RectTransform цельRect;
-
-    public Vector3 масштабПриНаведении = new Vector3(1.2f, 1.2f, 1f);
-    public float времяАнимации = 0.2f;
-    public bool равномерноеМасштабированиеUI = true;
-
     private Coroutine анимация;
 
     private void Awake()
     {
         if (цельДляМасштабирования == null)
             цельДляМасштабирования = transform;
+
+        if (цельДляМасштабирования == null)
+            return;
 
         исходныйРазмер = цельДляМасштабирования.localScale;
         цельRect = цельДляМасштабирования as RectTransform;
@@ -29,10 +37,7 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
 
     private void OnEnable()
     {
-        if (цельДляМасштабирования == null) return;
-        цельДляМасштабирования.localScale = исходныйРазмер;
-        if (цельRect != null)
-            цельRect.anchoredPosition = исходнаяПозиция;
+        ВосстановитьИсходноеПоложение();
     }
 
     private void OnDisable()
@@ -42,84 +47,105 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
             StopCoroutine(анимация);
             анимация = null;
         }
-        if (цельДляМасштабирования != null)
-            цельДляМасштабирования.localScale = исходныйРазмер;
-        if (цельRect != null)
-            цельRect.anchoredPosition = исходнаяПозиция;
+
+        ВосстановитьИсходноеПоложение();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        ЗапуститьАнимацию(масштабПриНаведении);
+        ЗапуститьАнимацию(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        ЗапуститьАнимацию(исходныйРазмер);
+        ЗапуститьАнимацию(false);
     }
 
-    private void ЗапуститьАнимацию(Vector3 цель)
+    private void ЗапуститьАнимацию(bool наведение)
     {
-        if (цельДляМасштабирования == null) return;
+        if (цельДляМасштабирования == null)
+            return;
+
         if (анимация != null)
             StopCoroutine(анимация);
-        анимация = StartCoroutine(АнимироватьРазмер(цель));
+
+        анимация = StartCoroutine(АнимироватьРазмер(наведение));
     }
 
-    private IEnumerator АнимироватьРазмер(Vector3 цель)
+    private Vector3 ПолучитьМасштабНаведения()
     {
-        if (цельRect != null && равномерноеМасштабированиеUI)
-            цель = new Vector3(цель.x, цель.x, 1f);
+        if (цельRect == null || !равномерноеМасштабированиеUI)
+            return Vector3.Scale(исходныйРазмер, масштабПриНаведении);
 
+        // Ранее в сценах были сохранены значения вроде 0.93 / 0.89.
+        // Они означали силу эффекта, но при прямом применении уменьшали кнопку.
+        // Переводим их в положительный коэффициент увеличения.
+        float силаX = Mathf.Max(0f, 1f - Mathf.Abs(масштабПриНаведении.x));
+        float силаY = Mathf.Max(0f, 1f - Mathf.Abs(масштабПриНаведении.y));
+        float коэффициент = Mathf.Max(1.05f, 1f + Mathf.Max(силаX, силаY));
+
+        // Значения больше единицы остаются привычными коэффициентами увеличения.
+        коэффициент = Mathf.Max(коэффициент,
+            Mathf.Max(Mathf.Abs(масштабПриНаведении.x), Mathf.Abs(масштабПриНаведении.y)));
+
+        return исходныйРазмер * коэффициент;
+    }
+
+    private IEnumerator АнимироватьРазмер(bool наведение)
+    {
         Vector3 старт = цельДляМасштабирования.localScale;
-        Vector3 предыдущийРазмер = старт;
+        Vector3 цель = наведение ? ПолучитьМасштабНаведения() : исходныйРазмер;
         float длительность = Mathf.Max(0.01f, времяАнимации);
         float время = 0f;
 
-        Vector3 центрОтносительноPivot = Vector3.zero;
-        if (цельRect != null)
-        {
-            Rect rect = цельRect.rect;
-            Vector2 pivot = цельRect.pivot;
-            центрОтносительноPivot = new Vector3(
-                (0.5f - pivot.x) * rect.width,
-                (0.5f - pivot.y) * rect.height,
-                0f);
-        }
-
         while (время < длительность)
         {
-            Vector3 новыйРазмер = Vector3.Lerp(старт, цель, время / длительность);
-            цельДляМасштабирования.localScale = новыйРазмер;
+            float t = Mathf.Clamp01(время / длительность);
+            Vector3 размер = Vector3.Lerp(старт, цель, t);
+            цельДляМасштабирования.localScale = размер;
+            ОбновитьПоложениеДляМасштабированияОтЦентра(размер);
 
-            if (цельRect != null)
-            {
-                Vector3 изменениеЦентра = Vector3.Scale(
-                    новыйРазмер - предыдущийРазмер,
-                    центрОтносительноPivot);
-                Vector3 сдвигРодителя = цельRect.localRotation * изменениеЦентра;
-                цельRect.anchoredPosition -= new Vector2(сдвигРодителя.x, сдвигРодителя.y);
-            }
-
-            предыдущийРазмер = новыйРазмер;
             время += Time.unscaledDeltaTime;
             yield return null;
         }
 
-        if (цельRect != null)
-        {
-            Vector3 финальноеИзменение = Vector3.Scale(
-                цель - предыдущийРазмер,
-                центрОтносительноPivot);
-            Vector3 финальныйСдвиг = цельRect.localRotation * финальноеИзменение;
-            цельRect.anchoredPosition -= new Vector2(финальныйСдвиг.x, финальныйСдвиг.y);
-        }
-
         цельДляМасштабирования.localScale = цель;
+        ОбновитьПоложениеДляМасштабированияОтЦентра(цель);
 
-        if (цельRect != null && Vector3.Distance(цель, исходныйРазмер) < 0.0001f)
-            цельRect.anchoredPosition = исходнаяПозиция;
+        if (!наведение)
+            ВосстановитьИсходноеПоложение();
 
         анимация = null;
+    }
+
+    private void ОбновитьПоложениеДляМасштабированияОтЦентра(Vector3 текущийРазмер)
+    {
+        if (цельRect == null)
+            return;
+
+        // Считаем смещение от исходного состояния, а не накапливаем его
+        // по кадрам. Так исключается дрейф при быстрых enter/exit и повторных наведениях.
+        Vector2 смещениеPivot = new Vector2(
+            (цельRect.pivot.x - 0.5f) * цельRect.rect.width,
+            (цельRect.pivot.y - 0.5f) * цельRect.rect.height);
+
+        Vector3 разницаМасштаба = текущийРазмер - исходныйРазмер;
+        Vector3 локальноеСмещение = new Vector3(
+            смещениеPivot.x * разницаМасштаба.x,
+            смещениеPivot.y * разницаМасштаба.y,
+            0f);
+
+        Vector3 смещениеРодителя = цельRect.localRotation * локальноеСмещение;
+        цельRect.anchoredPosition = исходнаяПозиция +
+            new Vector2(смещениеРодителя.x, смещениеРодителя.y);
+    }
+
+    private void ВосстановитьИсходноеПоложение()
+    {
+        if (цельДляМасштабирования != null)
+            цельДляМасштабирования.localScale = исходныйРазмер;
+
+        if (цельRect != null)
+            цельRect.anchoredPosition = исходнаяПозиция;
     }
 }
