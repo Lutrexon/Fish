@@ -17,6 +17,11 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private Coroutine таймерСтирания;
 
     private bool меткаЗаблокирована;
+    private bool разметкаИсправлена;
+    private RectTransform слотИконки;
+    private GameObject фонЛенты;
+    private Outline обводкаКарточки;
+    private Image фонКарточки;
     public Предмет текущийПредмет;
 
 
@@ -74,7 +79,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
        
 
         текстНовыйРекорд.text = "";
-       
+        if (фонЛенты != null) фонЛенты.SetActive(false);
     }
     public void ПоказатьНовуюРыбу()
     {
@@ -84,7 +89,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             return;
         }
         показатьНовуюРыбуПриОбновлении = true;
-   
+        if (фонЛенты != null) фонЛенты.SetActive(true);
         текстНовыйРекорд.color = цветНоваяРыба;
         if (аниматорРекорда != null)
             аниматорРекорда.Play("Рекорд", 0, 0f);
@@ -106,7 +111,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
     public void Установить(Предмет предмет, float вес, float цена, bool новыйРекорд = false)
     {
-        
+        ИсправитьРазметкуКарточки();
+        УстановитьСтильКарточки(true);
         текущийПредмет = предмет;
         текущийВесЗначение = вес;
         текущаяЦенаЗначение = цена;
@@ -183,8 +189,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
       
 
         показатьНовыйРекордПриОбновлении = true;
-      
-      
+        if (фонЛенты != null) фонЛенты.SetActive(true);
+        
         текстНовыйРекорд.color = цветНовыйРекорд;
         if (аниматорРекорда != null)
             аниматорРекорда.Play("Рекорд", 0, 0f);
@@ -197,6 +203,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     // Оригинальная иконка используется как затемнённый силуэт.
     public void УстановитьНеизвестнуюРыбу(Предмет предмет)
     {
+        ИсправитьРазметкуКарточки();
+        УстановитьСтильКарточки(false);
         текущийПредмет = предмет;
         текущийВес = предмет != null ? предмет.Вес : Вес.Кг;
         текущийВесЗначение = 0f;
@@ -223,6 +231,178 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
         показатьНовуюРыбуПриОбновлении = false;
         показатьНовыйРекордПриОбновлении = false;
+    }
+
+
+    private void ИсправитьРазметкуКарточки()
+    {
+        if (разметкаИсправлена) return;
+        RectTransform root = transform as RectTransform;
+        if (root == null) return;
+
+        root.localScale = Vector3.one;
+        root.localRotation = Quaternion.identity;
+        root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+        root.pivot = new Vector2(0.5f, 0.5f);
+
+        фонКарточки = GetComponent<Image>();
+        if (фонКарточки != null)
+        {
+            фонКарточки.raycastTarget = false;
+            фонКарточки.type = Image.Type.Sliced;
+        }
+
+        обводкаКарточки = GetComponent<Outline>();
+        if (обводкаКарточки == null) обводкаКарточки = gameObject.AddComponent<Outline>();
+        обводкаКарточки.effectDistance = new Vector2(4f, -4f);
+
+        // Иконка всегда находится внутри отдельного слота слева.
+        if (иконка != null)
+        {
+            GameObject slot = new GameObject("СлотИконки", typeof(RectTransform), typeof(Image), typeof(Outline));
+            slot.layer = gameObject.layer;
+            слотИконки = slot.GetComponent<RectTransform>();
+            слотИконки.SetParent(root, false);
+            слотИконки.anchorMin = слотИконки.anchorMax = new Vector2(0f, 0.5f);
+            слотИконки.pivot = new Vector2(0f, 0.5f);
+            слотИконки.anchoredPosition = new Vector2(18f, 0f);
+            слотИконки.sizeDelta = new Vector2(170f, 170f);
+            слотИконки.localScale = Vector3.one;
+            слотИконки.localRotation = Quaternion.identity;
+
+            Image slotImage = slot.GetComponent<Image>();
+            slotImage.color = new Color32(25, 67, 69, 255);
+            slotImage.raycastTarget = false;
+            Outline slotOutline = slot.GetComponent<Outline>();
+            slotOutline.effectColor = new Color32(194, 157, 76, 255);
+            slotOutline.effectDistance = new Vector2(2f, -2f);
+
+            RectTransform iconRect = иконка.rectTransform;
+            iconRect.SetParent(слотИконки, false);
+            iconRect.anchorMin = Vector2.zero;
+            iconRect.anchorMax = Vector2.one;
+            iconRect.pivot = new Vector2(0.5f, 0.5f);
+            iconRect.offsetMin = new Vector2(12f, 12f);
+            iconRect.offsetMax = new Vector2(-12f, -12f);
+            iconRect.anchoredPosition = Vector2.zero;
+            iconRect.localScale = Vector3.one;
+            iconRect.localRotation = Quaternion.identity;
+            иконка.preserveAspect = true;
+            иконка.raycastTarget = false;
+        }
+
+        // Существующая панель становится правой текстовой областью.
+        Transform panel = transform.Find("Panel");
+        if (panel != null)
+        {
+            RectTransform panelRect = panel as RectTransform;
+            if (panelRect != null)
+            {
+                panelRect.anchorMin = Vector2.zero;
+                panelRect.anchorMax = Vector2.one;
+                panelRect.pivot = new Vector2(0.5f, 0.5f);
+                panelRect.offsetMin = new Vector2(205f, 12f);
+                panelRect.offsetMax = new Vector2(-14f, -12f);
+                panelRect.anchoredPosition = Vector2.zero;
+                panelRect.localScale = Vector3.one;
+                panelRect.localRotation = Quaternion.identity;
+            }
+
+            Image panelImage = panel.GetComponent<Image>();
+            if (panelImage != null)
+            {
+                panelImage.color = new Color(0f, 0f, 0f, 0f);
+                panelImage.raycastTarget = false;
+            }
+        }
+
+        НастроитьТекст(название, new Vector2(0f, 1f), new Vector2(1f, 1f),
+            new Vector2(0f, -28f), new Vector2(0f, 54f), 31f, Color.white);
+
+        НастроитьТекст(ценаText, new Vector2(0f, 0.53f), new Vector2(1f, 0.53f),
+            new Vector2(0f, 7f), new Vector2(0f, 42f), 25f,
+            new Color32(255, 200, 61, 255));
+
+        НастроитьТекст(весText, new Vector2(0f, 0.53f), new Vector2(1f, 0.53f),
+            new Vector2(0f, -39f), new Vector2(0f, 38f), 23f, Color.white);
+
+        // Красная лента — отдельная плашка в правом верхнем углу.
+        if (текстНовыйРекорд != null)
+        {
+            фонЛенты = new GameObject("ЛентаНоваяРыба", typeof(RectTransform), typeof(Image));
+            фонЛенты.layer = gameObject.layer;
+            RectTransform badgeRect = фонЛенты.GetComponent<RectTransform>();
+            badgeRect.SetParent(root, false);
+            badgeRect.anchorMin = badgeRect.anchorMax = new Vector2(1f, 1f);
+            badgeRect.pivot = new Vector2(1f, 1f);
+            badgeRect.anchoredPosition = new Vector2(-10f, -10f);
+            badgeRect.sizeDelta = new Vector2(190f, 38f);
+            Image badgeImage = фонЛенты.GetComponent<Image>();
+            badgeImage.color = new Color32(229, 57, 53, 255);
+            badgeImage.raycastTarget = false;
+
+            RectTransform labelRect = текстНовыйРекорд.rectTransform;
+            labelRect.SetParent(badgeRect, false);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = new Vector2(5f, 1f);
+            labelRect.localScale = Vector3.one;
+            labelRect.localRotation = Quaternion.identity;
+            текстНовыйРекорд.fontSize = 17f;
+            текстНовыйРекорд.fontStyle = FontStyles.Bold;
+            текстНовыйРекорд.color = Color.white;
+            текстНовыйРекорд.alignment = TextAlignmentOptions.Center;
+            фонЛенты.SetActive(false);
+        }
+
+        LayoutElement layout = GetComponent<LayoutElement>();
+        if (layout == null) layout = gameObject.AddComponent<LayoutElement>();
+        layout.minWidth = 280f;
+        layout.minHeight = 210f;
+        layout.preferredHeight = 230f;
+        layout.flexibleWidth = 1f;
+
+        if (название != null) название.enableAutoSizing = false;
+        if (ценаText != null) ценаText.enableAutoSizing = false;
+        if (весText != null) весText.enableAutoSizing = false;
+
+        разметкаИсправлена = true;
+    }
+
+    private void НастроитьТекст(TMP_Text text, Vector2 anchorMin,
+        Vector2 anchorMax, Vector2 position, Vector2 size, float fontSize, Color color)
+    {
+        if (text == null) return;
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = new Vector2(0f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        rect.localScale = Vector3.one;
+        rect.localRotation = Quaternion.identity;
+        text.fontSize = fontSize;
+        text.fontStyle = FontStyles.Bold;
+        text.color = color;
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.enableAutoSizing = false;
+        text.enableWordWrapping = false;
+        text.raycastTarget = false;
+    }
+
+    private void УстановитьСтильКарточки(bool поймана)
+    {
+        if (фонКарточки != null)
+            фонКарточки.color = поймана
+                ? new Color32(47, 93, 98, 255)
+                : new Color32(29, 52, 54, 255);
+
+        if (обводкаКарточки != null)
+            обводкаКарточки.effectColor = поймана
+                ? new Color32(245, 184, 46, 255)
+                : new Color32(91, 116, 108, 255);
+
+        if (фонЛенты != null) фонЛенты.SetActive(false);
     }
 
 }
