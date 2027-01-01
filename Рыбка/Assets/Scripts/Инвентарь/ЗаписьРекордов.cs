@@ -44,6 +44,7 @@ public class ДанныеЖурналаПоСлоту
     public List<ДанныеРекордаЖурнала> рекорды = new List<ДанныеРекордаЖурнала>();
 }
 
+[ExecuteAlways]
 public class ЗаписьРекордов : MonoBehaviour
 {
     public enum ВкладкаЖурнала { Все = 0, Новые = 1, ПоЦене = 2, ПоВесу = 3 }
@@ -88,6 +89,12 @@ public class ЗаписьРекордов : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!Application.isPlaying)
+        {
+            НастроитьРавномерныеВкладки();
+            return;
+        }
+
         if (!данныеЖурналаЗагружены)
         {
             ИнициализироватьПутьЖурнала();
@@ -97,7 +104,6 @@ public class ЗаписьРекордов : MonoBehaviour
         if (ЯзыкСистемы.инстанс != null)
             ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализациюЖурнала;
 
-        НастроитьРавномерныеВкладки();
         СобратьПолнуюКомпоновку();
         ИсправитьРазметкуЖурнала();
         ПривязатьСтрелкиПрокрутки();
@@ -119,6 +125,12 @@ public class ЗаписьРекордов : MonoBehaviour
     }
 
 
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying)
+            НастроитьРавномерныеВкладки();
+    }
 
     private void НастроитьРавномерныеВкладки()
     {
@@ -184,6 +196,7 @@ public class ЗаписьРекордов : MonoBehaviour
             rect.anchoredPosition = position;
         }
 
+        Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)панельВкладок);
     }
 
