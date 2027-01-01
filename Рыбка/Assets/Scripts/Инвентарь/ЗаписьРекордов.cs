@@ -50,9 +50,6 @@ public class ЗаписьРекордов : MonoBehaviour
     private ScrollRect scrollRectЖурнала;
     private RectTransform кореньЖурнала;
     private bool интерфейсСоздан;
-    private TMP_Text totalPriceText;
-    private TMP_Text totalWeightText;
-    private TMP_Text totalFishText;
 
     private void OnEnable()
     {
