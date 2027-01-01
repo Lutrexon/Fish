@@ -270,6 +270,25 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         if (обводкаКарточки == null) обводкаКарточки = gameObject.AddComponent<Outline>();
         обводкаКарточки.effectDistance = new Vector2(4f, -4f);
 
+        Transform frame = transform.Find("Рамка");
+        if (frame is RectTransform frameRect)
+        {
+            frameRect.anchorMin = Vector2.zero;
+            frameRect.anchorMax = Vector2.one;
+            frameRect.pivot = new Vector2(0.5f, 0.5f);
+            frameRect.offsetMin = Vector2.zero;
+            frameRect.offsetMax = Vector2.zero;
+            frameRect.anchoredPosition = Vector2.zero;
+            frameRect.localScale = Vector3.one;
+            frameRect.localRotation = Quaternion.identity;
+            Image frameImage = frame.GetComponent<Image>();
+            if (frameImage != null)
+            {
+                frameImage.type = Image.Type.Sliced;
+                frameImage.raycastTarget = false;
+            }
+        }
+
         // Иконка всегда находится внутри отдельного слота слева.
         if (иконка != null)
         {
