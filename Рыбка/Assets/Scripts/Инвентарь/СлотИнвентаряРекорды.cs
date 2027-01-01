@@ -65,6 +65,11 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         ценаText.text = $"{цена:F2} $";
 
         if (цвет != null) цвет.ПрименитьЦвета();
+
+        // Цвета характеристик задаём после локального цветового компонента.
+        if (название != null) название.color = Color.white;
+        if (ценаText != null) ценаText.color = new Color32(255, 200, 61, 255);
+        if (весText != null) весText.color = Color.white;
     }
     private void OnDisable()
     {
