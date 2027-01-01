@@ -77,7 +77,21 @@ public class Рекорд
             searchRect.sizeDelta = new Vector2(430f, 62f);
             searchRect.localScale = Vector3.one;
             полеПоиска.transform.localRotation = Quaternion.identity;
-            полеПоиска.placeholder.GetComponent<TMP_Text>().text = "Введите название...";
+            TMP_Text placeholderText = полеПоиска.placeholder != null
+                ? полеПоиска.placeholder.GetComponent<TMP_Text>() : null;
+            if (placeholderText != null)
+            {
+                placeholderText.text = "Введите название...";
+                placeholderText.fontSize = 22f;
+                placeholderText.color = new Color32(205, 218, 210, 190);
+                placeholderText.alignment = TextAlignmentOptions.MidlineLeft;
+            }
+            if (полеПоиска.textComponent != null)
+            {
+                полеПоиска.textComponent.fontSize = 23f;
+                полеПоиска.textComponent.color = Color.white;
+                полеПоиска.textComponent.alignment = TextAlignmentOptions.MidlineLeft;
+            }
             Image searchImage = полеПоиска.GetComponent<Image>();
             if (searchImage != null) searchImage.color = new Color32(47, 93, 98, 255);
             Outline searchOutline = полеПоиска.GetComponent<Outline>();
@@ -166,16 +180,34 @@ public class Рекорд
                 Image handle = полосаПрокрутки.handleRect.GetComponent<Image>();
                 if (handle != null) handle.color = new Color32(245, 184, 46, 255);
             }
-            СоздатьТекст("ArrowUp", barRect, "▲", 17,
+            TMP_Text arrowUp = СоздатьТекст("ArrowUp", barRect, "▲", 17,
                 new Color32(245, 184, 46, 255),
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, 16f), new Vector2(24f, 24f),
+                new Vector2(0f, 16f), new Vector2(28f, 28f),
                 TextAlignmentOptions.Center);
-            СоздатьТекст("ArrowDown", barRect, "▼", 17,
+            Image upHit = arrowUp.gameObject.AddComponent<Image>();
+            upHit.color = new Color(1f, 1f, 1f, 0f);
+            Button upButton = arrowUp.gameObject.AddComponent<Button>();
+            upButton.targetGraphic = upHit;
+            upButton.onClick.AddListener(() =>
+            {
+                if (scrollRectЖурнала != null)
+                    scrollRectЖурнала.verticalNormalizedPosition = Mathf.Clamp01(scrollRectЖурнала.verticalNormalizedPosition + 0.2f);
+            });
+            TMP_Text arrowDown = СоздатьТекст("ArrowDown", barRect, "▼", 17,
                 new Color32(245, 184, 46, 255),
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, -16f), new Vector2(24f, 24f),
+                new Vector2(0f, -16f), new Vector2(28f, 28f),
                 TextAlignmentOptions.Center);
+            Image downHit = arrowDown.gameObject.AddComponent<Image>();
+            downHit.color = new Color(1f, 1f, 1f, 0f);
+            Button downButton = arrowDown.gameObject.AddComponent<Button>();
+            downButton.targetGraphic = downHit;
+            downButton.onClick.AddListener(() =>
+            {
+                if (scrollRectЖурнала != null)
+                    scrollRectЖурнала.verticalNormalizedPosition = Mathf.Clamp01(scrollRectЖурнала.verticalNormalizedPosition - 0.2f);
+            });
         }
 
         // Footer.
