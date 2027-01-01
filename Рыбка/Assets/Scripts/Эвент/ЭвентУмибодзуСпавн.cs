@@ -20,10 +20,6 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
     public float времяПогружения = 5f;
     [Tooltip("Управляет ускорением и замедлением движения во время погружения.")]
     public AnimationCurve криваяПогружения = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
-    [Tooltip("Перетащи сюда Умибодзу, размещённого прямо на сцене. Клавиша J проверит его погружение без уничтожения объекта.")]
-    public Transform объектДляТестаПогружения;
-    [Tooltip("Временный тест: клавиша J погружает назначенный выше объект и Умибодзу, созданных спавнерами.")]
-    public bool тестПогруженияНаJ = true;
 
     [Header("Аудио")]
     public Transform игрок;
@@ -34,28 +30,6 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
     private readonly List<GameObject> заспавненныеОбъекты = new List<GameObject>();
     private readonly List<AudioSource> аудиоИсточники = new List<AudioSource>();
     private bool выполняетсяПогружение;
-    private bool выполняетсяТестовоеПогружение;
-    private static int последнийКадрПроверкиJ = -1;
-
-    private void Update()
-    {
-        if (!тестПогруженияНаJ || !Input.GetKeyDown(KeyCode.J))
-            return;
-
-        // Не допускаем многократного запуска от нескольких спавнеров в одном кадре.
-        if (последнийКадрПроверкиJ == Time.frameCount)
-            return;
-
-        последнийКадрПроверкиJ = Time.frameCount;
-
-        ЭвентУмибодзуСпавн[] всеСпавнеры = FindObjectsOfType<ЭвентУмибодзуСпавн>();
-        foreach (ЭвентУмибодзуСпавн спавнер in всеСпавнеры)
-        {
-            спавнер.Удалить();
-            if (спавнер.тестПогруженияНаJ && спавнер.объектДляТестаПогружения != null)
-                спавнер.StartCoroutine(спавнер.ПлавноПогрузитьТестовыйОбъект());
-        }
-    }
 
     public void Спавнить()
     {
@@ -97,49 +71,6 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
             return;
 
         StartCoroutine(ОпуститьИУдалитьПлавно());
-    }
-
-    private IEnumerator ПлавноПогрузитьТестовыйОбъект()
-    {
-        if (выполняетсяТестовоеПогружение || объектДляТестаПогружения == null)
-            yield break;
-
-        выполняетсяТестовоеПогружение = true;
-
-        Transform объект = объектДляТестаПогружения;
-        Vector3 стартоваяПозиция = объект.position;
-        Vector3 конечнаяПозиция = new Vector3(
-            стартоваяПозиция.x,
-            высотаОпустить,
-            стартоваяПозиция.z
-        );
-
-        AudioSource источник = объект.GetComponent<AudioSource>();
-        float начальнаяГромкость = источник != null ? источник.volume : 0f;
-        float duration = Mathf.Max(0.1f, времяПогружения);
-        float t = 0f;
-
-        while (t < duration && объект != null)
-        {
-            t += Time.deltaTime;
-            float progress = Mathf.Clamp01(t / duration);
-            float движение = криваяПогружения != null
-                ? Mathf.Clamp01(криваяПогружения.Evaluate(progress))
-                : progress;
-
-            объект.position = Vector3.LerpUnclamped(стартоваяПозиция, конечнаяПозиция, движение);
-
-            if (источник != null)
-                источник.volume = Mathf.Lerp(начальнаяГромкость, 0f, движение);
-
-            yield return null;
-        }
-
-        if (объект != null)
-            объект.position = конечнаяПозиция;
-
-        // Тестовый объект остаётся на сцене: его не уничтожаем.
-        выполняетсяТестовоеПогружение = false;
     }
 
     private IEnumerator ОпуститьИУдалитьПлавно()
