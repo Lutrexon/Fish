@@ -302,6 +302,26 @@ public class ЗаписьРекордов : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Пересчитывает layout карточек после обновления списка и возвращает прокрутку к началу.
+    /// Не изменяет сохранённые размеры, anchors или отступы элементов интерфейса.
+    /// </summary>
+    private void ПересчитатьМакетИВернутьВерх()
+    {
+        if (контейнерСлотов == null) return;
+
+        Canvas.ForceUpdateCanvases();
+
+        RectTransform content = контейнерСлотов as RectTransform;
+        if (content != null)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+
+        if (scrollRectЖурнала != null)
+            scrollRectЖурнала.verticalNormalizedPosition = 1f;
+
+        Canvas.ForceUpdateCanvases();
+    }
+
     private void ОбновитьФутер()
     {
         List<Рекорд> пойманные = рекорды.Where(r => r != null && r.предмет != null).ToList();
