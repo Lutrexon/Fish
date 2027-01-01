@@ -97,6 +97,7 @@ public class ЗаписьРекордов : MonoBehaviour
         if (ЯзыкСистемы.инстанс != null)
             ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализациюЖурнала;
 
+        НастроитьРавномерныеВкладки();
         СобратьПолнуюКомпоновку();
         ИсправитьРазметкуЖурнала();
         ПривязатьСтрелкиПрокрутки();
@@ -117,6 +118,74 @@ public class ЗаписьРекордов : MonoBehaviour
         ПрименитьШрифтЖурнала();
     }
 
+
+
+    private void НастроитьРавномерныеВкладки()
+    {
+        if (кнопкиВкладок == null || кнопкиВкладок.Length < 4 || кнопкиВкладок[0] == null)
+            return;
+
+        Transform панельВкладок = кнопкиВкладок[0].transform.parent;
+        if (панельВкладок == null)
+            return;
+
+        // Все четыре кнопки должны находиться в одном Toolbar.
+        for (int i = 1; i < 4; i++)
+        {
+            if (кнопкиВкладок[i] == null || кнопкиВкладок[i].transform.parent != панельВкладок)
+                return;
+        }
+
+        HorizontalLayoutGroup раскладка = панельВкладок.GetComponent<HorizontalLayoutGroup>();
+        if (раскладка == null)
+            раскладка = панельВкладок.gameObject.AddComponent<HorizontalLayoutGroup>();
+
+        раскладка.padding = new RectOffset(8, 8, 5, 5);
+        раскладка.spacing = 8f;
+        раскладка.childAlignment = TextAnchor.MiddleCenter;
+        раскладка.childControlWidth = true;
+        раскладка.childControlHeight = false;
+        раскладка.childForceExpandWidth = true;
+        раскладка.childForceExpandHeight = false;
+        раскладка.childScaleWidth = false;
+        раскладка.childScaleHeight = false;
+        раскладка.reverseArrangement = false;
+
+        // ToolbarDivider остаётся на своём месте визуально, но не участвует
+        // в расчёте ширины четырёх вкладок.
+        Transform разделитель = панельВкладок.Find("ToolbarDivider");
+        if (разделитель != null)
+        {
+            LayoutElement элементРазметки = разделитель.GetComponent<LayoutElement>();
+            if (элементРазметки == null)
+                элементРазметки = разделитель.gameObject.AddComponent<LayoutElement>();
+            элементРазметки.ignoreLayout = true;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            RectTransform rect = кнопкиВкладок[i].GetComponent<RectTransform>();
+            if (rect == null)
+                continue;
+
+            Vector2 min = rect.anchorMin;
+            Vector2 max = rect.anchorMax;
+            min.x = 0.5f;
+            max.x = 0.5f;
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+
+            Vector2 size = rect.sizeDelta;
+            size.x = 0f;
+            rect.sizeDelta = size;
+
+            Vector2 position = rect.anchoredPosition;
+            position.x = 0f;
+            rect.anchoredPosition = position;
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)панельВкладок);
+    }
 
     private void ИнициализироватьПутьЖурнала()
     {
