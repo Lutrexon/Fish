@@ -33,6 +33,7 @@ public class ДанныеРекордаЖурнала
     public float цена;
     public bool новаяРыба;
     public bool новыйРекорд;
+    public long новаяРыбаИстекаетUtcTicks;
     public int количествоПоимок;
     public float суммарныйВесВКг;
     public float суммарнаяСтоимость;
