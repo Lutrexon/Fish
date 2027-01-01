@@ -39,6 +39,7 @@ public class ИнвентарьУлова : MonoBehaviour
     private ИгрокКамера камераИгрока;
     private bool камераМоглаДвигатьсяДоОкна;
     private bool окноЗакрывается;
+    private Coroutine корутинаПаузы;
 
 
     [Header("График")]
@@ -130,7 +131,9 @@ public class ИнвентарьУлова : MonoBehaviour
 
         if (панельAnimator != null) панельAnimator.Play("Открыта");
 
-        StartCoroutine(ТормозимЧерезПаузы());
+        if (корутинаПаузы != null)
+            StopCoroutine(корутинаПаузы);
+        корутинаПаузы = StartCoroutine(ТормозимЧерезПаузы());
 
         if (записьРекордов != null)
         {
@@ -184,7 +187,16 @@ public class ИнвентарьУлова : MonoBehaviour
     private IEnumerator ТормозимЧерезПаузы()
     {
         yield return new WaitForSecondsRealtime(0.6f);
+
+        // Если окно уже закрыли, нельзя замораживать игру запоздалой корутиной.
+        if (панельУлова == null || !панельУлова.activeInHierarchy)
+        {
+            корутинаПаузы = null;
+            yield break;
+        }
+
         Time.timeScale = 0f;
+        корутинаПаузы = null;
         Debug.Log("Время остановлено");
     }
 
@@ -397,6 +409,12 @@ public class ИнвентарьУлова : MonoBehaviour
             yield break;
 
         окноЗакрывается = true;
+
+        if (корутинаПаузы != null)
+        {
+            StopCoroutine(корутинаПаузы);
+            корутинаПаузы = null;
+        }
 
         if (панельУлова != null)
             панельУлова.SetActive(false);
