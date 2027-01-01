@@ -79,13 +79,13 @@ public class РазбиваемаяКарта : MonoBehaviour
 
         while (tShake < shakeTime)
         {
-            tShake += Time.deltaTime;
+            tShake += Time.unscaledDeltaTime;
             RectTransform rt = отдельныйКусок.rectTransform;
             Vector2 старт = rt.anchoredPosition;   // ← сохраняем изначальную позицию ДО цикла
 
             while (tShake < shakeTime)
             {
-                tShake += Time.deltaTime;
+                tShake += Time.unscaledDeltaTime;
 
                 if (отдельныйКусок != null)
                 {
@@ -98,7 +98,7 @@ public class РазбиваемаяКарта : MonoBehaviour
                 {
                     float targetAlpha = 1f;
                     Color c = главныйКусок.color;
-                    c.a = Mathf.Lerp(c.a, targetAlpha, Time.deltaTime * 5f);
+                    c.a = Mathf.Lerp(c.a, targetAlpha, Time.unscaledDeltaTime * 5f);
                     главныйКусок.color = c;
                 }
 
@@ -113,7 +113,7 @@ public class РазбиваемаяКарта : MonoBehaviour
             {
                 float targetAlpha = 1f;
                 Color c = главныйКусок.color;
-                c.a = Mathf.Lerp(c.a, targetAlpha, Time.deltaTime * 5f);
+                c.a = Mathf.Lerp(c.a, targetAlpha, Time.unscaledDeltaTime * 5f);
                 главныйКусок.color = c;
             }
 
@@ -173,10 +173,10 @@ public class РазбиваемаяКарта : MonoBehaviour
         float t = 0f;
         while (t < 1f)
         {
-            t += Time.deltaTime * скорость;
+            t += Time.unscaledDeltaTime * скорость;
             for (int i = 0; i < n; i++)
             {
-                spawned[i].rectTransform.anchoredPosition += направления[i] * скоростиКусков[i] * Time.deltaTime;
+                spawned[i].rectTransform.anchoredPosition += направления[i] * скоростиКусков[i] * Time.unscaledDeltaTime;
                 spawned[i].color = new Color(1, 1, 1, 1f - t * fadeSpeed);
             }
             yield return null;
