@@ -235,6 +235,18 @@ public class СлотСохранения : MonoBehaviour
 
         string путьПапкиСохранений = Path.Combine(Application.dataPath, "../Миры");
         string папкаСлота = Path.Combine(путьПапкиСохранений, "Слот " + номерСлота);
+        string путьСохраненияСлота = Path.Combine(папкаСлота, "Сохранение");
+
+        // Если удаляется активный слот, не оставляем статический путь на
+        // уже удалённую папку: следующий новый слот не должен унаследовать его.
+        if (!string.IsNullOrEmpty(текущийПутьСлота) &&
+            string.Equals(
+                Path.GetFullPath(текущийПутьСлота).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                Path.GetFullPath(путьСохраненияСлота).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                System.StringComparison.OrdinalIgnoreCase))
+        {
+            текущийПутьСлота = null;
+        }
 
         if (Directory.Exists(папкаСлота))
         {
