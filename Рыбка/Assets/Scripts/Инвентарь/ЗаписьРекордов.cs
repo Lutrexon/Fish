@@ -14,6 +14,11 @@ public class Рекорд
     public bool новаяРыба;
     public bool новыйРекорд;
 
+    // Статистика всех экземпляров этого вида, отдельно от лучшего рекорда.
+    public int количествоПоимок;
+    public float суммарныйВесВКг;
+    public float суммарнаяСтоимость;
+
 
 }
 
@@ -53,6 +58,9 @@ public class ЗаписьРекордов : MonoBehaviour
 
     private void OnEnable()
     {
+        if (ЯзыкСистемы.инстанс != null)
+            ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализациюЖурнала;
+
         СобратьПолнуюКомпоновку();
         ИсправитьРазметкуЖурнала();
         ПривязатьСтрелкиПрокрутки();
@@ -67,12 +75,16 @@ public class ЗаписьРекордов : MonoBehaviour
             if (кнопкиВкладок.Length > 3 && кнопкиВкладок[3] != null) кнопкиВкладок[3].onClick.AddListener(СортироватьПоВесу);
         }
 
+        ОбновитьЛокализациюЖурнала();
         ОбновитьВидВкладок();
         ОбновитьСписок();
     }
 
     private void OnDisable()
     {
+        if (ЯзыкСистемы.инстанс != null)
+            ЯзыкСистемы.ЯзыкСменён -= ОбновитьЛокализациюЖурнала;
+
         if (полеПоиска != null)
             полеПоиска.onValueChanged.RemoveListener(ФильтрПоиска);
 
@@ -126,11 +138,16 @@ public class ЗаписьРекордов : MonoBehaviour
         }
         else
         {
+            ИнициализироватьСтаруюСтатистику(запись);
             bool улучшенаЦена = цена > запись.цена;
             запись.вес = Mathf.Max(запись.вес, вес);
             запись.цена = Mathf.Max(запись.цена, цена);
             if (улучшенаЦена && !запись.новаяРыба) запись.новыйРекорд = true;
         }
+
+        запись.количествоПоимок++;
+        запись.суммарныйВесВКг += ПеревестиВКилограммы(вес, предмет.Вес);
+        запись.суммарнаяСтоимость += цена;
 
         ОбновитьСписок();
     }
@@ -340,11 +357,113 @@ public class ЗаписьРекордов : MonoBehaviour
     private void ОбновитьФутер()
     {
         List<Рекорд> пойманные = рекорды.Where(r => r != null && r.предмет != null).ToList();
-        float сумма = пойманные.Sum(r => r.цена);
-        float общийВес = пойманные.Sum(r => r.вес);
-        if (текстОбщейСтоимость != null) текстОбщейСтоимость.text = $"{сумма:F2} $";
-        if (текстОбщегоВеса != null) текстОбщегоВеса.text = $"{общийВес:F2} кг";
-        if (текстВсегоРыб != null) текстВсегоРыб.text = пойманные.Count.ToString();
+        foreach (Рекорд запись in пойманные)
+            ИнициализироватьСтаруюСтатистику(запись);
+
+        float сумма = пойманные.Sum(r => r.суммарнаяСтоимость);
+        float общийВесВКг = пойманные.Sum(r => r.суммарныйВесВКг);
+        int всегоПоимок = пойманные.Sum(r => r.количествоПоимок);
+        if (текстОбщейСтоимость != null) текстОбщейСтоимость.text = сумма.ToString("F2", ПолучитьКультуру()) + " $";
+        if (текстОбщегоВеса != null) текстОбщегоВеса.text = ФорматироватьОбщийВес(общийВесВКг);
+        if (текстВсегоРыб != null) текстВсегоРыб.text = всегоПоимок.ToString();
+    }
+
+    private void ИнициализироватьСтаруюСтатистику(Рекорд запись)
+    {
+        if (запись == null || запись.предмет == null || запись.количествоПоимок > 0) return;
+        // Старые сохранения содержат только лучший улов вида. Считаем его одной
+        // исторической поимкой, чтобы обновление не обнуляло прежнюю статистику.
+        запись.количествоПоимок = 1;
+        запись.суммарныйВесВКг = ПеревестиВКилограммы(запись.вес, запись.предмет.Вес);
+        запись.суммарнаяСтоимость = запись.цена;
+    }
+
+    private static float ПеревестиВКилограммы(float значение, Вес единица)
+    {
+        switch (единица)
+        {
+            case Вес.Гр: return значение / 1000f;
+            case Вес.Кг: return значение;
+            case Вес.Цн: return значение * 100f;
+            case Вес.Тн: return значение * 1000f;
+            default: return значение;
+        }
+    }
+
+    private static string ФорматироватьОбщийВес(float весВКг)
+    {
+        bool english = ЯзыкСистемы.инстанс != null &&
+            ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
+        if (весВКг < 1f)
+        {
+            float граммы = весВКг * 1000f;
+            return граммы.ToString("F0", ПолучитьКультуру()) + (english ? " g" : " гр");
+        }
+        if (весВКг < 1000f)
+            return весВКг.ToString("F2", ПолучитьКультуру()) + (english ? " kg" : " кг");
+        if (весВКг < 100000f)
+            return (весВКг / 100f).ToString("F2", ПолучитьКультуру()) + (english ? " cwt" : " цн");
+        return (весВКг / 1000f).ToString("F2", ПолучитьКультуру()) + (english ? " t" : " т");
+    }
+
+    private static System.Globalization.CultureInfo ПолучитьКультуру()
+    {
+        return ЯзыкСистемы.инстанс != null &&
+            ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English
+            ? System.Globalization.CultureInfo.GetCultureInfo("en-US")
+            : System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+    }
+
+    private void ОбновитьЛокализациюЖурнала()
+    {
+        bool english = ЯзыкСистемы.инстанс != null &&
+            ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
+        string[] tabs = english
+            ? new[] { "ALL", "NEW", "BY PRICE", "BY WEIGHT" }
+            : new[] { "ВСЕ", "НОВЫЕ", "ПО ЦЕНЕ", "ПО ВЕСУ" };
+
+        if (кнопкиВкладок != null)
+        {
+            for (int i = 0; i < кнопкиВкладок.Length && i < tabs.Length; i++)
+            {
+                if (кнопкиВкладок[i] == null) continue;
+                TMP_Text label = кнопкиВкладок[i].GetComponentInChildren<TMP_Text>(true);
+                if (label != null) label.text = tabs[i];
+            }
+        }
+
+        if (кореньЖурнала == null && контейнерСлотов != null && контейнерСлотов.parent != null)
+            кореньЖурнала = контейнерСлотов.parent.parent as RectTransform;
+        if (кореньЖурнала != null)
+        {
+            УстановитьТекст(кореньЖурнала.Find("Header/JournalTitle"), english ? "Catch Journal" : "Журнал улова");
+            УстановитьТекст(кореньЖурнала.Find("Footer/TotalPrice/Label"), english ? "TOTAL VALUE" : "ОБЩАЯ СТОИМОСТЬ");
+            УстановитьТекст(кореньЖурнала.Find("Footer/TotalWeight/Label"), english ? "TOTAL WEIGHT" : "ОБЩИЙ ВЕС");
+            УстановитьТекст(кореньЖурнала.Find("Footer/TotalFish/Label"), english ? "TOTAL FISH" : "ВСЕГО РЫБ");
+            Transform back = кореньЖурнала.Find("Footer");
+            if (back != null)
+            {
+                TMP_Text[] texts = back.GetComponentsInChildren<TMP_Text>(true);
+                foreach (TMP_Text text in texts)
+                    if (text.text == "Вернуться в меню" || text.text == "Back to menu")
+                        text.text = english ? "Back to menu" : "Вернуться в меню";
+            }
+        }
+
+        if (полеПоиска != null && полеПоиска.placeholder != null)
+        {
+            TMP_Text placeholder = полеПоиска.placeholder.GetComponent<TMP_Text>();
+            if (placeholder != null)
+                placeholder.text = english ? "Enter a name..." : "Введите название...";
+        }
+        ОбновитьФутер();
+    }
+
+    private static void УстановитьТекст(Transform target, string value)
+    {
+        if (target == null) return;
+        TMP_Text text = target.GetComponent<TMP_Text>();
+        if (text != null) text.text = value;
     }
 
     public void ОтметитьНовыеПросмотренными()
