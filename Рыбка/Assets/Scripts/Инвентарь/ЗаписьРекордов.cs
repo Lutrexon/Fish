@@ -186,29 +186,34 @@ public class Рекорд
                 Image handle = полосаПрокрутки.handleRect.GetComponent<Image>();
                 if (handle != null) handle.color = new Color32(245, 184, 46, 255);
             }
-            TMP_Text arrowUp = СоздатьТекст("ArrowUp", barRect, "▲", 17,
-                new Color32(245, 184, 46, 255),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, 16f), new Vector2(28f, 28f),
-                TextAlignmentOptions.Center);
-            Image upHit = arrowUp.gameObject.AddComponent<Image>();
-            upHit.color = new Color(1f, 1f, 1f, 0f);
-            Button upButton = arrowUp.gameObject.AddComponent<Button>();
-            upButton.targetGraphic = upHit;
+            RectTransform upRect = СоздатьRect("ArrowUp", barRect);
+            upRect.anchorMin = upRect.anchorMax = new Vector2(0.5f, 1f);
+            upRect.pivot = new Vector2(0.5f, 0.5f);
+            upRect.anchoredPosition = new Vector2(0f, 16f);
+            upRect.sizeDelta = new Vector2(28f, 28f);
+            Image upImage = upRect.gameObject.AddComponent<Image>();
+            upImage.sprite = ПиксельныеИконкиЖурнала.Получить("arrowUp");
+            upImage.color = new Color32(245, 184, 46, 255);
+            upImage.preserveAspect = true;
+            Button upButton = upRect.gameObject.AddComponent<Button>();
+            upButton.targetGraphic = upImage;
             upButton.onClick.AddListener(() =>
             {
                 if (scrollRectЖурнала != null)
                     scrollRectЖурнала.verticalNormalizedPosition = Mathf.Clamp01(scrollRectЖурнала.verticalNormalizedPosition + 0.2f);
             });
-            TMP_Text arrowDown = СоздатьТекст("ArrowDown", barRect, "▼", 17,
-                new Color32(245, 184, 46, 255),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, -16f), new Vector2(28f, 28f),
-                TextAlignmentOptions.Center);
-            Image downHit = arrowDown.gameObject.AddComponent<Image>();
-            downHit.color = new Color(1f, 1f, 1f, 0f);
-            Button downButton = arrowDown.gameObject.AddComponent<Button>();
-            downButton.targetGraphic = downHit;
+
+            RectTransform downRect = СоздатьRect("ArrowDown", barRect);
+            downRect.anchorMin = downRect.anchorMax = new Vector2(0.5f, 0f);
+            downRect.pivot = new Vector2(0.5f, 0.5f);
+            downRect.anchoredPosition = new Vector2(0f, -16f);
+            downRect.sizeDelta = new Vector2(28f, 28f);
+            Image downImage = downRect.gameObject.AddComponent<Image>();
+            downImage.sprite = ПиксельныеИконкиЖурнала.Получить("arrowDown");
+            downImage.color = new Color32(245, 184, 46, 255);
+            downImage.preserveAspect = true;
+            Button downButton = downRect.gameObject.AddComponent<Button>();
+            downButton.targetGraphic = downImage;
             downButton.onClick.AddListener(() =>
             {
                 if (scrollRectЖурнала != null)
