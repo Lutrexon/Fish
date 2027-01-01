@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using System.Collections;
 
 public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
@@ -20,6 +21,7 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
     private RectTransform цельRect;
     private Coroutine анимация;
     private Vector3 центрВизуальныхЭлементов;
+    private bool позицияУправляетсяLayoutGroup;
 
     private void Awake()
     {
@@ -33,7 +35,11 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
         цельRect = цельДляМасштабирования as RectTransform;
 
         if (цельRect != null)
+        {
             исходнаяПозиция = цельRect.anchoredPosition;
+            позицияУправляетсяLayoutGroup = цельRect.parent != null &&
+                цельRect.parent.GetComponent<LayoutGroup>() != null;
+        }
     }
 
     private void OnEnable()
@@ -181,7 +187,7 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
 
     private void ОбновитьПоложениеДляМасштабированияОтЦентра(Vector3 текущийРазмер)
     {
-        if (цельRect == null)
+        if (цельRect == null || позицияУправляетсяLayoutGroup)
             return;
 
         // Некоторые кнопки главного меню имеют пустой RectTransform,
@@ -201,7 +207,9 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
         if (цельДляМасштабирования != null)
             цельДляМасштабирования.localScale = исходныйРазмер;
 
-        if (цельRect != null)
+        // LayoutGroup сам размещает дочерние кнопки. Запись anchoredPosition
+        // поверх его расчётов вызывала краткий скачок кнопок в сторону.
+        if (цельRect != null && !позицияУправляетсяLayoutGroup)
             цельRect.anchoredPosition = исходнаяПозиция;
     }
 }
