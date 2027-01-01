@@ -32,6 +32,7 @@ public class КидатьСтрелки : MonoBehaviour
     public TMP_Text текстПодсказкиДвижения;
 
     private Color исходныйЦветПодсказки = Color.white;
+    private Material материалПодсказокСОбводкой;
 
     private void Awake()
     {
@@ -40,6 +41,8 @@ public class КидатьСтрелки : MonoBehaviour
 
         if (текстПодсказкиДвижения != null)
             исходныйЦветПодсказки = текстПодсказкиДвижения.color;
+
+        ПрименитьШрифтПодсказокСБелойОбводкой();
     }
 
     private void OnEnable()
@@ -50,6 +53,51 @@ public class КидатьСтрелки : MonoBehaviour
     private void OnDisable()
     {
         ЯзыкСистемы.ЯзыкСменён -= ОбновитьТекстПодсказки;
+    }
+
+    private void ПрименитьШрифтПодсказокСБелойОбводкой()
+    {
+        // Отдельный экземпляр материала: белая обводка затрагивает только
+        // надписи мини-игры и не меняет Name1 в журнале или остальных меню.
+        TMP_FontAsset шрифт = Resources.Load<TMP_FontAsset>("Fonts & Materials/нейм 1");
+        if (шрифт == null || шрифт.material == null)
+            return;
+
+        материалПодсказокСОбводкой = new Material(шрифт.material);
+        материалПодсказокСОбводкой.name = шрифт.material.name + " (White Outline)";
+        if (материалПодсказокСОбводкой.HasProperty("_OutlineWidth"))
+            материалПодсказокСОбводкой.SetFloat("_OutlineWidth", 0.18f);
+        if (материалПодсказок.HasProperty("_OutlineColor"))
+            материалПодсказокСОбводкой.SetColor("_OutlineColor", Color.white);
+        материалПодсказокСОбводкой.EnableKeyword("OUTLINE_ON");
+
+        ПрименитьШрифтКОбъекту(ПодсказкаДвижения, шрифт, материалПодсказокСОбводкой);
+        ПрименитьШрифтКОбъекту(ПодсказкаТянуть, шрифт, материалПодсказок);
+        ПрименитьШрифтКОбъекту(ПодсказкаПрыгать, шрифт, материалПодсказок);
+    }
+
+    private void ПрименитьШрифтКОбъекту(GameObject объект, TMP_FontAsset шрифт, Material материал)
+    {
+        if (объект == null)
+            return;
+
+        TMP_Text[] тексты = объект.GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text текст in тексты)
+        {
+            if (текст == null)
+                continue;
+
+            текст.font = шрифт;
+            текст.fontSharedMaterial = материал;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        // Материал создаётся отдельно для подсказок и освобождается вместе
+        // с контроллером мини-игры.
+        if (материалПодсказокСОбводкой != null)
+            Destroy(материалПодсказокСОбводкой);
     }
 
     private static void УстановитьАктивность(GameObject объект, bool активен)
