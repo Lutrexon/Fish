@@ -234,9 +234,16 @@ public class ЗаписьРекордов : MonoBehaviour
     {
         НастроитьСеткуКарточек();
 
-        // Повторно используем сохранённые в сцене Edit Mode preview-карточки,
-        // чтобы не терять пользовательские настройки их RectTransform.
-        int существовало = контейнерСлотов.childCount;
+        // В Play Mode карточки всегда создаются из назначенного Prefab.
+        // Сохранённые в сцене Edit Mode preview-объекты не должны подменять шаблон.
+        if (Application.isPlaying)
+        {
+            for (int i = контейнерСлотов.childCount - 1; i >= 0; i--)
+                Destroy(контейнерСлотов.GetChild(i).gameObject);
+        }
+
+        // В Edit Mode можно переиспользовать preview-карточки редактора.
+        int существовало = Application.isPlaying ? 0 : контейнерСлотов.childCount;
         int использовать = Mathf.Min(существовало, список.Count);
 
         foreach (Рекорд запись in рекорды)
