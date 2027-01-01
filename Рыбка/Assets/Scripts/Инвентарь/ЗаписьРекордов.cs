@@ -78,6 +78,41 @@ public class ЗаписьРекордов : MonoBehaviour
         ОбновитьЛокализациюЖурнала();
         ОбновитьВидВкладок();
         ОбновитьСписок();
+        ПрименитьШрифтЖурнала();
+    }
+
+    private void ПрименитьШрифтЖурнала()
+    {
+        // Name1 лежит внутри Resources/Fonts & Materials и используется
+        // как единый шрифт для заголовков, вкладок, футера, поиска и карточек.
+        TMP_FontAsset шрифт = Resources.Load<TMP_FontAsset>("Fonts & Materials/нейм 1");
+        if (шрифт == null) return;
+
+        // Убираем контур из материала Name1: карточки должны оставаться
+        // чистыми, без серой обводки вокруг букв.
+        Material материалШрифта = шрифт.material;
+        if (материалШрифта != null)
+        {
+            if (материалШрифта.HasProperty("_OutlineWidth"))
+                материалШрифта.SetFloat("_OutlineWidth", 0f);
+            if (материалШрифта.HasProperty("_OutlineColor"))
+                материалШрифта.SetColor("_OutlineColor", Color.clear);
+        }
+
+        Transform областьЖурнала = кореньЖурнала;
+        if (областьЖурнала == null && контейнерСлотов != null &&
+            контейнерСлотов.parent != null && контейнерСлотов.parent.parent != null)
+            областьЖурнала = контейнерСлотов.parent.parent;
+
+        if (областьЖурнала == null) return;
+
+        TMP_Text[] всеТексты = областьЖурнала.GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text текст in всеТексты)
+        {
+            if (текст == null) continue;
+            текст.font = шрифт;
+            текст.fontSharedMaterial = шрифт.material;
+        }
     }
 
     private void OnDisable()
