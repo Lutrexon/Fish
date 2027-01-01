@@ -205,6 +205,7 @@ public class ЗаписьРекордов : MonoBehaviour
 
     private void СоздатьКарточки(List<Предмет> список)
     {
+        НастроитьСеткуКарточек();
         for (int i = контейнерСлотов.childCount - 1; i >= 0; i--)
             Destroy(контейнерСлотов.GetChild(i).gameObject);
 
@@ -215,6 +216,7 @@ public class ЗаписьРекордов : MonoBehaviour
         {
             GameObject слотОбъект = Instantiate(префабСлота, контейнерСлотов);
             слотОбъект.SetActive(true);
+            слотОбъект.transform.localScale = Vector3.one;
             СлотИнвентаряРекорды ui = слотОбъект.GetComponent<СлотИнвентаряРекорды>();
             if (ui == null)
             {
@@ -234,6 +236,43 @@ public class ЗаписьРекордов : MonoBehaviour
                 else if (запись.новыйРекорд) ui.ПоказатьНовыйРекорд();
                 else ui.СкрытьМетки();
             }
+        }
+    }
+
+    private void НастроитьСеткуКарточек()
+    {
+        GridLayoutGroup сетка = контейнерСлотов.GetComponent<GridLayoutGroup>();
+        if (сетка == null)
+            сетка = контейнерСлотов.gameObject.AddComponent<GridLayoutGroup>();
+
+        сетка.startAxis = GridLayoutGroup.Axis.Horizontal;
+        сетка.startCorner = GridLayoutGroup.Corner.UpperLeft;
+        сетка.childAlignment = TextAnchor.UpperLeft;
+        сетка.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        сетка.constraintCount = 2;
+        сетка.spacing = new Vector2(18f, 18f);
+        сетка.padding = new RectOffset(16, 16, 16, 16);
+
+        RectTransform область = контейнерСлотов.parent as RectTransform;
+        float ширина = область != null ? область.rect.width : 1200f;
+        float ширинаКарточки = Mathf.Max(260f, (ширина - 16f * 2f - 18f - 24f) / 2f);
+        сетка.cellSize = new Vector2(ширинаКарточки, 220f);
+
+        ContentSizeFitter размер = контейнерСлотов.GetComponent<ContentSizeFitter>();
+        if (размер == null)
+            размер = контейнерСлотов.gameObject.AddComponent<ContentSizeFitter>();
+
+        размер.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        размер.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        RectTransform rect = контейнерСлотов as RectTransform;
+        if (rect != null)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(0f, 0f);
         }
     }
 
