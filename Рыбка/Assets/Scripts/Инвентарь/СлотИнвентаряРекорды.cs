@@ -43,7 +43,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
        
 
         if (ЯзыкСистемы.инстанс != null)
-            ЯзыкСистемы.ЯзыкСменён += ОбновитьТекущийЯзык;
+            ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализациюКарточки;
        
 
         // обновляем текст и единицы веса при включении
@@ -54,13 +54,17 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         ОбновитьМеткиПоЯзыку();
         ОбновитьТекущийЯзык();
 
-        // В журнале весь вес отображается в килограммах.
-        string весСтрокой = вес.ToString("F2", CultureInfo.GetCultureInfo("ru-RU"));
-        string ценаСтрокой = цена.ToString("F2", CultureInfo.GetCultureInfo("ru-RU"));
+        bool english = ЯзыкСистемы.инстанс != null &&
+            ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
+        CultureInfo culture = CultureInfo.GetCultureInfo(english ? "en-US" : "ru-RU");
+        string весСтрокой = неизвестнаяРыба
+            ? "???"
+            : вес.ToString("F2", culture) + " <color=" + ПолучитьЦветЕдиницы(текущийВес) + ">" + ПолучитьЕдиницу(текущийВес) + "</color>";
+        string ценаСтрокой = неизвестнаяРыба ? "???" : цена.ToString("F2", culture);
 
         if (весText != null)
         {
-            весText.text = весСтрокой + " <color=#E65C5C>кг</color>";
+            весText.text = весСтрокой;
             весText.gameObject.SetActive(true);
         }
 
@@ -75,7 +79,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private void OnDisable()
     {
         if (ЯзыкСистемы.инстанс != null)
-            ЯзыкСистемы.ЯзыкСменён -= ОбновитьТекущийЯзык;
+            ЯзыкСистемы.ЯзыкСменён -= ОбновитьЛокализациюКарточки;
       
     }
     public void СкрытьМетки()
@@ -103,6 +107,13 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         if (аниматорРекорда != null && аниматорРекорда.enabled)
             аниматорРекорда.Play("Рекорд", 0, 0f);
     }
+    private void ОбновитьЛокализациюКарточки()
+    {
+        ОбновитьТекущийЯзык();
+        ОбновитьМеткиПоЯзыку();
+        ОбновитьКл(текущийВесЗначение, текущаяЦенаЗначение);
+    }
+
     public void ОбновитьТекущийЯзык()
     {
         if (текущийПредмет == null) return;
@@ -150,6 +161,19 @@ public class СлотИнвентаряРекорды : MonoBehaviour
        
     }
 
+
+    private string ПолучитьЦветЕдиницы(Вес вес)
+    {
+        // Единицы различаются по цвету, граммы всегда нейтрально-серые.
+        switch (вес)
+        {
+            case Вес.Гр: return "#AEB7B7";
+            case Вес.Кг: return "#E65C5C";
+            case Вес.Цн: return "#E6A23C";
+            case Вес.Тн: return "#FFC83D";
+            default: return "#FFFFFF";
+        }
+    }
 
     private string ПолучитьЕдиницу(Вес вес)
     {
@@ -254,7 +278,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
         if (весText != null)
         {
-            весText.text = "??? <color=#E65C5C>кг</color>";
+            весText.text = "??? <color=" + ПолучитьЦветЕдиницы(текущийВес) + ">" + ПолучитьЕдиницу(текущийВес) + "</color>";
             весText.gameObject.SetActive(true);
         }
 
