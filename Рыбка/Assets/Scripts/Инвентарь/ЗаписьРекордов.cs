@@ -225,7 +225,11 @@ public class ЗаписьРекордов : MonoBehaviour
     {
         НастроитьСеткуКарточек();
         for (int i = контейнерСлотов.childCount - 1; i >= 0; i--)
-            Destroy(контейнерСлотов.GetChild(i).gameObject);
+        {
+            GameObject старыйСлот = контейнерСлотов.GetChild(i).gameObject;
+            if (Application.isPlaying) Destroy(старыйСлот);
+            else DestroyImmediate(старыйСлот);
+        }
 
         foreach (Рекорд запись in рекорды)
             if (запись != null) запись.слот = null;
@@ -318,7 +322,7 @@ public class ЗаписьРекордов : MonoBehaviour
         СобратьПолнуюКомпоновку();
         ПривязатьСтрелкиПрокрутки();
         ОбновитьВидВкладок();
-        ОбновитьФутер();
+        ОбновитьСписок();
     }
 
     private void ПривязатьСтрелкиПрокрутки()
