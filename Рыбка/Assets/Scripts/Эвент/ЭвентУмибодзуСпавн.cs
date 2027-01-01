@@ -14,19 +14,44 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
     public float высота = 0f;
     public float высотаОпустить = 0f;
 
+    [Header("Погружение")]
+    [Min(0.1f)]
+    [Tooltip("Длительность погружения в секундах.")]
+    public float времяПогружения = 5f;
+    [Tooltip("Управляет ускорением и замедлением движения во время погружения.")]
+    public AnimationCurve криваяПогружения = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [Tooltip("Временный тест: клавиша J погружает всех Умибодзу на сцене.")]
+    public bool тестПогруженияНаJ = true;
+
     [Header("Аудио")]
     public Transform игрок;
     public float минДистанцияДоИгрока = 2f;
     public float максДистанцияДоИгрока = 20f;
     public float дефолтнаяГромкость = 1f;
 
-    private List<GameObject> заспавненныеОбъекты = new List<GameObject>();
-    private List<AudioSource> аудиоИсточники = new List<AudioSource>();
+    private readonly List<GameObject> заспавненныеОбъекты = new List<GameObject>();
+    private readonly List<AudioSource> аудиоИсточники = new List<AudioSource>();
+    private bool выполняетсяПогружение;
+    private static int последнийКадрПроверкиJ = -1;
 
-  
+    private void Update()
+    {
+        if (!тестПогруженияНаJ || !Input.GetKeyDown(KeyCode.J))
+            return;
+
+        // Не допускаем многократного запуска от нескольких спавнеров в одном кадре.
+        if (последнийКадрПроверкиJ == Time.frameCount)
+            return;
+
+        последнийКадрПроверкиJ = Time.frameCount;
+
+        ЭвентУмибодзуСпавн[] всеСпавнеры = FindObjectsOfType<ЭвентУмибодзуСпавн>();
+        foreach (ЭвентУмибодзуСпавн спавнер in всеСпавнеры)
+            спавнер.Удалить();
+    }
+
     public void Спавнить()
     {
-     
         if (префаб == null || остров == null)
         {
             Debug.LogWarning("Префаб или остров не назначены!");
@@ -46,8 +71,6 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
         заспавненныеОбъекты.Add(spawned);
 
         AudioSource source = spawned.GetComponent<AudioSource>();
-       
-      
         if (source != null)
         {
             source.volume = 0f;
@@ -63,25 +86,37 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
 
     public void Удалить()
     {
+        if (выполняетсяПогружение || заспавненныеОбъекты.Count == 0)
+            return;
+
         StartCoroutine(ОпуститьИУдалитьПлавно());
     }
 
     private IEnumerator ОпуститьИУдалитьПлавно()
     {
-        float duration = 1f;
+        выполняетсяПогружение = true;
+
+        float duration = Mathf.Max(0.1f, времяПогружения);
         float t = 0f;
 
         List<GameObject> объекты = new List<GameObject>(заспавненныеОбъекты);
         List<AudioSource> источники = new List<AudioSource>(аудиоИсточники);
-
         List<Vector3> стартовыеПозиции = new List<Vector3>();
-        foreach (var obj in объекты)
-            стартовыеПозиции.Add(obj ? obj.transform.position : Vector3.zero);
+        List<float> стартоваяГромкость = new List<float>();
+
+        foreach (GameObject obj in объекты)
+            стартовыеПозиции.Add(obj != null ? obj.transform.position : Vector3.zero);
+
+        foreach (AudioSource source in источники)
+            стартоваяГромкость.Add(source != null ? source.volume : 0f);
 
         while (t < duration)
         {
             t += Time.deltaTime;
-            float progress = t / duration;
+            float progress = Mathf.Clamp01(t / duration);
+            float движение = криваяПогружения != null
+                ? Mathf.Clamp01(криваяПогружения.Evaluate(progress))
+                : progress;
 
             for (int i = 0; i < объекты.Count; i++)
             {
@@ -89,45 +124,43 @@ public class ЭвентУмибодзуСпавн : MonoBehaviour
                 {
                     Vector3 старт = стартовыеПозиции[i];
                     Vector3 цель = new Vector3(старт.x, высотаОпустить, старт.z);
-                    объекты[i].transform.position = Vector3.Lerp(старт, цель, progress);
+                    объекты[i].transform.position = Vector3.LerpUnclamped(старт, цель, движение);
                 }
 
                 if (источники[i] != null)
-                {
-                    источники[i].volume = Mathf.Lerp(источники[i].volume, 0f, progress);
-                }
+                    источники[i].volume = Mathf.Lerp(стартоваяГромкость[i], 0f, движение);
             }
 
             yield return null;
         }
 
-        foreach (var obj in объекты)
-            if (obj != null) Destroy(obj);
+        foreach (GameObject obj in объекты)
+        {
+            if (obj != null)
+                Destroy(obj);
+        }
 
         заспавненныеОбъекты.Clear();
         аудиоИсточники.Clear();
+        выполняетсяПогружение = false;
     }
 
     private IEnumerator ПлавноПоднять(GameObject obj)
     {
-        float duration = 1f;
+        const float duration = 1f;
         float t = 0f;
 
         Vector3 startPos = obj.transform.position;
         Vector3 endPos = new Vector3(startPos.x, высота, startPos.z);
 
-        while (t < duration)
+        while (t < duration && obj != null)
         {
             t += Time.deltaTime;
             obj.transform.position = Vector3.Lerp(startPos, endPos, t / duration);
             yield return null;
         }
 
-        obj.transform.position = endPos;
+        if (obj != null)
+            obj.transform.position = endPos;
     }
-
-
-
-
-
 }
