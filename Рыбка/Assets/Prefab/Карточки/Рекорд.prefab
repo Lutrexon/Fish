@@ -759,7 +759,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 4.35
+  m_PixelsPerUnitMultiplier: 0.85
 --- !u!1 &8816605975445305455
 GameObject:
   m_ObjectHideFlags: 0
