@@ -296,7 +296,7 @@ public class СлотИнвентаря : MonoBehaviour
 
         while (t < 1f)
         {
-            t += Time.deltaTime / скоростьАнимации;
+            t += Time.unscaledDeltaTime / скоростьАнимации;
             float новаяАльфа = Mathf.Lerp(старт, цель, t);
             рамка.color = new Color(c.r, c.g, c.b, новаяАльфа);
             yield return null;

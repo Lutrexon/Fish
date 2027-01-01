@@ -313,7 +313,7 @@ public class ФормаИнвентаря : MonoBehaviour
 
         while (t < 1f)
         {
-            t += Time.deltaTime / длительность;
+            t += Time.unscaledDeltaTime / длительность;
             float smooth = криваяРаскрытия.Evaluate(t);
             карта.localPosition = new Vector3(basePos.x, Mathf.Lerp(startY, targetY, smooth), basePos.z);
             yield return null;
@@ -446,7 +446,7 @@ public class ФормаИнвентаря : MonoBehaviour
         // Плавная интерполяция всех карт одновременно
         while (t < 1f)
         {
-            t += Time.deltaTime / duration;
+            t += Time.unscaledDeltaTime / duration;
             float smooth = криваяРаскрытия.Evaluate(t);
 
             for (int i = 0; i < count; i++)
@@ -474,10 +474,65 @@ public class ФормаИнвентаря : MonoBehaviour
 
     public void УдалитьСлот(int индекс)
     {
-        if (индекс >= 0 && индекс < transform.childCount)
-            Destroy(transform.GetChild(индекс).gameObject);
+        if (индекс < 0 || индекс >= transform.childCount)
+            return;
 
-        инвентарь.ВызватьОбновление();
+        Transform удаляемаяКарта = transform.GetChild(индекс);
+        // Отсоединяем удаляемую карту, чтобы она не участвовала в новом веере.
+        удаляемаяКарта.SetParent(transform.parent, true);
+
+        LayoutElement layout = удаляемаяКарта.GetComponent<LayoutElement>();
+        if (layout == null)
+            layout = удаляемаяКарта.gameObject.AddComponent<LayoutElement>();
+        layout.ignoreLayout = true;
+
+        CanvasGroup canvasGroup = удаляемаяКарта.GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+            canvasGroup = удаляемаяКарта.gameObject.AddComponent<CanvasGroup>();
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        Vector3 scale = удаляемаяКарта.localScale;
+        StartCoroutine(АнимацияУдаленияКарты(удаляемаяКарта, canvasGroup, scale));
+
+        if (transform.childCount == 0)
+        {
+            активныйСлот = 0;
+            _savedActiveSlot = -1;
+        }
+        else
+        {
+            активныйСлот = Mathf.Clamp(активныйСлот, 0, transform.childCount - 1);
+            _savedActiveSlot = активныйСлот;
+            РазложитьКарты();
+        }
+
+        if (инвентарь != null)
+            инвентарь.ВызватьОбновление();
+    }
+
+    private IEnumerator АнимацияУдаленияКарты(
+        Transform карта,
+        CanvasGroup canvasGroup,
+        Vector3 исходныйМасштаб)
+    {
+        const float длительность = 0.22f;
+        float время = 0f;
+
+        while (время < 1f && карта != null)
+        {
+            время += Time.unscaledDeltaTime / длительность;
+            float t = Mathf.Clamp01(время);
+            canvasGroup.alpha = 1f - t;
+            карта.localScale = Vector3.Lerp(
+                исходныйМасштаб,
+                исходныйМасштаб * 0.72f,
+                t);
+            yield return null;
+        }
+
+        if (карта != null)
+            Destroy(карта.gameObject);
     }
 
     public IEnumerator АнимацияАктивацииКарты(int индексСлота, ЭлементИнвентаря элемент)

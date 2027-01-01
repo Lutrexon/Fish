@@ -17,6 +17,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
     private Вес текущийВес;
     private Coroutine таймерСтирания;
+    [Min(0.1f)] public float времяПоказаНовойРыбы = 5f;
 
     private bool меткаЗаблокирована;
     private bool неизвестнаяРыба;
@@ -80,7 +81,12 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     {
         if (ЯзыкСистемы.инстанс != null)
             ЯзыкСистемы.ЯзыкСменён -= ОбновитьЛокализациюКарточки;
-      
+
+        if (таймерСтирания != null)
+        {
+            StopCoroutine(таймерСтирания);
+            таймерСтирания = null;
+        }
     }
     public void СкрытьМетки()
     {
@@ -102,11 +108,30 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             return;
         }
         показатьНовуюРыбуПриОбновлении = true;
+        if (таймерСтирания != null)
+            StopCoroutine(таймерСтирания);
+
         if (фонЛенты != null) фонЛенты.SetActive(true);
         ОбновитьМеткиПоЯзыку();
         if (аниматорРекорда != null && аниматорРекорда.enabled)
             аниматорРекорда.Play("Рекорд", 0, 0f);
+
+        таймерСтирания = StartCoroutine(СкрытьНовуюРыбуПоТаймеру());
     }
+
+    private IEnumerator СкрытьНовуюРыбуПоТаймеру()
+    {
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, времяПоказаНовойРыбы));
+
+        показатьНовуюРыбуПриОбновлении = false;
+        if (текстНовыйРекорд != null)
+            текстНовыйРекорд.text = string.Empty;
+        if (фонЛенты != null)
+            фонЛенты.SetActive(false);
+
+        таймерСтирания = null;
+    }
+
     private void ОбновитьЛокализациюКарточки()
     {
         ОбновитьТекущийЯзык();
@@ -228,6 +253,11 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     }
     public void ПоказатьНовыйРекорд()
     {
+        if (таймерСтирания != null)
+        {
+            StopCoroutine(таймерСтирания);
+            таймерСтирания = null;
+        }
         показатьНовуюРыбуПриОбновлении = false;
 
        
@@ -282,6 +312,11 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             весText.gameObject.SetActive(true);
         }
 
+        if (таймерСтирания != null)
+        {
+            StopCoroutine(таймерСтирания);
+            таймерСтирания = null;
+        }
         показатьНовуюРыбуПриОбновлении = false;
         показатьНовыйРекордПриОбновлении = false;
 

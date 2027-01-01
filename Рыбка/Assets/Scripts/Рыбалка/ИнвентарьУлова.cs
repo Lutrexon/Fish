@@ -407,7 +407,8 @@ public class ИнвентарьУлова : MonoBehaviour
         if (камераИгрока != null)
             камераИгрока.canMove = камераМоглаДвигатьсяДоОкна;
 
-        менюИгры.ВосстановитьУправлениеПослеEscape();
+        if (менюИгры != null)
+            менюИгры.ВосстановитьУправлениеПослеEscape();
 
         if (удочка != null)
         {
@@ -445,8 +446,16 @@ public class ИнвентарьУлова : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(0.5f);
 
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
+        // Отложенное закрытие окна улова не должно перехватывать курсор
+        // у уже открытого главного меню.
+        bool менюОткрыто = менюИгры != null &&
+            менюИгры.главноеМеню != null &&
+            менюИгры.главноеМеню.activeInHierarchy;
+
+        Cursor.visible = менюОткрыто ? true : false;
+        Cursor.lockState = менюОткрыто
+            ? CursorLockMode.None
+            : CursorLockMode.Locked;
 
         окноЗакрывается = false;
     }

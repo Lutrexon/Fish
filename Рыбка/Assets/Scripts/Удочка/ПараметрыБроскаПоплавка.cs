@@ -44,12 +44,20 @@ public class ПараметрыБроскаПоплавка : MonoBehaviour
 
         Vector3 смещение = РассчитатьСмещениеЦели();
 
+        Collider colliderПредмета = rigidbodyПредмета.GetComponent<Collider>();
+        if (colliderПредмета == null)
+            colliderПредмета = rigidbodyПредмета.GetComponentInChildren<Collider>();
+        float полуВысотаПредмета = colliderПредмета != null
+            ? Mathf.Max(0.05f, colliderПредмета.bounds.extents.y)
+            : 0.2f;
+
         Vector3 точкаПриземления = РассчитатьТочкуПриземления(
             точкаВыброса,
             направлениеИсточника,
             центрОстрова,
             colliderОстрова,
-            смещение);
+            смещение,
+            полуВысотаПредмета);
 
         Vector3 скорость = РассчитатьСкоростьПолёта(
             точкаВыброса,
@@ -59,6 +67,10 @@ public class ПараметрыБроскаПоплавка : MonoBehaviour
 
         скорость = ПрименитьСлучайныйУгол(скорость);
 
+        // Добыча может получать большую начальную скорость. Непрерывная
+        // проверка столкновений не даёт ей пролетать сквозь TerrainCollider.
+        rigidbodyПредмета.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        rigidbodyПредмета.interpolation = RigidbodyInterpolation.Interpolate;
         rigidbodyПредмета.velocity = скорость;
     }
 
@@ -75,7 +87,8 @@ public class ПараметрыБроскаПоплавка : MonoBehaviour
         Vector3 направлениеИсточника,
         Vector3 центрОстрова,
         Collider colliderОстрова,
-        Vector3 случайноеСмещение)
+        Vector3 случайноеСмещение,
+        float полуВысотаПредмета)
     {
         if (colliderОстрова != null)
         {
@@ -85,12 +98,43 @@ public class ПараметрыБроскаПоплавка : MonoBehaviour
             Vector3 предполагаемаяТочка =
                 точкаВыброса + направлениеКБерегу * 10f;
 
-            Vector3 точкаНаБерегу =
-                colliderОстрова.ClosestPoint(предполагаемаяТочка) +
-                случайноеСмещение;
+            Vector3 кандидат = предполагаемаяТочка + случайноеСмещение;
+            Bounds bounds = colliderОстрова.bounds;
+            float высотаИсточникаЛуча = bounds.max.y + Mathf.Max(50f, bounds.size.y);
+            float дальностьЛуча = Mathf.Max(100f, bounds.size.y * 2f + 50f);
 
-            точкаНаБерегу.y = colliderОстрова.bounds.min.y + 0.1f;
-            return точкаНаБерегу;
+            RaycastHit hit;
+            Ray луч = new Ray(
+                new Vector3(кандидат.x, высотаИсточникаЛуча, кандидат.z),
+                Vector3.down);
+
+            if (!colliderОстрова.Raycast(луч, out hit, дальностьЛуча))
+            {
+                // Если случайное смещение вышло за контур острова,
+                // ищем ближайшую точку коллайдера и повторяем замер высоты.
+                Vector3 ближайшаяТочка = colliderОстрова.ClosestPoint(
+                    new Vector3(кандидат.x, bounds.center.y, кандидат.z));
+                луч = new Ray(
+                    new Vector3(ближайшаяТочка.x, высотаИсточникаЛуча, ближайшаяТочка.z),
+                    Vector3.down);
+
+                if (!colliderОстрова.Raycast(луч, out hit, дальностьЛуча))
+                {
+                    луч = new Ray(
+                        new Vector3(bounds.center.x, высотаИсточникаЛуча, bounds.center.z),
+                        Vector3.down);
+
+                    if (!colliderОстрова.Raycast(луч, out hit, дальностьЛуча))
+                    {
+                        Vector3 fallback = colliderОстрова.ClosestPoint(
+                            new Vector3(bounds.center.x, bounds.max.y + 1f, bounds.center.z));
+                        return fallback + Vector3.up * (полуВысотаПредмета + 0.15f);
+                    }
+                }
+            }
+
+            // Берём фактическую поверхность, а не нижнюю границу bounds острова.
+            return hit.point + Vector3.up * (полуВысотаПредмета + 0.15f);
         }
 
         Vector3 запаснаяТочка =
