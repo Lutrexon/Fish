@@ -127,6 +127,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         текущийНовыйРекорд = новыйРекорд;
 
         иконка.sprite = предмет.иконка;
+        иконка.color = Color.white;
         текущийВес = предмет.Вес;
 
         // заставляем Canvas пересчитать, чтобы TMP точно обновился
@@ -268,7 +269,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
         обводкаКарточки = GetComponent<Outline>();
         if (обводкаКарточки == null) обводкаКарточки = gameObject.AddComponent<Outline>();
-        обводкаКарточки.effectDistance = new Vector2(4f, -4f);
 
         Transform frame = transform.Find("Рамка");
         if (frame is RectTransform frameRect)
@@ -308,8 +308,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             slotImage.color = new Color32(25, 67, 69, 255);
             slotImage.raycastTarget = false;
             Outline slotOutline = slot.GetComponent<Outline>();
-            slotOutline.effectColor = new Color32(194, 157, 76, 255);
-            slotOutline.effectDistance = new Vector2(2f, -2f);
 
             RectTransform iconRect = иконка.rectTransform;
             iconRect.SetParent(слотИконки, false);
@@ -409,6 +407,32 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         разметкаИсправлена = true;
     }
 
+
+    private Image СоздатьИконкуХарактеристики(Transform родитель, string имя,
+        string ключИконки, Vector2 anchorMin, Vector2 anchorMax, Vector2 позиция)
+    {
+        if (родитель == null) return null;
+
+        GameObject объект = new GameObject(имя, typeof(RectTransform), typeof(Image));
+        объект.layer = gameObject.layer;
+        RectTransform rect = объект.GetComponent<RectTransform>();
+        rect.SetParent(родитель, false);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = new Vector2(0f, 0.5f);
+        rect.anchoredPosition = позиция;
+        rect.sizeDelta = new Vector2(24f, 24f);
+        rect.localScale = Vector3.one;
+        rect.localRotation = Quaternion.identity;
+
+        Image image = объект.GetComponent<Image>();
+        image.sprite = ПиксельныеИконкиЖурнала.Получить(ключИконки);
+        image.color = new Color32(255, 200, 61, 255);
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        return image;
+    }
+
     private void НастроитьТекст(TMP_Text text, Vector2 anchorMin,
         Vector2 anchorMax, Vector2 position, Vector2 size, float fontSize, Color color)
     {
@@ -438,9 +462,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
                 : new Color32(29, 52, 54, 255);
 
         if (обводкаКарточки != null)
-            обводкаКарточки.effectColor = поймана
-                ? new Color32(245, 184, 46, 255)
-                : new Color32(91, 116, 108, 255);
 
         if (фонЛенты != null) фонЛенты.SetActive(false);
     }
