@@ -448,6 +448,10 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         if (ценаText != null) ценаText.enableAutoSizing = false;
         if (весText != null) весText.enableAutoSizing = false;
 
+        // После создания слота и ленты рамка должна оказаться последним дочерним элементом.
+        if (frame is RectTransform итоговаяРамка)
+            итоговаяРамка.SetAsLastSibling();
+
         разметкаИсправлена = true;
     }
 
