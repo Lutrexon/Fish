@@ -11,6 +11,7 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
 
     public Vector3 масштабПриНаведении = new Vector3(1.2f, 1.2f, 1f);
     public float времяАнимации = 0.2f;
+    public bool равномерноеМасштабированиеUI = true;
 
     private Coroutine анимация;
 
@@ -67,6 +68,9 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
 
     private IEnumerator АнимироватьРазмер(Vector3 цель)
     {
+        if (цельRect != null && равномерноеМасштабированиеUI)
+            цель = new Vector3(цель.x, цель.x, 1f);
+
         Vector3 старт = цельДляМасштабирования.localScale;
         Vector3 предыдущийРазмер = старт;
         float длительность = Mathf.Max(0.01f, времяАнимации);
