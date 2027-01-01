@@ -95,11 +95,9 @@ public class ЗаписьРекордов : MonoBehaviour
             return;
         }
 
+        ИнициализироватьПутьЖурнала();
         if (!данныеЖурналаЗагружены)
-        {
-            ИнициализироватьПутьЖурнала();
             ЗагрузитьЖурналИзСлота();
-        }
 
         if (ЯзыкСистемы.инстанс != null)
             ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализациюЖурнала;
@@ -219,17 +217,22 @@ public class ЗаписьРекордов : MonoBehaviour
 
     private void ИнициализироватьПутьЖурнала()
     {
-        if (string.IsNullOrEmpty(СлотСохранения.текущийПутьСлота))
+        string новыйПутьКФайлу = null;
+        if (!string.IsNullOrEmpty(СлотСохранения.текущийПутьСлота))
         {
-            путьКФайлуЖурнала = null;
-            return;
+            string папкаЖурнала = Path.Combine(СлотСохранения.текущийПутьСлота, "Журнал");
+            новыйПутьКФайлу = Path.Combine(папкаЖурнала, "catch_journal.json");
+            if (!Directory.Exists(папкаЖурнала))
+                Directory.CreateDirectory(папкаЖурнала);
         }
 
-        string папкаЖурнала = Path.Combine(СлотСохранения.текущийПутьСлота, "Журнал");
-        if (!Directory.Exists(папкаЖурнала))
-            Directory.CreateDirectory(папкаЖурнала);
-
-        путьКФайлуЖурнала = Path.Combine(папкаЖурнала, "catch_journal.json");
+        // При переходе на другой слот старые данные больше не относятся
+        // к текущему журналу и должны быть загружены заново.
+        if (!string.Equals(путьКФайлуЖурнала, новыйПутьКФайлу, System.StringComparison.OrdinalIgnoreCase))
+        {
+            путьКФайлуЖурнала = новыйПутьКФайлу;
+            данныеЖурналаЗагружены = false;
+        }
     }
 
     private void ЗагрузитьЖурналИзСлота()
@@ -240,7 +243,11 @@ public class ЗаписьРекордов : MonoBehaviour
         данныеЖурналаЗагружены = true;
         if (рекорды == null)
             рекорды = new List<Рекорд>();
+        else
+            рекорды.Clear();
 
+        // Новый/очищенный слот не имеет файла журнала: он должен начинаться
+        // с пустого списка, а не наследовать сериализованные записи сцены.
         if (string.IsNullOrEmpty(путьКФайлуЖурнала) || !File.Exists(путьКФайлуЖурнала))
             return;
 
@@ -296,10 +303,17 @@ public class ЗаписьРекордов : MonoBehaviour
 
     public void СохранитьЖурналВСлот()
     {
-        if (string.IsNullOrEmpty(путьКФайлуЖурнала))
-            ИнициализироватьПутьЖурнала();
+        if (!Application.isPlaying || !данныеЖурналаЗагружены)
+            return;
 
-        if (string.IsNullOrEmpty(путьКФайлуЖурнала))
+        ИнициализироватьПутьЖурнала();
+        if (string.IsNullOrEmpty(путьКФайлуЖурнала) ||
+            string.IsNullOrEmpty(СлотСохранения.текущийПутьСлота))
+            return;
+
+        string ожидаемыйПуть = Path.Combine(
+            СлотСохранения.текущийПутьСлота, "Журнал", "catch_journal.json");
+        if (!string.Equals(путьКФайлуЖурнала, ожидаемыйПуть, System.StringComparison.OrdinalIgnoreCase))
             return;
 
         try
@@ -493,8 +507,10 @@ public class ЗаписьРекордов : MonoBehaviour
                     .ThenBy(ПолучитьИндексКаталога);
                 break;
             case ВкладкаЖурнала.ПоВесу:
+                // Вес разных рыб может храниться в граммах, килограммах,
+                // центнерах или тоннах. Сравниваем в общей единице — кг.
                 результат = результат
-                    .OrderByDescending(p => НайтиРекорд(p).вес)
+                    .OrderByDescending(p => ПеревестиВКилограммы(НайтиРекорд(p).вес, p.Вес))
                     .ThenBy(ПолучитьИндексКаталога);
                 break;
             default:
