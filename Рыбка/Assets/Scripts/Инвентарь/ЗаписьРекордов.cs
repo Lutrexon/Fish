@@ -334,7 +334,21 @@ public class ЗаписьРекордов : MonoBehaviour
         кореньЖурнала.anchorMin = кореньЖурнала.anchorMax = new Vector2(0.5f, 0.5f);
         кореньЖурнала.pivot = new Vector2(0.5f, 0.5f);
         кореньЖурнала.anchoredPosition = Vector2.zero;
-        кореньЖурнала.sizeDelta = new Vector2(1500f, 900f);
+
+        // Окно не должно выходить за границы родительской области Canvas.
+        RectTransform областьРодителя = кореньЖурнала.parent as RectTransform;
+        if (областьРодителя != null)
+        {
+            float доступнаяШирина = Mathf.Max(320f, областьРодителя.rect.width);
+            float доступнаяВысота = Mathf.Max(320f, областьРодителя.rect.height);
+            float ширинаОкна = Mathf.Min(1500f, доступнаяШирина * 0.90f);
+            float высотаОкна = Mathf.Min(900f, доступнаяВысота * 0.90f);
+            кореньЖурнала.sizeDelta = new Vector2(ширинаОкна, высотаОкна);
+        }
+        else
+        {
+            кореньЖурнала.sizeDelta = new Vector2(1200f, 760f);
+        }
         кореньЖурнала.localScale = Vector3.one;
         кореньЖурнала.localRotation = Quaternion.identity;
 
