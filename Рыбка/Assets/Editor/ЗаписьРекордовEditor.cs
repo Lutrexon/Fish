@@ -21,13 +21,14 @@ public class ЗаписьРекордовEditor : Editor
             {
                 if (журнал.transform == null) return;
 
+                Object корень = ЖурналКорень(журнал);
                 Undo.RegisterFullObjectHierarchyUndo(
-                    журнал.gameObject, "Создать окно журнала улова");
+                    корень, "Создать окно журнала улова");
 
                 журнал.СоздатьИнтерфейсВРедакторе();
 
                 EditorUtility.SetDirty(журнал);
-                EditorUtility.SetDirty(jурналКорень(журнал));
+                EditorUtility.SetDirty(корень);
                 if (журнал.gameObject.scene.IsValid())
                     EditorSceneManager.MarkSceneDirty(журнал.gameObject.scene);
 
@@ -36,7 +37,7 @@ public class ЗаписьРекордовEditor : Editor
         }
     }
 
-    private static Object журналКорень(ЗаписьРекордов журнал)
+    private static Object ЖурналКорень(ЗаписьРекордов журнал)
     {
         if (журнал == null || журнал.контейнерСлотов == null ||
             журнал.контейнерСлотов.parent == null ||
