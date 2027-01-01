@@ -420,6 +420,8 @@ public class ЗаписьРекордов : MonoBehaviour
             }
         }
 
+        Canvas.ForceUpdateCanvases();
+
         // Иконка книги занимает левую ячейку, заголовок начинается правее неё.
         Transform header = кореньЖурнала.Find("Header");
         if (header != null)
