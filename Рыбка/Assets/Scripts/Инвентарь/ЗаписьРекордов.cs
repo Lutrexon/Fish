@@ -78,6 +78,23 @@ public class ЗаписьРекордов : MonoBehaviour
         ОбновитьЛокализациюЖурнала();
         ОбновитьВидВкладок();
         ОбновитьСписок();
+        ПрименитьШрифтЖурнала();
+    }
+
+    private void ПрименитьШрифтЖурнала()
+    {
+        // Name1 лежит внутри Resources/Fonts & Materials и используется
+        // как единый шрифт для заголовков, вкладок, футера, поиска и карточек.
+        TMP_FontAsset шрифт = Resources.Load<TMP_FontAsset>("Fonts & Materials/нейм 1");
+        if (шрифт == null) return;
+
+        TMP_Text[] всеТексты = GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text текст in всеТексты)
+        {
+            if (текст == null) continue;
+            текст.font = шрифт;
+            текст.fontSharedMaterial = шрифт.material;
+        }
     }
 
     private void OnDisable()
