@@ -22,7 +22,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private bool неизвестнаяРыба;
     private RectTransform слотИконки;
     private GameObject фонЛенты;
-    private Outline обводкаКарточки;
     private Image фонКарточки;
     private Image иконкаМонеты;
     private Image иконкаВеса;
@@ -314,21 +313,12 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             фонКарточки.type = Image.Type.Sliced;
         }
 
-        // Убираем старую Outline: рамка задаётся отдельным sliced-спрайтом.
-        обводкаКарточки = GetComponent<Outline>();
-        if (обводкаКарточки != null)
-        {
-            if (Application.isPlaying) Destroy(обводкаКарточки);
-            else DestroyImmediate(обводкаКарточки);
-            обводкаКарточки = null;
-        }
-
         // Слот — отдельная левая зона. Повторно используем его, если он уже есть.
         Transform slotTransform = transform.Find("СлотИконки");
         if (slotTransform == null)
         {
             GameObject slotObject = new GameObject(
-                "СлотИконки", typeof(RectTransform), typeof(Image), typeof(Outline));
+                "СлотИконки", typeof(RectTransform), typeof(Image));
             slotObject.layer = gameObject.layer;
             slotTransform = slotObject.transform;
         }
@@ -347,12 +337,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         slotImage.color = new Color32(25, 67, 69, 255);
         slotImage.raycastTarget = false;
         slotImage.maskable = true;
-
-        Outline slotOutline = slotTransform.GetComponent<Outline>();
-        if (slotOutline == null) slotOutline = slotTransform.gameObject.AddComponent<Outline>();
-        slotOutline.effectColor = new Color32(55, 112, 113, 255);
-        slotOutline.effectDistance = new Vector2(1f, 1f);
-        slotOutline.useGraphicAlpha = true;
 
         if (иконка != null)
         {
@@ -577,9 +561,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             фонКарточки.color = поймана
                 ? new Color32(47, 93, 98, 255)
                 : new Color32(29, 52, 54, 255);
-
-        if (обводкаКарточки != null)
-            обводкаКарточки.enabled = false;
 
         if (фонЛенты != null)
             фонЛенты.SetActive(false);
