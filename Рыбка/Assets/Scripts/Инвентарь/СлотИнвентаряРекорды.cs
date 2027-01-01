@@ -22,6 +22,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private GameObject фонЛенты;
     private Outline обводкаКарточки;
     private Image фонКарточки;
+    private Image иконкаМонеты;
+    private Image иконкаВеса;
     public Предмет текущийПредмет;
 
 
@@ -321,12 +323,17 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         НастроитьТекст(название, new Vector2(0f, 1f), new Vector2(1f, 1f),
             new Vector2(0f, -28f), new Vector2(0f, 54f), 31f, Color.white);
 
+        иконкаМонеты = СоздатьИконкуХарактеристики(panel, "ИконкаМонеты", "coins",
+            new Vector2(0f, 0.53f), new Vector2(0f, 0.53f), new Vector2(12f, 7f));
+        иконкаВеса = СоздатьИконкуХарактеристики(panel, "ИконкаВеса", "weight",
+            new Vector2(0f, 0.53f), new Vector2(0f, 0.53f), new Vector2(12f, -39f));
+
         НастроитьТекст(ценаText, new Vector2(0f, 0.53f), new Vector2(1f, 0.53f),
-            new Vector2(0f, 7f), new Vector2(0f, 42f), 25f,
+            new Vector2(38f, 7f), new Vector2(-38f, 42f), 25f,
             new Color32(255, 200, 61, 255));
 
         НастроитьТекст(весText, new Vector2(0f, 0.53f), new Vector2(1f, 0.53f),
-            new Vector2(0f, -39f), new Vector2(0f, 38f), 23f, Color.white);
+            new Vector2(38f, -39f), new Vector2(-38f, 38f), 23f, Color.white);
 
         // Красная лента — отдельная плашка в правом верхнем углу.
         if (аниматорРекорда != null) аниматорРекорда.enabled = false;
