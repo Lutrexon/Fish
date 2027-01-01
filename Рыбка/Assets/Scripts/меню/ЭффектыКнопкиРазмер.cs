@@ -19,6 +19,7 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
     private Vector2 исходнаяПозиция;
     private RectTransform цельRect;
     private Coroutine анимация;
+    private Vector3 центрВизуальныхЭлементов;
 
     private void Awake()
     {
@@ -53,6 +54,9 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (анимация == null)
+            ОбновитьИсходноеСостояниеПередНаведением();
+
         ЗапуститьАнимацию(true);
     }
 
@@ -132,24 +136,62 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
         анимация = null;
     }
 
+    private void ОбновитьИсходноеСостояниеПередНаведением()
+    {
+        if (цельДляМасштабирования == null)
+            return;
+
+        исходныйРазмер = цельДляМасштабирования.localScale;
+        if (цельRect != null)
+        {
+            исходнаяПозиция = цельRect.anchoredPosition;
+            Canvas.ForceUpdateCanvases();
+            центрВизуальныхЭлементов = ПолучитьЦентрВизуальныхЭлементов();
+        }
+    }
+
+    private Vector3 ПолучитьЦентрВизуальныхЭлементов()
+    {
+        if (цельRect == null)
+            return Vector3.zero;
+
+        RectTransform[] элементы = цельRect.GetComponentsInChildren<RectTransform>(true);
+        Vector3 минимум = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+        Vector3 максимум = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
+        Vector3[] углы = new Vector3[4];
+        bool найдено = false;
+
+        foreach (RectTransform элемент in элементы)
+        {
+            if (элемент == null || элемент.rect.width <= 0f || элемент.rect.height <= 0f)
+                continue;
+
+            элемент.GetWorldCorners(углы);
+            for (int i = 0; i < углы.Length; i++)
+            {
+                Vector3 локальнаяТочка = цельRect.InverseTransformPoint(углы[i]);
+                минимум = Vector3.Min(минимум, локальнаяТочка);
+                максимум = Vector3.Max(максимум, локальнаяТочка);
+                найдено = true;
+            }
+        }
+
+        return найдено ? (минимум + максимум) * 0.5f : Vector3.zero;
+    }
+
     private void ОбновитьПоложениеДляМасштабированияОтЦентра(Vector3 текущийРазмер)
     {
         if (цельRect == null)
             return;
 
-        // Считаем смещение от исходного состояния, а не накапливаем его
-        // по кадрам. Так исключается дрейф при быстрых enter/exit и повторных наведениях.
-        Vector2 смещениеPivot = new Vector2(
-            (цельRect.pivot.x - 0.5f) * цельRect.rect.width,
-            (цельRect.pivot.y - 0.5f) * цельRect.rect.height);
-
-        Vector3 разницаМасштаба = текущийРазмер - исходныйРазмер;
-        Vector3 локальноеСмещение = new Vector3(
-            смещениеPivot.x * разницаМасштаба.x,
-            смещениеPivot.y * разницаМасштаба.y,
-            0f);
-
+        // Некоторые кнопки главного меню имеют пустой RectTransform,
+        // а видимые фон и текст находятся в дочерних объектах.
+        // Центрируем масштаб по реальным границам всей видимой группы,
+        // а не по пустому RectTransform родителя.
+        Vector3 разницаМасштаба = исходныйРазмер - текущийРазмер;
+        Vector3 локальноеСмещение = Vector3.Scale(центрВизуальныхЭлементов, разницаМасштаба);
         Vector3 смещениеРодителя = цельRect.localRotation * локальноеСмещение;
+
         цельRect.anchoredPosition = исходнаяПозиция +
             new Vector2(смещениеРодителя.x, смещениеРодителя.y);
     }
