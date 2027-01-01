@@ -89,8 +89,9 @@ internal static class ЗаписьРекордовАвтосборкаВРеда
                     continue;
 
                 Transform корень = журнал.контейнерСлотов.parent.parent;
-                if (корень.Find("Header") != null) continue;
 
+                // Метод идемпотентен: при каждом открытии сцены он не перестраивает
+                // уже существующую шапку, а чинит RectTransform/Mask и обновляет preview.
                 журнал.СоздатьИнтерфейсВРедакторе();
                 EditorUtility.SetDirty(журнал);
                 EditorUtility.SetDirty(корень.gameObject);
