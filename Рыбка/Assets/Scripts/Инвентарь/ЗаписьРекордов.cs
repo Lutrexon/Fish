@@ -54,6 +54,7 @@ public class ЗаписьРекордов : MonoBehaviour
     private void OnEnable()
     {
         СобратьПолнуюКомпоновку();
+        ПривязатьСтрелкиПрокрутки();
         if (полеПоиска != null)
             полеПоиска.onValueChanged.AddListener(ФильтрПоиска);
 
@@ -311,11 +312,97 @@ public class ЗаписьРекордов : MonoBehaviour
         ОбновитьСписок();
     }
 
+    /// <summary>Создаёт и сохраняет структуру журнала прямо в открытой сцене из Edit Mode.</summary>
+    public void СоздатьИнтерфейсВРедакторе()
+    {
+        СобратьПолнуюКомпоновку();
+        ПривязатьСтрелкиПрокрутки();
+        ОбновитьВидВкладок();
+        ОбновитьФутер();
+    }
+
+    private void ПривязатьСтрелкиПрокрутки()
+    {
+        if (кореньЖурнала == null && контейнерСлотов != null && контейнерСлотов.parent != null)
+            кореньЖурнала = контейнерСлотов.parent.parent as RectTransform;
+        if (кореньЖурнала == null) return;
+
+        scrollRectЖурнала = кореньЖурнала.GetComponent<ScrollRect>();
+        Transform полоса = кореньЖурнала.Find("Scrollbar");
+        if (полоса == null)
+        {
+            Scrollbar найденная = кореньЖурнала.GetComponentInChildren<Scrollbar>(true);
+            if (найденная != null) полоса = найденная.transform;
+        }
+        if (полоса == null) return;
+
+        Button вверх = полоса.Find("ArrowUp") != null ? полоса.Find("ArrowUp").GetComponent<Button>() : null;
+        Button вниз = полоса.Find("ArrowDown") != null ? полоса.Find("ArrowDown").GetComponent<Button>() : null;
+        if (вверх != null)
+        {
+            вверх.onClick.RemoveAllListeners();
+            вверх.onClick.AddListener(() =>
+            {
+                if (scrollRectЖурнала != null)
+                    scrollRectЖурнала.verticalNormalizedPosition =
+                        Mathf.Clamp01(scrollRectЖурнала.verticalNormalizedPosition + 0.2f);
+            });
+        }
+        if (вниз != null)
+        {
+            вниз.onClick.RemoveAllListeners();
+            вниз.onClick.AddListener(() =>
+            {
+                if (scrollRectЖурнала != null)
+                    scrollRectЖурнала.verticalNormalizedPosition =
+                        Mathf.Clamp01(scrollRectЖурнала.verticalNormalizedPosition - 0.2f);
+            });
+        }
+    }
+
     // Полноценная компоновка создаётся из существующих UI-объектов сцены.
     // Это сохраняет старые ссылки на поиск, кнопку возврата и ScrollRect.
     private void СобратьПолнуюКомпоновку()
     {
-        if (интерфейсСоздан || контейнерСлотов == null) return;
+        if (контейнерСлотов == null) return;
+
+        кореньЖурнала = контейнерСлотов.parent != null
+            ? контейнерСлотов.parent.parent as RectTransform
+            : null;
+        if (кореньЖурнала == null) return;
+
+        // Если структура уже сохранена в сцене, не пересоздаём её при входе в Play Mode.
+        if (кореньЖурнала.Find("Header") != null)
+        {
+            scrollRectЖурнала = кореньЖурнала.GetComponent<ScrollRect>();
+            Transform headerСуществующий = кореньЖурнала.Find("Header");
+            Transform toolbarСуществующий = кореньЖурнала.Find("Toolbar");
+            Transform footerСуществующий = кореньЖурнала.Find("Footer");
+            if (полеПоиска == null && headerСуществующий != null)
+                полеПоиска = headerСуществующий.GetComponentInChildren<TMP_InputField>(true);
+            if (toolbarСуществующий != null)
+            {
+                кнопкиВкладок = new Button[4];
+                for (int i = 0; i < 4; i++)
+                {
+                    Transform tab = toolbarСуществующий.Find("Tab_" + i);
+                    if (tab != null) кнопкиВкладок[i] = tab.GetComponent<Button>();
+                }
+            }
+            if (footerСуществующий != null)
+            {
+                Transform price = footerСуществующий.Find("TotalPrice/Value");
+                Transform weight = footerСуществующий.Find("TotalWeight/Value");
+                Transform fish = footerСуществующий.Find("TotalFish/Value");
+                if (price != null) текстОбщейСтоимость = price.GetComponent<TMP_Text>();
+                if (weight != null) текстОбщегоВеса = weight.GetComponent<TMP_Text>();
+                if (fish != null) текстВсегоРыб = fish.GetComponent<TMP_Text>();
+            }
+            интерфейсСоздан = true;
+            return;
+        }
+
+        if (интерфейсСоздан) return;
 
         кореньЖурнала = контейнерСлотов.parent != null
             ? контейнерСлотов.parent.parent as RectTransform
