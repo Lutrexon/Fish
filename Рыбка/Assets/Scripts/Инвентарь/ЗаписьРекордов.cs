@@ -54,10 +54,9 @@ public class Рекорд
             new Vector2(0.5f, 1f), new Vector2(0f, -12f),
             new Vector2(-36f, 112f), new Color32(24, 55, 56, 255));
 
-        СоздатьТекст("BookIcon", header, "▤", 48,
-            new Color32(255, 200, 61, 255),
-            new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-            new Vector2(0f, 0f), new Vector2(78f, 78f), TextAlignmentOptions.Center);
+        СоздатьИзображение("BookIcon", header, "book",
+            new Color32(255, 200, 61, 255), new Vector2(0f, 0.5f),
+            new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(78f, 78f));
 
         СоздатьТекст("JournalTitle", header, "Журнал улова", 42,
             Color.white, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
@@ -65,10 +64,6 @@ public class Рекорд
 
         if (полеПоиска != null)
         {
-            СоздатьТекст("SearchIcon", header, "⌕", 34,
-                new Color32(255, 200, 61, 255), new Vector2(1f, 0.5f),
-                new Vector2(1f, 0.5f), new Vector2(-448f, 0f),
-                new Vector2(42f, 48f), TextAlignmentOptions.Center);
             RectTransform searchRect = полеПоиска.GetComponent<RectTransform>();
             searchRect.SetParent(header, false);
             searchRect.anchorMin = searchRect.anchorMax = new Vector2(1f, 0.5f);
@@ -77,6 +72,11 @@ public class Рекорд
             searchRect.sizeDelta = new Vector2(430f, 62f);
             searchRect.localScale = Vector3.one;
             полеПоиска.transform.localRotation = Quaternion.identity;
+            СоздатьИзображение("SearchIcon", searchRect, "search",
+                new Color32(255, 200, 61, 255), new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(22f, 0f), new Vector2(30f, 30f));
+            if (полеПоиска.textViewport != null)
+                полеПоиска.textViewport.offsetMin = new Vector2(52f, полеПоиска.textViewport.offsetMin.y);
             TMP_Text placeholderText = полеПоиска.placeholder != null
                 ? полеПоиска.placeholder.GetComponent<TMP_Text>() : null;
             if (placeholderText != null)
@@ -111,7 +111,8 @@ public class Рекорд
             new Vector2(0.5f, 1f), new Vector2(0f, -132f),
             new Vector2(-48f, 76f), new Color32(20, 39, 40, 255));
 
-        string[] названияВкладок = { "≈  ВСЕ", "★  НОВЫЕ", "$  ПО ЦЕНЕ", "KG  ПО ВЕСУ" };
+        string[] названияВкладок = { "ВСЕ", "НОВЫЕ", "ПО ЦЕНЕ", "ПО ВЕСУ" };
+        string[] иконкиВкладок = { "fish", "star", "coins", "weight" };
         кнопкиВкладок = new Button[4];
         for (int i = 0; i < 4; i++)
         {
@@ -125,9 +126,14 @@ public class Рекорд
             Button tabButton = tabRect.gameObject.AddComponent<Button>();
             tabButton.targetGraphic = tabImage;
             tabButton.transition = Selectable.Transition.ColorTint;
-            СоздатьТекст("Label", tabRect, названияВкладок[i], 25,
+            СоздатьИзображение("Icon", tabRect, иконкиВкладок[i],
                 i == 0 ? new Color32(27, 45, 42, 255) : Color.white,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(24f, 0f), new Vector2(30f, 30f));
+            СоздатьТекст("Label", tabRect, названияВкладок[i], 24,
+                i == 0 ? new Color32(27, 45, 42, 255) : Color.white,
+                new Vector2(0f, 0f), new Vector2(1f, 1f),
+                new Vector2(12f, 0f), new Vector2(-18f, 0f),
                 TextAlignmentOptions.Center, true);
             кнопкиВкладок[i] = tabButton;
         }
@@ -222,12 +228,18 @@ public class Рекорд
             new Color32(245, 184, 46, 255));
 
         totalPriceText = СоздатьСтатистику("TotalPrice", footer,
-            "◉  ОБЩАЯ СТОИМОСТЬ", "0,00 $", 0.04f, 0.30f,
+            "ОБЩАЯ СТОИМОСТЬ", "0,00 $", "coins", 0.04f, 0.30f,
             new Color32(255, 200, 61, 255));
         totalWeightText = СоздатьСтатистику("TotalWeight", footer,
-            "⚖  ОБЩИЙ ВЕС", "0,00 кг", 0.32f, 0.56f, Color.white);
+            "ОБЩИЙ ВЕС", "0,00 кг", "weight", 0.32f, 0.56f, Color.white);
         totalFishText = СоздатьСтатистику("TotalFish", footer,
-            "🐟  ВСЕГО РЫБ", "0", 0.58f, 0.75f, Color.white);
+            "ВСЕГО РЫБ", "0", "fish", 0.58f, 0.75f, Color.white);
+        СоздатьПолосу("FooterDivider_1", footer, new Vector2(0.31f, 0.16f),
+            new Vector2(0.31f, 0.84f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(3f, 0f), new Color32(130, 111, 66, 255));
+        СоздатьПолосу("FooterDivider_2", footer, new Vector2(0.57f, 0.16f),
+            new Vector2(0.57f, 0.84f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(3f, 0f), new Color32(130, 111, 66, 255));
 
         if (кнопкаВозврата != null)
         {
@@ -350,20 +362,41 @@ public class Рекорд
         return text;
     }
 
+    private Image СоздатьИзображение(string имя, Transform родитель, string иконка,
+        Color цвет, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 position, Vector2 size)
+    {
+        RectTransform rect = СоздатьRect(имя, родитель);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.sprite = ПиксельныеИконкиЖурнала.Получить(иконка);
+        image.color = цвет;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        return image;
+    }
+
     private TMP_Text СоздатьСтатистику(string имя, Transform родитель,
-        string заголовок, string значение, float minX, float maxX, Color цвет)
+        string заголовок, string значение, string иконка, float minX, float maxX, Color цвет)
     {
         RectTransform area = СоздатьRect(имя, родитель);
         area.anchorMin = new Vector2(minX, 0.12f);
         area.anchorMax = new Vector2(maxX, 0.88f);
         area.offsetMin = area.offsetMax = Vector2.zero;
-        СоздатьТекст("Label", area, заголовок, 17,
+        СоздатьИзображение("Icon", area, иконка, new Color32(255, 200, 61, 255),
+            new Vector2(0f, 0.62f), new Vector2(0f, 0.62f),
+            new Vector2(15f, 0f), new Vector2(28f, 28f));
+        СоздатьТекст("Label", area, заголовок, 16,
             new Color32(205, 215, 205, 255), new Vector2(0f, 0.55f),
-            new Vector2(1f, 1f), Vector2.zero, Vector2.zero,
+            new Vector2(1f, 1f), new Vector2(36f, 0f), Vector2.zero,
             TextAlignmentOptions.MidlineLeft, true);
-        return СоздатьТекст("Value", area, значение, 27, цвет,
+        return СоздатьТекст("Value", area, значение, 26, цвет,
             new Vector2(0f, 0f), new Vector2(1f, 0.58f),
-            Vector2.zero, Vector2.zero, TextAlignmentOptions.MidlineLeft, true);
+            new Vector2(36f, 0f), Vector2.zero, TextAlignmentOptions.MidlineLeft, true);
     }
 
 }
