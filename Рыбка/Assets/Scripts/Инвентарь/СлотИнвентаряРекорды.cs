@@ -281,6 +281,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             frameRect.anchoredPosition = Vector2.zero;
             frameRect.localScale = Vector3.one;
             frameRect.localRotation = Quaternion.identity;
+            frameRect.SetAsFirstSibling();
             Image frameImage = frame.GetComponent<Image>();
             if (frameImage != null)
             {
