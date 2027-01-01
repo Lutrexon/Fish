@@ -54,7 +54,7 @@ public class Рекорд
             new Vector2(0.5f, 1f), new Vector2(0f, -12f),
             new Vector2(-36f, 112f), new Color32(24, 55, 56, 255));
 
-        СоздатьТекст("BookIcon", header, "▣", 48,
+        СоздатьТекст("BookIcon", header, "▤", 48,
             new Color32(255, 200, 61, 255),
             new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
             new Vector2(0f, 0f), new Vector2(78f, 78f), TextAlignmentOptions.Center);
@@ -65,6 +65,10 @@ public class Рекорд
 
         if (полеПоиска != null)
         {
+            СоздатьТекст("SearchIcon", header, "⌕", 34,
+                new Color32(255, 200, 61, 255), new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(-448f, 0f),
+                new Vector2(42f, 48f), TextAlignmentOptions.Center);
             RectTransform searchRect = полеПоиска.GetComponent<RectTransform>();
             searchRect.SetParent(header, false);
             searchRect.anchorMin = searchRect.anchorMax = new Vector2(1f, 0.5f);
@@ -93,7 +97,7 @@ public class Рекорд
             new Vector2(0.5f, 1f), new Vector2(0f, -132f),
             new Vector2(-48f, 76f), new Color32(20, 39, 40, 255));
 
-        string[] названияВкладок = { "🐟  Все", "★  Новые", "◉  По цене", "⚖  По весу" };
+        string[] названияВкладок = { "≈  ВСЕ", "★  НОВЫЕ", "$  ПО ЦЕНЕ", "KG  ПО ВЕСУ" };
         кнопкиВкладок = new Button[4];
         for (int i = 0; i < 4; i++)
         {
@@ -303,6 +307,8 @@ public class Рекорд
         TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
         text.text = значение;
         text.font = TMP_Settings.defaultFontAsset;
+        if (text.font == null && полеПоиска != null && полеПоиска.textComponent != null)
+            text.font = полеПоиска.textComponent.font;
         text.fontSize = размер;
         text.fontStyle = FontStyles.Bold;
         text.color = цвет;
@@ -413,7 +419,13 @@ public class ЗаписьРекордов : MonoBehaviour
         {
             Button кнопка = кнопкиВкладок[i];
             if (кнопка != null && кнопка.image != null)
-                кнопка.image.color = i == (int)текущаяВкладка ? цветАктивнойВкладки : цветНеактивнойВкладки;
+            {
+                bool активна = i == (int)текущаяВкладка;
+                кнопка.image.color = активна ? цветАктивнойВкладки : цветНеактивнойВкладки;
+                TMP_Text подпись = кнопка.GetComponentInChildren<TMP_Text>(true);
+                if (подпись != null) подпись.color = активна
+                    ? new Color32(27, 45, 42, 255) : Color.white;
+            }
         }
     }
 
@@ -486,6 +498,7 @@ public class ЗаписьРекордов : MonoBehaviour
 
         СоздатьКарточки(результат.ToList());
         ОбновитьФутер();
+        if (scrollRectЖурнала != null) scrollRectЖурнала.verticalNormalizedPosition = 1f;
     }
 
     private List<Предмет> ПолучитьКаталог()
@@ -577,7 +590,8 @@ public class ЗаписьРекордов : MonoBehaviour
         сетка.padding = new RectOffset(16, 16, 16, 16);
 
         RectTransform область = контейнерСлотов.parent as RectTransform;
-        float ширина = область != null ? область.rect.width : 1200f;
+        float ширина = область != null ? область.rect.width : 0f;
+        if (ширина < 500f) ширина = кореньЖурнала != null ? кореньЖурнала.rect.width * 0.92f : 1380f;
         float ширинаКарточки = Mathf.Max(300f, (ширина - 28f * 2f - 20f - 30f) / 2f);
         сетка.cellSize = new Vector2(ширинаКарточки, 230f);
 
