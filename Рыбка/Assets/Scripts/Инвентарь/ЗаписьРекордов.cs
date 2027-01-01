@@ -88,6 +88,17 @@ public class ЗаписьРекордов : MonoBehaviour
         TMP_FontAsset шрифт = Resources.Load<TMP_FontAsset>("Fonts & Materials/нейм 1");
         if (шрифт == null) return;
 
+        // Убираем контур из материала Name1: карточки должны оставаться
+        // чистыми, без серой обводки вокруг букв.
+        Material материалШрифта = шрифт.material;
+        if (материалШрифта != null)
+        {
+            if (материалШрифта.HasProperty("_OutlineWidth"))
+                материалШрифта.SetFloat("_OutlineWidth", 0f);
+            if (материалШрифта.HasProperty("_OutlineColor"))
+                материалШрифта.SetColor("_OutlineColor", Color.clear);
+        }
+
         TMP_Text[] всеТексты = GetComponentsInChildren<TMP_Text>(true);
         foreach (TMP_Text текст in всеТексты)
         {
