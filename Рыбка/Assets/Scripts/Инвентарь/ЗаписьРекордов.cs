@@ -430,8 +430,8 @@ public class ЗаписьРекордов : MonoBehaviour
             СоздатьТекст("Label", tabRect, названияВкладок[i], 24,
                 i == 0 ? new Color32(27, 45, 42, 255) : Color.white,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(12f, 0f), new Vector2(-18f, 0f),
-                TextAlignmentOptions.Center, true);
+                new Vector2(20f, 0f), new Vector2(-50f, 0f),
+                TextAlignmentOptions.Center);
             кнопкиВкладок[i] = tabButton;
         }
 
@@ -694,11 +694,11 @@ public class ЗаписьРекордов : MonoBehaviour
             new Vector2(15f, 0f), new Vector2(28f, 28f));
         СоздатьТекст("Label", area, заголовок, 16,
             new Color32(205, 215, 205, 255), new Vector2(0f, 0.55f),
-            new Vector2(1f, 1f), new Vector2(36f, 0f), Vector2.zero,
-            TextAlignmentOptions.MidlineLeft, true);
+            new Vector2(1f, 1f), new Vector2(18f, 0f), new Vector2(-36f, 0f),
+            TextAlignmentOptions.MidlineLeft);
         return СоздатьТекст("Value", area, значение, 26, цвет,
             new Vector2(0f, 0f), new Vector2(1f, 0.58f),
-            new Vector2(36f, 0f), Vector2.zero, TextAlignmentOptions.MidlineLeft, true);
+            new Vector2(18f, 0f), new Vector2(-36f, 0f), TextAlignmentOptions.MidlineLeft);
     }
 
 }
