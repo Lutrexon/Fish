@@ -301,10 +301,24 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
     private void ИсправитьРазметкуКарточки()
     {
-        if (разметкаИсправлена) return;
-
         RectTransform root = transform as RectTransform;
         if (root == null) return;
+
+        // Настройка рамки применяется всегда, в том числе к карточкам,
+        // у которых остальная разметка уже была сохранена в сцене.
+        Transform existingFrame = transform.Find("Рамка");
+        Image existingFrameImage = existingFrame != null
+            ? existingFrame.GetComponent<Image>() : null;
+        if (existingFrameImage != null)
+        {
+            existingFrameImage.type = Image.Type.Sliced;
+            existingFrameImage.pixelsPerUnitMultiplier = 0.85f;
+            existingFrameImage.preserveAspect = false;
+            existingFrameImage.raycastTarget = false;
+            existingFrameImage.maskable = true;
+        }
+
+        if (разметкаИсправлена) return;
 
         фонКарточки = GetComponent<Image>();
         if (фонКарточки != null)
@@ -329,8 +343,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             new Vector2(0f, 0.5f),
             new Vector2(0.32f, 0.5f),
             new Vector2(0.5f, 0.5f),
-            new Vector2(14f, -80f),
-            new Vector2(-8f, 80f));
+            new Vector2(16f, -82f),
+            new Vector2(-10f, 82f));
 
         Image slotImage = slotTransform.GetComponent<Image>();
         if (slotImage == null) slotImage = slotTransform.gameObject.AddComponent<Image>();
@@ -374,8 +388,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             new Vector2(0.35f, 0f),
             Vector2.one,
             new Vector2(0f, 1f),
-            new Vector2(12f, 12f),
-            new Vector2(-14f, -12f));
+            new Vector2(16f, 16f),
+            new Vector2(-16f, -16f));
 
         Image infoImage = infoTransform.GetComponent<Image>();
         if (infoImage != null)
@@ -500,7 +514,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             if (frameImage != null)
             {
                 frameImage.type = Image.Type.Sliced;
-                frameImage.pixelsPerUnitMultiplier = 1f;
+                frameImage.pixelsPerUnitMultiplier = 0.85f;
                 frameImage.preserveAspect = false;
                 frameImage.raycastTarget = false;
                 frameImage.maskable = true;
