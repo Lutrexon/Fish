@@ -507,6 +507,42 @@ public class ЗаписьРекордов : MonoBehaviour
                     if (image != null) image.preserveAspect = true;
                 }
             }
+
+            // Кнопке возврата добавляем ту же девятисегментную рамку, что и карточкам.
+            Transform button = footer.Find("Button");
+            Transform prefabFrame = префабСлота != null
+                ? префабСлота.transform.Find("Рамка")
+                : null;
+            Image sourceFrame = prefabFrame != null ? prefabFrame.GetComponent<Image>() : null;
+            if (button != null && sourceFrame != null && sourceFrame.sprite != null)
+            {
+                Transform buttonFrame = button.Find("РамкаКнопки");
+                if (buttonFrame == null)
+                {
+                    GameObject frameObject = new GameObject("РамкаКнопки",
+                        typeof(RectTransform), typeof(Image));
+                    frameObject.layer = button.gameObject.layer;
+                    frameObject.transform.SetParent(button, false);
+                    buttonFrame = frameObject.transform;
+                }
+
+                RectTransform buttonFrameRect = buttonFrame as RectTransform;
+                buttonFrameRect.anchorMin = Vector2.zero;
+                buttonFrameRect.anchorMax = Vector2.one;
+                buttonFrameRect.pivot = new Vector2(0.5f, 0.5f);
+                buttonFrameRect.offsetMin = Vector2.zero;
+                buttonFrameRect.offsetMax = Vector2.zero;
+                buttonFrameRect.localScale = Vector3.one;
+                buttonFrameRect.SetAsLastSibling();
+
+                Image buttonFrameImage = buttonFrame.GetComponent<Image>();
+                buttonFrameImage.sprite = sourceFrame.sprite;
+                buttonFrameImage.type = Image.Type.Sliced;
+                buttonFrameImage.pixelsPerUnitMultiplier = 1f;
+                buttonFrameImage.color = sourceFrame.color;
+                buttonFrameImage.raycastTarget = false;
+                buttonFrameImage.maskable = false;
+            }
         }
 
         // Декоративная рамка окна должна быть поверх содержимого, не перехватывая клики.
