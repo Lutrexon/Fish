@@ -64,7 +64,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         весText.text = $"{вес:F2} {единица}";
         ценаText.text = $"{цена:F2} $";
 
-        цвет.ПрименитьЦвета();
+        if (цвет != null) цвет.ПрименитьЦвета();
     }
     private void OnDisable()
     {
@@ -110,6 +110,13 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         if (неизвестнаяРыба)
         {
             if (название != null) название.text = "???";
+            return;
+        }
+
+        if (название == null || текущийПредмет == null) return;
+        if (ЯзыкСистемы.инстанс == null)
+        {
+            название.text = текущийПредмет.названиеРУ;
             return;
         }
 
@@ -240,7 +247,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             название.text = "???";
 
         if (ценаText != null)
-            ценаText.text = "???";
+            ценаText.text = "??? $";
 
         if (весText != null)
             весText.text = "??? " + ПолучитьЕдиницу(текущийВес);
@@ -248,6 +255,29 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         if (текстНовыйРекорд != null)
             текстНовыйРекорд.text = "";
 
+        if (название != null)
+        {
+            название.gameObject.SetActive(true);
+            название.color = Color.white;
+        }
+        if (ценаText != null)
+        {
+            ценаText.gameObject.SetActive(true);
+            ценаText.color = new Color32(255, 200, 61, 255);
+        }
+        if (весText != null)
+        {
+            весText.gameObject.SetActive(true);
+            весText.color = Color.white;
+        }
+        if (иконка != null)
+        {
+            иконка.gameObject.SetActive(true);
+            иконка.preserveAspect = true;
+            иконка.rectTransform.localRotation = Quaternion.identity;
+        }
+
+        Canvas.ForceUpdateCanvases();
         показатьНовуюРыбуПриОбновлении = false;
         показатьНовыйРекордПриОбновлении = false;
     }
@@ -271,8 +301,14 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             фонКарточки.type = Image.Type.Sliced;
         }
 
+        // Рамка-спрайт заменяет простую Outline, иначе контур превращается в плоскую линию.
         обводкаКарточки = GetComponent<Outline>();
-        if (обводкаКарточки == null) обводкаКарточки = gameObject.AddComponent<Outline>();
+        if (обводкаКарточки != null)
+        {
+            if (Application.isPlaying) Destroy(обводкаКарточки);
+            else DestroyImmediate(обводкаКарточки);
+            обводкаКарточки = null;
+        }
 
         Transform frame = transform.Find("Рамка");
         if (frame is RectTransform frameRect)
@@ -285,12 +321,15 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             frameRect.anchoredPosition = Vector2.zero;
             frameRect.localScale = Vector3.one;
             frameRect.localRotation = Quaternion.identity;
-            frameRect.SetAsFirstSibling();
+            frameRect.SetAsLastSibling();
             Image frameImage = frame.GetComponent<Image>();
             if (frameImage != null)
             {
                 frameImage.type = Image.Type.Sliced;
+                frameImage.pixelsPerUnitMultiplier = 1f;
+                frameImage.preserveAspect = false;
                 frameImage.raycastTarget = false;
+                frameImage.maskable = true;
             }
         }
 
@@ -353,7 +392,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         }
 
         НастроитьТекст(название, new Vector2(0f, 1f), new Vector2(1f, 1f),
-            new Vector2(0f, -28f), new Vector2(0f, 54f), 31f, Color.white);
+            new Vector2(0f, -28f), new Vector2(-200f, 54f), 31f, Color.white);
 
         иконкаМонеты = СоздатьИконкуХарактеристики(panel, "ИконкаМонеты", "coins",
             new Vector2(0f, 0.53f), new Vector2(0f, 0.53f), new Vector2(12f, 7f));
@@ -387,10 +426,11 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             labelRect.SetParent(badgeRect, false);
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = labelRect.offsetMax = new Vector2(5f, 1f);
+            labelRect.offsetMin = new Vector2(5f, 1f);
+            labelRect.offsetMax = new Vector2(-5f, -1f);
             labelRect.localScale = Vector3.one;
             labelRect.localRotation = Quaternion.identity;
-            текстНовыйРекорд.fontSize = 17f;
+            текстНовыйРекорд.fontSize = 18f;
             текстНовыйРекорд.fontStyle = FontStyles.Bold;
             текстНовыйРекорд.color = Color.white;
             текстНовыйРекорд.alignment = TextAlignmentOptions.Center;
@@ -425,7 +465,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         rect.anchorMax = anchorMax;
         rect.pivot = new Vector2(0f, 0.5f);
         rect.anchoredPosition = позиция;
-        rect.sizeDelta = new Vector2(24f, 24f);
+        rect.sizeDelta = new Vector2(32f, 32f);
         rect.localScale = Vector3.one;
         rect.localRotation = Quaternion.identity;
 
@@ -466,8 +506,14 @@ public class СлотИнвентаряРекорды : MonoBehaviour
                 : new Color32(29, 52, 54, 255);
 
         if (обводкаКарточки != null)
+            обводкаКарточки.enabled = false;
 
-        if (фонЛенты != null) фонЛенты.SetActive(false);
+        if (фонЛенты != null)
+            фонЛенты.SetActive(false);
+
+        if (название != null) название.color = Color.white;
+        if (ценаText != null) ценаText.color = new Color32(255, 200, 61, 255);
+        if (весText != null) весText.color = Color.white;
     }
 
 }
