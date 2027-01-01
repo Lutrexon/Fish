@@ -19,7 +19,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private Coroutine таймерСтирания;
 
     private bool меткаЗаблокирована;
-    [SerializeField] private bool разметкаИсправлена;
     private bool неизвестнаяРыба;
     public Предмет текущийПредмет;
 
