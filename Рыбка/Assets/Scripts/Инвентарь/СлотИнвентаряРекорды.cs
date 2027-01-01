@@ -91,8 +91,13 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             return;
         }
         показатьНовуюРыбуПриОбновлении = true;
-        if (фонЛенты != null) фонЛенты.SetActive(true);
-        текстНовыйРекорд.color = цветНоваяРыба;
+        if (фонЛенты != null)
+        {
+            фонЛенты.SetActive(true);
+            Image badgeImage = фонЛенты.GetComponent<Image>();
+            if (badgeImage != null) badgeImage.color = new Color32(229, 57, 53, 255);
+        }
+        текстНовыйРекорд.color = Color.white;
         ОбновитьМеткиПоЯзыку();
         if (аниматорРекорда != null && аниматорРекорда.enabled)
             аниматорРекорда.Play("Рекорд", 0, 0f);
@@ -192,9 +197,14 @@ public class СлотИнвентаряРекорды : MonoBehaviour
       
 
         показатьНовыйРекордПриОбновлении = true;
-        if (фонЛенты != null) фонЛенты.SetActive(true);
+        if (фонЛенты != null)
+        {
+            фонЛенты.SetActive(true);
+            Image badgeImage = фонЛенты.GetComponent<Image>();
+            if (badgeImage != null) badgeImage.color = new Color32(245, 184, 46, 255);
+        }
         
-        текстНовыйРекорд.color = цветНовыйРекорд;
+        текстНовыйРекорд.color = new Color32(27, 45, 42, 255);
         ОбновитьМеткиПоЯзыку();
         if (аниматорРекорда != null && аниматорРекорда.enabled)
             аниматорРекорда.Play("Рекорд", 0, 0f);
