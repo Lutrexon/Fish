@@ -3,6 +3,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.IO;
 
 [System.Serializable]
 public class Рекорд
@@ -20,6 +21,27 @@ public class Рекорд
     public float суммарнаяСтоимость;
 
 
+}
+
+
+[System.Serializable]
+public class ДанныеРекордаЖурнала
+{
+    public string idПредмета;
+    public float вес;
+    public float цена;
+    public bool новаяРыба;
+    public bool новыйРекорд;
+    public int количествоПоимок;
+    public float суммарныйВесВКг;
+    public float суммарнаяСтоимость;
+}
+
+[System.Serializable]
+public class ДанныеЖурналаПоСлоту
+{
+    public int версия = 1;
+    public List<ДанныеРекордаЖурнала> рекорды = new List<ДанныеРекордаЖурнала>();
 }
 
 public class ЗаписьРекордов : MonoBehaviour
@@ -55,9 +77,23 @@ public class ЗаписьРекордов : MonoBehaviour
     private ScrollRect scrollRectЖурнала;
     private RectTransform кореньЖурнала;
     private bool интерфейсСоздан;
+    private bool данныеЖурналаЗагружены;
+    private string путьКФайлуЖурнала;
+
+    private void Awake()
+    {
+        ИнициализироватьПутьЖурнала();
+        ЗагрузитьЖурналИзСлота();
+    }
 
     private void OnEnable()
     {
+        if (!данныеЖурналаЗагружены)
+        {
+            ИнициализироватьПутьЖурнала();
+            ЗагрузитьЖурналИзСлота();
+        }
+
         if (ЯзыкСистемы.инстанс != null)
             ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализациюЖурнала;
 
@@ -79,6 +115,131 @@ public class ЗаписьРекордов : MonoBehaviour
         ОбновитьВидВкладок();
         ОбновитьСписок();
         ПрименитьШрифтЖурнала();
+    }
+
+
+    private void ИнициализироватьПутьЖурнала()
+    {
+        if (string.IsNullOrEmpty(СлотСохранения.текущийПутьСлота))
+        {
+            путьКФайлуЖурнала = null;
+            return;
+        }
+
+        string папкаЖурнала = Path.Combine(СлотСохранения.текущийПутьСлота, "Журнал");
+        if (!Directory.Exists(папкаЖурнала))
+            Directory.CreateDirectory(папкаЖурнала);
+
+        путьКФайлуЖурнала = Path.Combine(папкаЖурнала, "catch_journal.json");
+    }
+
+    private void ЗагрузитьЖурналИзСлота()
+    {
+        if (данныеЖурналаЗагружены)
+            return;
+
+        данныеЖурналаЗагружены = true;
+        if (рекорды == null)
+            рекорды = new List<Рекорд>();
+
+        if (string.IsNullOrEmpty(путьКФайлуЖурнала) || !File.Exists(путьКФайлуЖурнала))
+            return;
+
+        try
+        {
+            if (каталогРыб == null)
+                каталогРыб = new List<Предмет>();
+            if (каталогРыб.Count == 0)
+                каталогРыб.AddRange(Resources.LoadAll<Предмет>(string.Empty));
+
+            string json = File.ReadAllText(путьКФайлуЖурнала);
+            ДанныеЖурналаПоСлоту данные = JsonUtility.FromJson<ДанныеЖурналаПоСлоту>(json);
+            if (данные == null || данные.рекорды == null)
+                return;
+
+            List<Рекорд> загруженные = new List<Рекорд>();
+            foreach (ДанныеРекордаЖурнала сохранение in данные.рекорды)
+            {
+                if (сохранение == null || string.IsNullOrEmpty(сохранение.idПредмета))
+                    continue;
+
+                Предмет предмет = каталогРыб.Find(p => p != null && p.id == сохранение.idПредмета);
+                if (предмет == null)
+                    предмет = Resources.LoadAll<Предмет>(string.Empty)
+                        .FirstOrDefault(p => p != null && p.id == сохранение.idПредмета);
+
+                if (предмет == null)
+                {
+                    Debug.LogWarning("В журнале слота не найден вид рыбы с ID: " + сохранение.idПредмета, this);
+                    continue;
+                }
+
+                загруженные.Add(new Рекорд
+                {
+                    предмет = предмет,
+                    вес = сохранение.вес,
+                    цена = сохранение.цена,
+                    новаяРыба = сохранение.новаяРыба,
+                    новыйРекорд = сохранение.новыйРекорд,
+                    количествоПоимок = Mathf.Max(0, сохранение.количествоПоимок),
+                    суммарныйВесВКг = Mathf.Max(0f, сохранение.суммарныйВесВКг),
+                    суммарнаяСтоимость = Mathf.Max(0f, сохранение.суммарнаяСтоимость)
+                });
+            }
+
+            рекорды = загруженные;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("Не удалось загрузить журнал улова текущего слота: " + e.Message, this);
+        }
+    }
+
+    public void СохранитьЖурналВСлот()
+    {
+        if (string.IsNullOrEmpty(путьКФайлуЖурнала))
+            ИнициализироватьПутьЖурнала();
+
+        if (string.IsNullOrEmpty(путьКФайлуЖурнала))
+            return;
+
+        try
+        {
+            ДанныеЖурналаПоСлоту данные = new ДанныеЖурналаПоСлоту();
+            foreach (Рекорд запись in рекорды)
+            {
+                if (запись == null || запись.предмет == null || string.IsNullOrEmpty(запись.предмет.id))
+                    continue;
+
+                ИнициализироватьСтаруюСтатистику(запись);
+                данные.рекорды.Add(new ДанныеРекордаЖурнала
+                {
+                    idПредмета = запись.предмет.id,
+                    вес = запись.вес,
+                    цена = запись.цена,
+                    новаяРыба = запись.новаяРыба,
+                    новыйРекорд = запись.новыйРекорд,
+                    количествоПоимок = запись.количествоПоимок,
+                    суммарныйВесВКг = запись.суммарныйВесВКг,
+                    суммарнаяСтоимость = запись.суммарнаяСтоимость
+                });
+            }
+
+            string папка = Path.GetDirectoryName(путьКФайлуЖурнала);
+            if (!Directory.Exists(папка))
+                Directory.CreateDirectory(папка);
+
+            File.WriteAllText(путьКФайлуЖурнала, JsonUtility.ToJson(данные, true));
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("Не удалось сохранить журнал улова текущего слота: " + e.Message, this);
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        СохранитьЖурналВСлот();
     }
 
     private void ПрименитьШрифтЖурнала()
@@ -117,6 +278,8 @@ public class ЗаписьРекордов : MonoBehaviour
 
     private void OnDisable()
     {
+        СохранитьЖурналВСлот();
+
         if (ЯзыкСистемы.инстанс != null)
             ЯзыкСистемы.ЯзыкСменён -= ОбновитьЛокализациюЖурнала;
 
@@ -184,6 +347,7 @@ public class ЗаписьРекордов : MonoBehaviour
         запись.суммарныйВесВКг += ПеревестиВКилограммы(вес, предмет.Вес);
         запись.суммарнаяСтоимость += цена;
 
+        СохранитьЖурналВСлот();
         ОбновитьСписок();
     }
 
@@ -516,6 +680,7 @@ public class ЗаписьРекордов : MonoBehaviour
     {
         foreach (Рекорд запись in рекорды)
             if (запись != null) запись.новаяРыба = false;
+        СохранитьЖурналВСлот();
         ОбновитьСписок();
     }
 
