@@ -99,7 +99,14 @@ public class ЗаписьРекордов : MonoBehaviour
                 материалШрифта.SetColor("_OutlineColor", Color.clear);
         }
 
-        TMP_Text[] всеТексты = GetComponentsInChildren<TMP_Text>(true);
+        Transform областьЖурнала = кореньЖурнала;
+        if (областьЖурнала == null && контейнерСлотов != null &&
+            контейнерСлотов.parent != null && контейнерСлотов.parent.parent != null)
+            областьЖурнала = контейнерСлотов.parent.parent;
+
+        if (областьЖурнала == null) return;
+
+        TMP_Text[] всеТексты = областьЖурнала.GetComponentsInChildren<TMP_Text>(true);
         foreach (TMP_Text текст in всеТексты)
         {
             if (текст == null) continue;
