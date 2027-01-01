@@ -106,7 +106,20 @@ public class ЭффектыКнопкиРазмер : MonoBehaviour, IPointerEnt
             yield return null;
         }
 
+        if (цельRect != null)
+        {
+            Vector3 финальноеИзменение = Vector3.Scale(
+                цель - предыдущийРазмер,
+                центрОтносительноPivot);
+            Vector3 финальныйСдвиг = цельRect.localRotation * финальноеИзменение;
+            цельRect.anchoredPosition -= new Vector2(финальныйСдвиг.x, финальныйСдвиг.y);
+        }
+
         цельДляМасштабирования.localScale = цель;
+
+        if (цельRect != null && Vector3.Distance(цель, исходныйРазмер) < 0.0001f)
+            цельRect.anchoredPosition = исходнаяПозиция;
+
         анимация = null;
     }
 }
