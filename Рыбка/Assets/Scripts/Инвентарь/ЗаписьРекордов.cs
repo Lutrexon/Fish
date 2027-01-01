@@ -156,7 +156,7 @@ public class ЗаписьРекордов : MonoBehaviour
         раскладка.spacing = 8f;
         раскладка.childAlignment = TextAnchor.MiddleCenter;
         раскладка.childControlWidth = true;
-        раскладка.childControlHeight = false;
+        раскладка.childControlHeight = true;
         раскладка.childForceExpandWidth = true;
         раскладка.childForceExpandHeight = false;
         раскладка.childScaleWidth = false;
@@ -179,6 +179,23 @@ public class ЗаписьРекордов : MonoBehaviour
             RectTransform rect = кнопкиВкладок[i].GetComponent<RectTransform>();
             if (rect == null)
                 continue;
+
+            // Image у корня вкладки должен оставаться видимым, а высота
+            // фиксируется через LayoutElement, чтобы фон не схлопывался в линию.
+            Image фонВкладки = кнопкиВкладок[i].GetComponent<Image>();
+            if (фонВкладки != null)
+                фонВкладки.enabled = true;
+
+            LayoutElement размерВкладки = кнопкиВкладок[i].GetComponent<LayoutElement>();
+            if (размерВкладки == null)
+                размерВкладки = кнопкиВкладок[i].gameObject.AddComponent<LayoutElement>();
+
+            размерВкладки.minWidth = -1f;
+            размерВкладки.preferredWidth = -1f;
+            размерВкладки.flexibleWidth = 1f;
+            размерВкладки.minHeight = 60f;
+            размерВкладки.preferredHeight = 60f;
+            размерВкладки.flexibleHeight = 0f;
 
             Vector2 min = rect.anchorMin;
             Vector2 max = rect.anchorMax;
