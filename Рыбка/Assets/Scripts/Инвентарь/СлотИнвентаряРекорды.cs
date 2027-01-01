@@ -13,6 +13,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     public TMP_Text текстНовыйРекорд;
     public ХранениеТекстаЦвет цвет;
     public Animator аниматорРекорда; // Animator для нового рекорда
+    [SerializeField] private GameObject фонЛенты;
 
     private Вес текущийВес;
     private Coroutine таймерСтирания;
@@ -20,11 +21,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private bool меткаЗаблокирована;
     [SerializeField] private bool разметкаИсправлена;
     private bool неизвестнаяРыба;
-    private RectTransform слотИконки;
-    private GameObject фонЛенты;
-    private Image фонКарточки;
-    private Image иконкаМонеты;
-    private Image иконкаВеса;
     public Предмет текущийПредмет;
 
 
@@ -67,21 +63,14 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         {
             весText.text = весСтрокой + " <color=#E65C5C>кг</color>";
             весText.gameObject.SetActive(true);
-            весText.color = Color.white;
         }
 
         if (ценаText != null)
         {
             ценаText.text = ценаСтрокой + " $";
             ценаText.gameObject.SetActive(true);
-            ценаText.color = new Color32(255, 200, 61, 255);
         }
 
-        if (цвет != null)
-            цвет.ПрименитьЦвета();
-
-        if (название != null)
-            название.color = Color.white;
     }
 
     private void OnDisable()
@@ -110,13 +99,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
             return;
         }
         показатьНовуюРыбуПриОбновлении = true;
-        if (фонЛенты != null)
-        {
-            фонЛенты.SetActive(true);
-            Image badgeImage = фонЛенты.GetComponent<Image>();
-            if (badgeImage != null) badgeImage.color = new Color32(229, 57, 53, 255);
-        }
-        текстНовыйРекорд.color = Color.white;
+        if (фонЛенты != null) фонЛенты.SetActive(true);
         ОбновитьМеткиПоЯзыку();
         if (аниматорРекорда != null && аниматорРекорда.enabled)
             аниматорРекорда.Play("Рекорд", 0, 0f);
@@ -147,15 +130,17 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     public void Установить(Предмет предмет, float вес, float цена, bool новыйРекорд = false)
     {
         ИсправитьРазметкуКарточки();
-        УстановитьСтильКарточки(true);
         текущийПредмет = предмет;
         неизвестнаяРыба = false;
         текущийВесЗначение = вес;
         текущаяЦенаЗначение = цена;
         текущийНовыйРекорд = новыйРекорд;
 
-        иконка.sprite = предмет.иконка;
-        иконка.color = Color.white;
+        if (иконка != null)
+        {
+            иконка.sprite = предмет.иконка;
+            иконка.color = Color.white;
+        }
         текущийВес = предмет.Вес;
 
         // заставляем Canvas пересчитать, чтобы TMP точно обновился
@@ -226,14 +211,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
       
 
         показатьНовыйРекордПриОбновлении = true;
-        if (фонЛенты != null)
-        {
-            фонЛенты.SetActive(true);
-            Image badgeImage = фонЛенты.GetComponent<Image>();
-            if (badgeImage != null) badgeImage.color = new Color32(245, 184, 46, 255);
-        }
-        
-        текстНовыйРекорд.color = new Color32(27, 45, 42, 255);
+        if (фонЛенты != null) фонЛенты.SetActive(true);
         ОбновитьМеткиПоЯзыку();
         if (аниматорРекорда != null && аниматорРекорда.enabled)
             аниматорРекорда.Play("Рекорд", 0, 0f);
@@ -247,7 +225,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     public void УстановитьНеизвестнуюРыбу(Предмет предмет)
     {
         ИсправитьРазметкуКарточки();
-        УстановитьСтильКарточки(false);
 
         текущийПредмет = предмет;
         неизвестнаяРыба = true;
@@ -260,8 +237,6 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         {
             иконка.sprite = ПиксельныеИконкиЖурнала.Получить("unknownFish");
             иконка.color = new Color32(5, 12, 14, 255);
-            иконка.preserveAspect = true;
-            иконка.type = Image.Type.Simple;
             иконка.rectTransform.localRotation = Quaternion.identity;
             иконка.gameObject.SetActive(true);
         }
@@ -269,21 +244,18 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         if (название != null)
         {
             название.text = "???";
-            название.color = Color.white;
             название.gameObject.SetActive(true);
         }
 
         if (ценаText != null)
         {
             ценаText.text = "??? $";
-            ценаText.color = new Color32(255, 200, 61, 255);
             ценаText.gameObject.SetActive(true);
         }
 
         if (весText != null)
         {
             весText.text = "??? <color=#E65C5C>кг</color>";
-            весText.color = Color.white;
             весText.gameObject.SetActive(true);
         }
 
@@ -299,289 +271,15 @@ public class СлотИнвентаряРекорды : MonoBehaviour
         Canvas.ForceUpdateCanvases();
     }
 
+    // Prefab хранит всю геометрию и оформление карточки.
+    // Скрипт только получает ссылку на готовый бейдж и не перестраивает UI.
     private void ИсправитьРазметкуКарточки()
     {
-        RectTransform root = transform as RectTransform;
-        if (root == null) return;
-
-        // Настройка рамки применяется всегда, в том числе к карточкам,
-        // у которых остальная разметка уже была сохранена в сцене.
-        Transform existingFrame = transform.Find("Рамка");
-        Image existingFrameImage = existingFrame != null
-            ? existingFrame.GetComponent<Image>() : null;
-        if (existingFrameImage != null)
+        if (фонЛенты == null)
         {
-            existingFrameImage.type = Image.Type.Sliced;
-            existingFrameImage.pixelsPerUnitMultiplier = 0.85f;
-            existingFrameImage.preserveAspect = false;
-            existingFrameImage.raycastTarget = false;
-            existingFrameImage.maskable = true;
+            Transform badge = transform.Find("InfoPanel/TopRow/ЛентаНоваяРыба");
+            if (badge != null) фонЛенты = badge.gameObject;
         }
-
-        if (разметкаИсправлена) return;
-
-        фонКарточки = GetComponent<Image>();
-        if (фонКарточки != null)
-        {
-            фонКарточки.raycastTarget = false;
-            фонКарточки.type = Image.Type.Sliced;
-        }
-
-        // Слот — отдельная левая зона. Повторно используем его, если он уже есть.
-        Transform slotTransform = transform.Find("СлотИконки");
-        if (slotTransform == null)
-        {
-            GameObject slotObject = new GameObject(
-                "СлотИконки", typeof(RectTransform), typeof(Image));
-            slotObject.layer = gameObject.layer;
-            slotTransform = slotObject.transform;
-        }
-
-        слотИконки = slotTransform as RectTransform;
-        НастроитьRectКарточки(
-            слотИконки, root,
-            new Vector2(0f, 0.5f),
-            new Vector2(0.32f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(16f, -82f),
-            new Vector2(-10f, 82f));
-
-        Image slotImage = slotTransform.GetComponent<Image>();
-        if (slotImage == null) slotImage = slotTransform.gameObject.AddComponent<Image>();
-        slotImage.color = new Color32(25, 67, 69, 255);
-        slotImage.raycastTarget = false;
-        slotImage.maskable = true;
-
-        if (иконка != null)
-        {
-            RectTransform iconRect = иконка.rectTransform;
-            НастроитьRectКарточки(
-                iconRect, slotTransform,
-                Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f),
-                new Vector2(12f, 12f),
-                new Vector2(-12f, -12f));
-
-            иконка.preserveAspect = true;
-            иконка.type = Image.Type.Simple;
-            иконка.raycastTarget = false;
-            иконка.maskable = true;
-        }
-
-        // Используем прежнюю Panel, но превращаем её в InfoPanel.
-        Transform infoTransform = transform.Find("InfoPanel");
-        if (infoTransform == null)
-            infoTransform = transform.Find("Panel");
-
-        if (infoTransform == null)
-        {
-            GameObject infoObject = new GameObject(
-                "InfoPanel", typeof(RectTransform), typeof(Image));
-            infoObject.layer = gameObject.layer;
-            infoTransform = infoObject.transform;
-        }
-        infoTransform.name = "InfoPanel";
-
-        RectTransform infoRect = infoTransform as RectTransform;
-        НастроитьRectКарточки(
-            infoRect, root,
-            new Vector2(0.35f, 0f),
-            Vector2.one,
-            new Vector2(0f, 1f),
-            new Vector2(16f, 16f),
-            new Vector2(-16f, -16f));
-
-        Image infoImage = infoTransform.GetComponent<Image>();
-        if (infoImage != null)
-        {
-            infoImage.color = new Color(0f, 0f, 0f, 0f);
-            infoImage.raycastTarget = false;
-        }
-
-        // Верхняя строка: имя слева, красный бейдж справа.
-        Transform topTransform = infoTransform.Find("TopRow");
-        if (topTransform == null)
-        {
-            GameObject topObject = new GameObject("TopRow", typeof(RectTransform));
-            topObject.layer = gameObject.layer;
-            topTransform = topObject.transform;
-        }
-
-        RectTransform topRect = topTransform as RectTransform;
-        НастроитьRectКарточки(
-            topRect, infoTransform,
-            new Vector2(0f, 1f),
-            new Vector2(1f, 1f),
-            new Vector2(0f, 1f),
-            new Vector2(0f, -42f),
-            Vector2.zero);
-
-        if (название != null)
-        {
-            НастроитьRectКарточки(
-                название.rectTransform, topTransform,
-                Vector2.zero, Vector2.one,
-                new Vector2(0f, 0.5f),
-                Vector2.zero,
-                new Vector2(-184f, 0f));
-            НастроитьВидТекстаКарточки(название, 29f, Color.white);
-        }
-
-        // Цена и вес занимают всю ширину InfoPanel и имеют общий X=0.
-        if (ценаText != null)
-        {
-            НастроитьRectКарточки(
-                ценаText.rectTransform, infoTransform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, -84f),
-                new Vector2(0f, -52f));
-            НастроитьВидТекстаКарточки(
-                ценаText, 25f, new Color32(255, 200, 61, 255));
-        }
-
-        if (весText != null)
-        {
-            НастроитьRectКарточки(
-                весText.rectTransform, infoTransform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, -126f),
-                new Vector2(0f, -94f));
-            НастроитьВидТекстаКарточки(весText, 23f, Color.white);
-        }
-
-        // Красный бейдж сохраняет прежний стиль, но теперь находится в TopRow.
-        if (аниматорРекорда != null)
-            аниматорРекорда.enabled = false;
-
-        if (текстНовыйРекорд != null)
-        {
-            Transform badgeTransform = transform.Find("ЛентаНоваяРыба");
-            if (badgeTransform == null)
-            {
-                GameObject badgeObject = new GameObject(
-                    "ЛентаНоваяРыба", typeof(RectTransform), typeof(Image));
-                badgeObject.layer = gameObject.layer;
-                badgeTransform = badgeObject.transform;
-            }
-
-            фонЛенты = badgeTransform.gameObject;
-            RectTransform badgeRect = badgeTransform as RectTransform;
-            НастроитьRectКарточки(
-                badgeRect, topTransform,
-                new Vector2(1f, 0.5f),
-                new Vector2(1f, 0.5f),
-                new Vector2(1f, 0.5f),
-                Vector2.zero, Vector2.zero);
-            badgeRect.sizeDelta = new Vector2(174f, 32f);
-            badgeRect.anchoredPosition = Vector2.zero;
-
-            Image badgeImage = фонЛенты.GetComponent<Image>();
-            if (badgeImage == null) badgeImage = фонЛенты.AddComponent<Image>();
-            badgeImage.color = new Color32(229, 57, 53, 255);
-            badgeImage.raycastTarget = false;
-            badgeImage.maskable = true;
-
-            НастроитьRectКарточки(
-                текстНовыйРекорд.rectTransform, badgeTransform,
-                Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f),
-                new Vector2(5f, 1f),
-                new Vector2(-5f, -1f));
-            НастроитьВидТекстаКарточки(текстНовыйРекорд, 17f, Color.white);
-            текстНовыйРекорд.alignment = TextAlignmentOptions.Center;
-            фонЛенты.SetActive(false);
-        }
-
-        // Убираем влияние старых вспомогательных иконок, если они остались в префабе.
-        Transform oldCoin = infoTransform.Find("ИконкаМонеты");
-        if (oldCoin != null) oldCoin.gameObject.SetActive(false);
-        Transform oldWeight = infoTransform.Find("ИконкаВеса");
-        if (oldWeight != null) oldWeight.gameObject.SetActive(false);
-
-        // Рамка растягивается по корню и не участвует в расчёте layout.
-        Transform frame = transform.Find("Рамка");
-        if (frame is RectTransform frameRect)
-        {
-            НастроитьRectКарточки(
-                frameRect, root,
-                Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero);
-
-            Image frameImage = frame.GetComponent<Image>();
-            if (frameImage != null)
-            {
-                frameImage.type = Image.Type.Sliced;
-                frameImage.pixelsPerUnitMultiplier = 0.85f;
-                frameImage.preserveAspect = false;
-                frameImage.raycastTarget = false;
-                frameImage.maskable = true;
-            }
-            frameRect.SetAsLastSibling();
-        }
-
-        if (название != null) название.gameObject.SetActive(true);
-        if (ценаText != null) ценаText.gameObject.SetActive(true);
-        if (весText != null) весText.gameObject.SetActive(true);
-
-        разметкаИсправлена = true;
-    }
-
-    private static void НастроитьRectКарточки(
-        RectTransform rect,
-        Transform parent,
-        Vector2 anchorMin,
-        Vector2 anchorMax,
-        Vector2 pivot,
-        Vector2 offsetMin,
-        Vector2 offsetMax)
-    {
-        if (rect == null || parent == null) return;
-
-        rect.SetParent(parent, false);
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.pivot = pivot;
-        rect.offsetMin = offsetMin;
-        rect.offsetMax = offsetMax;
-        rect.localScale = Vector3.one;
-        rect.localRotation = Quaternion.identity;
-    }
-
-    private static void НастроитьВидТекстаКарточки(
-        TMP_Text text, float fontSize, Color color)
-    {
-        if (text == null) return;
-
-        text.fontSize = fontSize;
-        text.fontStyle = FontStyles.Bold;
-        text.color = color;
-        text.alignment = TextAlignmentOptions.MidlineLeft;
-        text.enableAutoSizing = false;
-        text.enableWordWrapping = false;
-        text.overflowMode = TextOverflowModes.Ellipsis;
-        text.richText = true;
-        text.raycastTarget = false;
-        text.margin = Vector4.zero;
-    }
-
-
-
-    private void УстановитьСтильКарточки(bool поймана)
-    {
-        if (фонКарточки != null)
-            фонКарточки.color = поймана
-                ? new Color32(47, 93, 98, 255)
-                : new Color32(29, 52, 54, 255);
-
-        if (фонЛенты != null)
-            фонЛенты.SetActive(false);
-
-        if (название != null) название.color = Color.white;
-        if (ценаText != null) ценаText.color = new Color32(255, 200, 61, 255);
-        if (весText != null) весText.color = Color.white;
     }
 
 }
