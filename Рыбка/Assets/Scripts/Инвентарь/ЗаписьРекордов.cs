@@ -50,6 +50,9 @@ public class ЗаписьРекордов : MonoBehaviour
     private ScrollRect scrollRectЖурнала;
     private RectTransform кореньЖурнала;
     private bool интерфейсСоздан;
+    private TMP_Text totalPriceText;
+    private TMP_Text totalWeightText;
+    private TMP_Text totalFishText;
 
     private void OnEnable()
     {
@@ -393,8 +396,6 @@ public class ЗаписьРекордов : MonoBehaviour
             if (searchImage != null) searchImage.color = new Color32(47, 93, 98, 255);
             Outline searchOutline = полеПоиска.GetComponent<Outline>();
             if (searchOutline == null) searchOutline = полеПоиска.gameObject.AddComponent<Outline>();
-            searchOutline.effectColor = new Color32(245, 184, 46, 255);
-            searchOutline.effectDistance = new Vector2(3f, -3f);
         }
 
         СоздатьПолосу("HeaderDivider", header, new Vector2(0f, 0f),
@@ -529,12 +530,12 @@ public class ЗаписьРекордов : MonoBehaviour
             Vector2.zero, new Vector2(0f, 4f),
             new Color32(245, 184, 46, 255));
 
-        totalPriceText = СоздатьСтатистику("TotalPrice", footer,
+        текстОбщейСтоимость = СоздатьСтатистику("TotalPrice", footer,
             "ОБЩАЯ СТОИМОСТЬ", "0,00 $", "coins", 0.04f, 0.30f,
             new Color32(255, 200, 61, 255));
-        totalWeightText = СоздатьСтатистику("TotalWeight", footer,
+        текстОбщегоВеса = СоздатьСтатистику("TotalWeight", footer,
             "ОБЩИЙ ВЕС", "0,00 кг", "weight", 0.32f, 0.56f, Color.white);
-        totalFishText = СоздатьСтатистику("TotalFish", footer,
+        текстВсегоРыб = СоздатьСтатистику("TotalFish", footer,
             "ВСЕГО РЫБ", "0", "fish", 0.58f, 0.75f, Color.white);
         СоздатьПолосу("FooterDivider_1", footer, new Vector2(0.31f, 0.16f),
             new Vector2(0.31f, 0.84f), new Vector2(0.5f, 0.5f),
@@ -557,8 +558,6 @@ public class ЗаписьРекордов : MonoBehaviour
             if (backImage != null) backImage.color = new Color32(47, 93, 98, 255);
             Outline backOutline = кнопкаВозврата.GetComponent<Outline>();
             if (backOutline == null) backOutline = кнопкаВозврата.gameObject.AddComponent<Outline>();
-            backOutline.effectColor = new Color32(245, 184, 46, 255);
-            backOutline.effectDistance = new Vector2(3f, -3f);
             TMP_Text backText = кнопкаВозврата.GetComponentInChildren<TMP_Text>(true);
             if (backText != null)
             {
