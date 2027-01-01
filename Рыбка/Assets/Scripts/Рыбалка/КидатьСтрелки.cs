@@ -66,7 +66,7 @@ public class КидатьСтрелки : MonoBehaviour
         материалПодсказокСОбводкой = new Material(шрифт.material);
         материалПодсказокСОбводкой.name = шрифт.material.name + " (White Outline)";
         if (материалПодсказокСОбводкой.HasProperty("_OutlineWidth"))
-            материалПодсказокСОбводкой.SetFloat("_OutlineWidth", 0.18f);
+            материалПодсказокСОбводкой.SetFloat("_OutlineWidth", 0.218f);
         if (материалПодсказокСОбводкой.HasProperty("_OutlineColor"))
             материалПодсказокСОбводкой.SetColor("_OutlineColor", Color.white);
         материалПодсказокСОбводкой.EnableKeyword("OUTLINE_ON");
