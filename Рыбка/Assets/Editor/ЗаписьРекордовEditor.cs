@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [CustomEditor(typeof(ЗаписьРекордов))]
 public class ЗаписьРекордовEditor : Editor
@@ -44,5 +45,57 @@ public class ЗаписьРекордовEditor : Editor
             журнал.контейнерСлотов.parent.parent == null)
             return журнал;
         return журнал.контейнерСлотов.parent.parent.gameObject;
+    }
+}
+
+[InitializeOnLoad]
+internal static class ЗаписьРекордовАвтосборкаВРедакторе
+{
+    static ЗаписьРекордовАвтосборкаВРедакторе()
+    {
+        EditorSceneManager.sceneOpened += ПриОткрытииСцены;
+        EditorApplication.delayCall += СобратьВОткрытыхСценах;
+    }
+
+    private static void ПриОткрытииСцены(Scene scene, OpenSceneMode mode)
+    {
+        СобратьВОднойСцене(scene);
+    }
+
+    private static void СобратьВОткрытыхСценах()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+            СобратьВОднойСцене(SceneManager.GetSceneAt(i));
+    }
+
+    private static void СобратьВОднойСцене(Scene scene)
+    {
+        if (!scene.IsValid() || !scene.isLoaded ||
+            EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            ЗаписьРекордов[] журналы =
+                root.GetComponentsInChildren<ЗаписьРекордов>(true);
+
+            foreach (ЗаписьРекордов журнал in журналы)
+            {
+                if (журнал == null || журнал.контейнерСлотов == null ||
+                    журнал.контейнерСлотов.parent == null ||
+                    журнал.контейнерСлотов.parent.parent == null)
+                    continue;
+
+                Transform корень = журнал.контейнерСлотов.parent.parent;
+                if (корень.Find("Header") != null) continue;
+
+                журнал.СоздатьИнтерфейсВРедакторе();
+                EditorUtility.SetDirty(журнал);
+                EditorUtility.SetDirty(корень.gameObject);
+                EditorSceneManager.MarkSceneDirty(scene);
+            }
+        }
     }
 }
