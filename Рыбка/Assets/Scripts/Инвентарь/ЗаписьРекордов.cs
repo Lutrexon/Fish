@@ -13,6 +13,321 @@ public class Рекорд
     public GameObject слот;
     public bool новаяРыба;
     public bool новыйРекорд;
+
+    // Полноценная компоновка создаётся из существующих UI-объектов сцены.
+    // Это сохраняет старые ссылки на поиск, кнопку возврата и ScrollRect.
+    private void СобратьПолнуюКомпоновку()
+    {
+        if (интерфейсСоздан || контейнерСлотов == null) return;
+
+        кореньЖурнала = контейнерСлотов.parent != null
+            ? контейнерСлотов.parent.parent as RectTransform
+            : null;
+        if (кореньЖурнала == null) return;
+
+        GameObject корневойОбъект = кореньЖурнала.gameObject;
+        scrollRectЖурнала = корневойОбъект.GetComponent<ScrollRect>();
+        if (scrollRectЖурнала == null) return;
+
+        // Существующие объекты сохраняются и используются повторно.
+        Button кнопкаВозврата = корневойОбъект.GetComponentInChildren<Button>(true);
+        Scrollbar полосаПрокрутки = корневойОбъект.GetComponentInChildren<Scrollbar>(true);
+        Transform рамка = кореньЖурнала.Find("Рамка");
+
+        кореньЖурнала.anchorMin = кореньЖурнала.anchorMax = new Vector2(0.5f, 0.5f);
+        кореньЖурнала.pivot = new Vector2(0.5f, 0.5f);
+        кореньЖурнала.anchoredPosition = Vector2.zero;
+        кореньЖурнала.sizeDelta = new Vector2(1500f, 900f);
+        кореньЖурнала.localScale = Vector3.one;
+        кореньЖурнала.localRotation = Quaternion.identity;
+
+        Image фонОкна = корневойОбъект.GetComponent<Image>();
+        if (фонОкна != null)
+        {
+            фонОкна.color = new Color32(20, 39, 40, 255);
+            фонОкна.raycastTarget = true;
+        }
+
+        // Header.
+        RectTransform header = СоздатьПанель("Header", кореньЖурнала,
+            new Vector2(0f, 1f), new Vector2(1f, 1f),
+            new Vector2(0.5f, 1f), new Vector2(0f, -12f),
+            new Vector2(-36f, 112f), new Color32(24, 55, 56, 255));
+
+        СоздатьТекст("BookIcon", header, "▣", 48,
+            new Color32(255, 200, 61, 255),
+            new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+            new Vector2(0f, 0f), new Vector2(78f, 78f), TextAlignmentOptions.Center);
+
+        СоздатьТекст("JournalTitle", header, "Журнал улова", 42,
+            Color.white, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+            new Vector2(88f, 0f), new Vector2(470f, 72f), TextAlignmentOptions.MidlineLeft);
+
+        if (полеПоиска != null)
+        {
+            RectTransform searchRect = полеПоиска.GetComponent<RectTransform>();
+            searchRect.SetParent(header, false);
+            searchRect.anchorMin = searchRect.anchorMax = new Vector2(1f, 0.5f);
+            searchRect.pivot = new Vector2(1f, 0.5f);
+            searchRect.anchoredPosition = new Vector2(-24f, 0f);
+            searchRect.sizeDelta = new Vector2(430f, 62f);
+            searchRect.localScale = Vector3.one;
+            полеПоиска.transform.localRotation = Quaternion.identity;
+            полеПоиска.placeholder.GetComponent<TMP_Text>().text = "Введите название...";
+            Image searchImage = полеПоиска.GetComponent<Image>();
+            if (searchImage != null) searchImage.color = new Color32(47, 93, 98, 255);
+            Outline searchOutline = полеПоиска.GetComponent<Outline>();
+            if (searchOutline == null) searchOutline = полеПоиска.gameObject.AddComponent<Outline>();
+            searchOutline.effectColor = new Color32(245, 184, 46, 255);
+            searchOutline.effectDistance = new Vector2(3f, -3f);
+        }
+
+        СоздатьПолосу("HeaderDivider", header, new Vector2(0f, 0f),
+            new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+            new Vector2(0f, -3f), new Vector2(0f, 5f),
+            new Color32(245, 184, 46, 255));
+
+        // Toolbar.
+        RectTransform toolbar = СоздатьПанель("Toolbar", кореньЖурнала,
+            new Vector2(0f, 1f), new Vector2(1f, 1f),
+            new Vector2(0.5f, 1f), new Vector2(0f, -132f),
+            new Vector2(-48f, 76f), new Color32(20, 39, 40, 255));
+
+        string[] названияВкладок = { "🐟  Все", "★  Новые", "◉  По цене", "⚖  По весу" };
+        кнопкиВкладок = new Button[4];
+        for (int i = 0; i < 4; i++)
+        {
+            RectTransform tabRect = СоздатьRect("Tab_" + i, toolbar);
+            tabRect.anchorMin = new Vector2(i * 0.25f, 0f);
+            tabRect.anchorMax = new Vector2((i + 1) * 0.25f, 1f);
+            tabRect.offsetMin = new Vector2(5f, 5f);
+            tabRect.offsetMax = new Vector2(-5f, -5f);
+            Image tabImage = tabRect.gameObject.AddComponent<Image>();
+            tabImage.color = i == 0 ? цветАктивнойВкладки : цветНеактивнойВкладки;
+            Button tabButton = tabRect.gameObject.AddComponent<Button>();
+            tabButton.targetGraphic = tabImage;
+            tabButton.transition = Selectable.Transition.ColorTint;
+            СоздатьТекст("Label", tabRect, названияВкладок[i], 25,
+                i == 0 ? new Color32(27, 45, 42, 255) : Color.white,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                TextAlignmentOptions.Center, true);
+            кнопкиВкладок[i] = tabButton;
+        }
+
+        СоздатьПолосу("ToolbarDivider", toolbar, new Vector2(0f, 0f),
+            new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+            new Vector2(0f, -3f), new Vector2(0f, 4f),
+            new Color32(245, 184, 46, 255));
+
+        // Область прокрутки занимает только центральную часть окна.
+        RectTransform viewport = контейнерСлотов.parent as RectTransform;
+        if (viewport != null)
+        {
+            viewport.anchorMin = new Vector2(0.035f, 0.17f);
+            viewport.anchorMax = new Vector2(0.955f, 0.775f);
+            viewport.pivot = new Vector2(0.5f, 0.5f);
+            viewport.offsetMin = viewport.offsetMax = Vector2.zero;
+            viewport.anchoredPosition = Vector2.zero;
+            viewport.localScale = Vector3.one;
+            Image viewportImage = viewport.GetComponent<Image>();
+            if (viewportImage != null)
+            {
+                viewportImage.color = new Color32(17, 34, 35, 255);
+                viewportImage.raycastTarget = true;
+            }
+        }
+
+        RectTransform contentRect = контейнерСлотов as RectTransform;
+        if (contentRect != null)
+        {
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.anchoredPosition = Vector2.zero;
+            contentRect.localScale = Vector3.one;
+        }
+
+        if (полосаПрокрутки != null)
+        {
+            RectTransform barRect = полосаПрокрутки.GetComponent<RectTransform>();
+            barRect.SetParent(кореньЖурнала, false);
+            barRect.anchorMin = new Vector2(0.965f, 0.19f);
+            barRect.anchorMax = new Vector2(0.985f, 0.765f);
+            barRect.offsetMin = barRect.offsetMax = Vector2.zero;
+            barRect.localScale = Vector3.one;
+            Image track = barRect.GetComponent<Image>();
+            if (track != null) track.color = new Color32(12, 27, 29, 255);
+            if (полосаПрокрутки.handleRect != null)
+            {
+                Image handle = полосаПрокрутки.handleRect.GetComponent<Image>();
+                if (handle != null) handle.color = new Color32(245, 184, 46, 255);
+            }
+            СоздатьТекст("ArrowUp", barRect, "▲", 17,
+                new Color32(245, 184, 46, 255),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, 16f), new Vector2(24f, 24f),
+                TextAlignmentOptions.Center);
+            СоздатьТекст("ArrowDown", barRect, "▼", 17,
+                new Color32(245, 184, 46, 255),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, -16f), new Vector2(24f, 24f),
+                TextAlignmentOptions.Center);
+        }
+
+        // Footer.
+        RectTransform footer = СоздатьПанель("Footer", кореньЖурнала,
+            new Vector2(0f, 0f), new Vector2(1f, 0f),
+            new Vector2(0.5f, 0f), new Vector2(0f, 12f),
+            new Vector2(-36f, 132f), new Color32(24, 55, 56, 255));
+
+        СоздатьПолосу("FooterDivider", footer, new Vector2(0f, 1f),
+            new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+            Vector2.zero, new Vector2(0f, 4f),
+            new Color32(245, 184, 46, 255));
+
+        totalPriceText = СоздатьСтатистику("TotalPrice", footer,
+            "◉  ОБЩАЯ СТОИМОСТЬ", "0,00 $", 0.04f, 0.30f,
+            new Color32(255, 200, 61, 255));
+        totalWeightText = СоздатьСтатистику("TotalWeight", footer,
+            "⚖  ОБЩИЙ ВЕС", "0,00 кг", 0.32f, 0.56f, Color.white);
+        totalFishText = СоздатьСтатистику("TotalFish", footer,
+            "🐟  ВСЕГО РЫБ", "0", 0.58f, 0.75f, Color.white);
+
+        if (кнопкаВозврата != null)
+        {
+            RectTransform backRect = кнопкаВозврата.GetComponent<RectTransform>();
+            backRect.SetParent(footer, false);
+            backRect.anchorMin = new Vector2(0.77f, 0.5f);
+            backRect.anchorMax = new Vector2(0.99f, 0.5f);
+            backRect.pivot = new Vector2(1f, 0.5f);
+            backRect.anchoredPosition = Vector2.zero;
+            backRect.sizeDelta = new Vector2(0f, 76f);
+            backRect.localScale = Vector3.one;
+            Image backImage = кнопкаВозврата.GetComponent<Image>();
+            if (backImage != null) backImage.color = new Color32(47, 93, 98, 255);
+            Outline backOutline = кнопкаВозврата.GetComponent<Outline>();
+            if (backOutline == null) backOutline = кнопкаВозврата.gameObject.AddComponent<Outline>();
+            backOutline.effectColor = new Color32(245, 184, 46, 255);
+            backOutline.effectDistance = new Vector2(3f, -3f);
+            TMP_Text backText = кнопкаВозврата.GetComponentInChildren<TMP_Text>(true);
+            if (backText != null)
+            {
+                backText.text = "Вернуться в меню";
+                backText.fontSize = 25f;
+                backText.alignment = TextAlignmentOptions.Center;
+                backText.color = Color.white;
+                RectTransform textRect = backText.rectTransform;
+                textRect.anchorMin = Vector2.zero;
+                textRect.anchorMax = Vector2.one;
+                textRect.offsetMin = textRect.offsetMax = Vector2.zero;
+                textRect.localScale = Vector3.one;
+            }
+        }
+
+        if (рамка != null)
+        {
+            RectTransform frameRect = рамка as RectTransform;
+            if (frameRect != null)
+            {
+                frameRect.SetAsFirstSibling();
+                frameRect.anchorMin = Vector2.zero;
+                frameRect.anchorMax = Vector2.one;
+                frameRect.offsetMin = Vector2.zero;
+                frameRect.offsetMax = Vector2.zero;
+                frameRect.localScale = Vector3.one;
+            }
+        }
+
+        scrollRectЖурнала.viewport = viewport;
+        scrollRectЖурнала.content = contentRect;
+        scrollRectЖурнала.horizontal = false;
+        scrollRectЖурнала.vertical = true;
+        scrollRectЖурнала.verticalScrollbar = полосаПрокрутки;
+        scrollRectЖурнала.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+
+        интерфейсСоздан = true;
+    }
+
+    private RectTransform СоздатьRect(string имя, Transform родитель)
+    {
+        GameObject go = new GameObject(имя, typeof(RectTransform));
+        go.layer = 5;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(родитель, false);
+        rect.localScale = Vector3.one;
+        rect.localRotation = Quaternion.identity;
+        return rect;
+    }
+
+    private RectTransform СоздатьПанель(string имя, Transform родитель,
+        Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot,
+        Vector2 position, Vector2 size, Color цвет)
+    {
+        RectTransform rect = СоздатьRect(имя, родитель);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = pivot;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.color = цвет;
+        image.raycastTarget = false;
+        return rect;
+    }
+
+    private void СоздатьПолосу(string имя, Transform родитель,
+        Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot,
+        Vector2 position, Vector2 size, Color цвет)
+    {
+        RectTransform rect = СоздатьПанель(имя, родитель, anchorMin,
+            anchorMax, pivot, position, size, цвет);
+        rect.SetAsLastSibling();
+    }
+
+    private TMP_Text СоздатьТекст(string имя, Transform родитель, string значение,
+        float размер, Color цвет, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 position, Vector2 size, TextAlignmentOptions alignment,
+        bool stretch = false)
+    {
+        RectTransform rect = СоздатьRect(имя, родитель);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        if (stretch)
+        {
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        text.text = значение;
+        text.font = TMP_Settings.defaultFontAsset;
+        text.fontSize = размер;
+        text.fontStyle = FontStyles.Bold;
+        text.color = цвет;
+        text.alignment = alignment;
+        text.enableAutoSizing = false;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private TMP_Text СоздатьСтатистику(string имя, Transform родитель,
+        string заголовок, string значение, float minX, float maxX, Color цвет)
+    {
+        RectTransform area = СоздатьRect(имя, родитель);
+        area.anchorMin = new Vector2(minX, 0.12f);
+        area.anchorMax = new Vector2(maxX, 0.88f);
+        area.offsetMin = area.offsetMax = Vector2.zero;
+        СоздатьТекст("Label", area, заголовок, 17,
+            new Color32(205, 215, 205, 255), new Vector2(0f, 0.55f),
+            new Vector2(1f, 1f), Vector2.zero, Vector2.zero,
+            TextAlignmentOptions.MidlineLeft, true);
+        return СоздатьТекст("Value", area, значение, 27, цвет,
+            new Vector2(0f, 0f), new Vector2(1f, 0.58f),
+            Vector2.zero, Vector2.zero, TextAlignmentOptions.MidlineLeft, true);
+    }
+
 }
 
 public class ЗаписьРекордов : MonoBehaviour
@@ -45,8 +360,13 @@ public class ЗаписьРекордов : MonoBehaviour
 
     private ВкладкаЖурнала текущаяВкладка = ВкладкаЖурнала.Все;
 
+    private ScrollRect scrollRectЖурнала;
+    private RectTransform кореньЖурнала;
+    private bool интерфейсСоздан;
+
     private void OnEnable()
     {
+        СобратьПолнуюКомпоновку();
         if (полеПоиска != null)
             полеПоиска.onValueChanged.AddListener(ФильтрПоиска);
 
@@ -171,6 +491,9 @@ public class ЗаписьРекордов : MonoBehaviour
     private List<Предмет> ПолучитьКаталог()
     {
         List<Предмет> результат = new List<Предмет>();
+        if (каталогРыб.Count == 0)
+            каталогРыб.AddRange(Resources.LoadAll<Предмет>(string.Empty));
+
         foreach (Предмет предмет in каталогРыб)
         {
             if (предмет == null || (предмет.вид != Вид.Рыба && !предмет.Рыба)) continue;
@@ -250,13 +573,13 @@ public class ЗаписьРекордов : MonoBehaviour
         сетка.childAlignment = TextAnchor.UpperLeft;
         сетка.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         сетка.constraintCount = 2;
-        сетка.spacing = new Vector2(18f, 18f);
+        сетка.spacing = new Vector2(20f, 20f);
         сетка.padding = new RectOffset(16, 16, 16, 16);
 
         RectTransform область = контейнерСлотов.parent as RectTransform;
         float ширина = область != null ? область.rect.width : 1200f;
-        float ширинаКарточки = Mathf.Max(260f, (ширина - 16f * 2f - 18f - 24f) / 2f);
-        сетка.cellSize = new Vector2(ширинаКарточки, 220f);
+        float ширинаКарточки = Mathf.Max(300f, (ширина - 28f * 2f - 20f - 30f) / 2f);
+        сетка.cellSize = new Vector2(ширинаКарточки, 230f);
 
         ContentSizeFitter размер = контейнерСлотов.GetComponent<ContentSizeFitter>();
         if (размер == null)
