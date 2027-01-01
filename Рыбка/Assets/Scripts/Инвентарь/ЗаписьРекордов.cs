@@ -225,29 +225,33 @@ public class ЗаписьРекордов : MonoBehaviour
     private void СоздатьКарточки(List<Предмет> список)
     {
         НастроитьСеткуКарточек();
-        for (int i = контейнерСлотов.childCount - 1; i >= 0; i--)
-        {
-            GameObject старыйСлот = контейнерСлотов.GetChild(i).gameObject;
-            if (Application.isPlaying) Destroy(старыйСлот);
-            else DestroyImmediate(старыйСлот);
-        }
+
+        // Повторно используем сохранённые в сцене Edit Mode preview-карточки,
+        // чтобы не терять пользовательские настройки их RectTransform.
+        int существовало = контейнерСлотов.childCount;
+        int использовать = Mathf.Min(существовало, список.Count);
 
         foreach (Рекорд запись in рекорды)
             if (запись != null) запись.слот = null;
 
-        foreach (Предмет предмет in список)
+        for (int i = 0; i < список.Count; i++)
         {
-            GameObject слотОбъект = Instantiate(префабСлота, контейнерСлотов);
+            GameObject слотОбъект = i < использовать
+                ? контейнерСлотов.GetChild(i).gameObject
+                : Instantiate(префабСлота, контейнерСлотов);
+
             слотОбъект.SetActive(true);
-            слотОбъект.transform.localScale = Vector3.one;
+            слотОбъект.transform.SetSiblingIndex(i);
+
             СлотИнвентаряРекорды ui = слотОбъект.GetComponent<СлотИнвентаряРекорды>();
             if (ui == null)
             {
                 Debug.LogError("В префабе журнала отсутствует СлотИнвентаряРекорды.", слотОбъект);
-                Destroy(слотОбъект);
+                слотОбъект.SetActive(false);
                 continue;
             }
 
+            Предмет предмет = список[i];
             Рекорд запись = НайтиРекорд(предмет);
             if (запись == null)
                 ui.УстановитьНеизвестнуюРыбу(предмет);
@@ -260,43 +264,41 @@ public class ЗаписьРекордов : MonoBehaviour
                 else ui.СкрытьМетки();
             }
         }
+
+        for (int i = контейнерСлотов.childCount - 1; i >= список.Count; i--)
+        {
+            GameObject лишняяКарточка = контейнерСлотов.GetChild(i).gameObject;
+            if (Application.isPlaying) Destroy(лишняяКарточка);
+            else DestroyImmediate(лишняяКарточка);
+        }
     }
 
     private void НастроитьСеткуКарточек()
     {
+        if (контейнерСлотов == null) return;
+
+        // Существующие настройки GridLayoutGroup и RectTransform принадлежат сцене.
+        // Значения по умолчанию задаём только новым компонентам.
         GridLayoutGroup сетка = контейнерСлотов.GetComponent<GridLayoutGroup>();
         if (сетка == null)
+        {
             сетка = контейнерСлотов.gameObject.AddComponent<GridLayoutGroup>();
-
-        сетка.startAxis = GridLayoutGroup.Axis.Horizontal;
-        сетка.startCorner = GridLayoutGroup.Corner.UpperLeft;
-        сетка.childAlignment = TextAnchor.UpperLeft;
-        сетка.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        сетка.constraintCount = 2;
-        сетка.spacing = new Vector2(20f, 20f);
-        сетка.padding = new RectOffset(16, 16, 16, 16);
-
-        RectTransform область = контейнерСлотов.parent as RectTransform;
-        float ширина = область != null ? область.rect.width : 0f;
-        if (ширина < 500f) ширина = кореньЖурнала != null ? кореньЖурнала.rect.width * 0.92f : 1380f;
-        float ширинаКарточки = Mathf.Max(300f, (ширина - 28f * 2f - 20f - 30f) / 2f);
-        сетка.cellSize = new Vector2(ширинаКарточки, 230f);
+            сетка.startAxis = GridLayoutGroup.Axis.Horizontal;
+            сетка.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            сетка.childAlignment = TextAnchor.UpperLeft;
+            сетка.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            сетка.constraintCount = 2;
+            сетка.spacing = new Vector2(20f, 20f);
+            сетка.padding = new RectOffset(16, 16, 16, 16);
+            сетка.cellSize = new Vector2(600f, 230f);
+        }
 
         ContentSizeFitter размер = контейнерСлотов.GetComponent<ContentSizeFitter>();
         if (размер == null)
-            размер = контейнерСлотов.gameObject.AddComponent<ContentSizeFitter>();
-
-        размер.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        размер.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        RectTransform rect = контейнерСлотов as RectTransform;
-        if (rect != null)
         {
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(0f, 0f);
+            размер = контейнерСлотов.gameObject.AddComponent<ContentSizeFitter>();
+            размер.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            размер.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
     }
 
@@ -333,6 +335,8 @@ public class ЗаписьРекордов : MonoBehaviour
     /// </summary>
     private void ИсправитьРазметкуЖурнала()
     {
+        // Геометрия окна полностью управляется RectTransform в сцене.
+        // Здесь только восстанавливаем ссылки и функциональные компоненты.
         if (кореньЖурнала == null && контейнерСлотов != null &&
             контейнерСлотов.parent != null && контейнерСлотов.parent.parent != null)
             кореньЖурнала = контейнерСлотов.parent.parent as RectTransform;
@@ -342,251 +346,19 @@ public class ЗаписьРекордов : MonoBehaviour
         RectTransform viewport = контейнерСлотов != null
             ? контейнерСлотов.parent as RectTransform
             : scrollRectЖурнала != null ? scrollRectЖурнала.viewport : null;
+        RectTransform content = контейнерСлотов as RectTransform;
 
         if (viewport != null)
         {
-            viewport.anchorMin = new Vector2(0.035f, 0.17f);
-            viewport.anchorMax = new Vector2(0.955f, 0.775f);
-            viewport.pivot = new Vector2(0.5f, 0.5f);
-            viewport.offsetMin = Vector2.zero;
-            viewport.offsetMax = Vector2.zero;
-            viewport.anchoredPosition = Vector2.zero;
-            viewport.localScale = Vector3.one;
-            viewport.localRotation = Quaternion.identity;
-
-            Image viewportImage = viewport.GetComponent<Image>();
-            if (viewportImage == null) viewportImage = viewport.gameObject.AddComponent<Image>();
-            viewportImage.color = new Color32(17, 34, 35, 255);
-            viewportImage.raycastTarget = true;
-
-            Mask legacyMask = viewport.GetComponent<Mask>();
-            if (legacyMask != null)
-            {
-                if (Application.isPlaying) Destroy(legacyMask);
-                else DestroyImmediate(legacyMask);
-            }
-
             RectMask2D rectMask = viewport.GetComponent<RectMask2D>();
             if (rectMask == null) rectMask = viewport.gameObject.AddComponent<RectMask2D>();
             rectMask.enabled = true;
         }
 
-        RectTransform content = контейнерСлотов as RectTransform;
-        if (content != null)
-        {
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = new Vector2(0f, 0f);
-            content.localScale = Vector3.one;
-            content.localRotation = Quaternion.identity;
-
-            GridLayoutGroup grid = content.GetComponent<GridLayoutGroup>();
-            if (grid != null)
-            {
-                grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                grid.constraintCount = 2;
-                grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-                grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-                grid.childAlignment = TextAnchor.UpperLeft;
-                grid.padding.top = Mathf.Max(16, grid.padding.top);
-                grid.padding.bottom = Mathf.Max(16, grid.padding.bottom);
-                grid.spacing = new Vector2(20f, 20f);
-            }
-
-            ContentSizeFitter fitter = content.GetComponent<ContentSizeFitter>();
-            if (fitter == null) fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        }
-
         if (scrollRectЖурнала != null)
         {
-            scrollRectЖурнала.viewport = viewport;
-            scrollRectЖурнала.content = content;
-            scrollRectЖурнала.horizontal = false;
-            scrollRectЖурнала.vertical = true;
-            scrollRectЖурнала.movementType = ScrollRect.MovementType.Clamped;
-            scrollRectЖурнала.inertia = true;
-            scrollRectЖурнала.scrollSensitivity = 30f;
-
-            Scrollbar bar = кореньЖурнала.GetComponentInChildren<Scrollbar>(true);
-            if (bar != null)
-            {
-                scrollRectЖурнала.verticalScrollbar = bar;
-                scrollRectЖурнала.verticalScrollbarVisibility =
-                    ScrollRect.ScrollbarVisibility.Permanent;
-            }
-        }
-
-        Canvas.ForceUpdateCanvases();
-
-        // Иконка книги занимает левую ячейку, заголовок начинается правее неё.
-        Transform header = кореньЖурнала.Find("Header");
-        if (header != null)
-        {
-            Transform book = header.Find("BookIcon");
-            if (book is RectTransform bookRect)
-            {
-                bookRect.anchorMin = bookRect.anchorMax = new Vector2(0f, 0.5f);
-                bookRect.pivot = new Vector2(0.5f, 0.5f);
-                bookRect.anchoredPosition = Vector2.zero;
-                bookRect.sizeDelta = new Vector2(78f, 78f);
-                Image bookImage = book.GetComponent<Image>();
-                if (bookImage != null) bookImage.preserveAspect = true;
-            }
-
-            Transform title = header.Find("JournalTitle");
-            if (title is RectTransform titleRect)
-            {
-                titleRect.anchorMin = titleRect.anchorMax = new Vector2(0f, 0.5f);
-                titleRect.pivot = new Vector2(0f, 0.5f);
-                titleRect.anchoredPosition = new Vector2(92f, 0f);
-                titleRect.sizeDelta = new Vector2(470f, 72f);
-                TMP_Text titleText = title.GetComponent<TMP_Text>();
-                if (titleText != null)
-                {
-                    titleText.alignment = TextAlignmentOptions.MidlineLeft;
-                    titleText.enableWordWrapping = false;
-                    titleText.raycastTarget = false;
-                }
-            }
-
-            Transform search = header.Find("InputField (TMP)");
-            if (search is RectTransform searchRect)
-            {
-                searchRect.anchorMin = searchRect.anchorMax = new Vector2(1f, 0.5f);
-                searchRect.pivot = new Vector2(1f, 0.5f);
-                searchRect.anchoredPosition = new Vector2(-24f, 0f);
-                searchRect.sizeDelta = new Vector2(430f, 62f);
-                searchRect.localScale = Vector3.one;
-            }
-        }
-
-        // Увеличиваем пиксельные иконки вкладок и выносим подписи правее.
-        Transform toolbar = кореньЖурнала.Find("Toolbar");
-        if (toolbar != null)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                Transform tab = toolbar.Find("Tab_" + i);
-                if (tab == null) continue;
-                Transform icon = tab.Find("Icon");
-                if (icon is RectTransform iconRect)
-                {
-                    iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
-                    iconRect.pivot = new Vector2(0.5f, 0.5f);
-                    iconRect.anchoredPosition = new Vector2(38f, 0f);
-                    iconRect.sizeDelta = new Vector2(40f, 40f);
-                    Image iconImage = icon.GetComponent<Image>();
-                    if (iconImage != null) iconImage.preserveAspect = true;
-                }
-                Transform label = tab.Find("Label");
-                if (label is RectTransform labelRect)
-                {
-                    labelRect.anchorMin = Vector2.zero;
-                    labelRect.anchorMax = Vector2.one;
-                    labelRect.pivot = new Vector2(0.5f, 0.5f);
-                    labelRect.anchoredPosition = Vector2.zero;
-                    labelRect.offsetMin = new Vector2(72f, 0f);
-                    labelRect.offsetMax = new Vector2(-8f, 0f);
-                }
-            }
-        }
-
-        // Иконки футера сохраняют пропорции и не сжимаются Layout-ом.
-        Transform footer = кореньЖурнала.Find("Footer");
-        if (footer != null)
-        {
-            foreach (Transform stat in footer)
-            {
-                Transform icon = stat.Find("Icon");
-                if (icon is RectTransform iconRect)
-                {
-                    iconRect.sizeDelta = new Vector2(34f, 34f);
-                    Image image = icon.GetComponent<Image>();
-                    if (image != null) image.preserveAspect = true;
-                }
-            }
-
-            // Кнопке возврата добавляем ту же девятисегментную рамку, что и карточкам.
-            Transform button = footer.Find("Button");
-            Transform prefabFrame = префабСлота != null
-                ? префабСлота.transform.Find("Рамка")
-                : null;
-            Image sourceFrame = prefabFrame != null ? prefabFrame.GetComponent<Image>() : null;
-            if (button != null && sourceFrame != null && sourceFrame.sprite != null)
-            {
-                Transform buttonFrame = button.Find("РамкаКнопки");
-                if (buttonFrame == null)
-                {
-                    GameObject frameObject = new GameObject("РамкаКнопки",
-                        typeof(RectTransform), typeof(Image));
-                    frameObject.layer = button.gameObject.layer;
-                    frameObject.transform.SetParent(button, false);
-                    buttonFrame = frameObject.transform;
-                }
-
-                RectTransform buttonFrameRect = buttonFrame as RectTransform;
-                buttonFrameRect.anchorMin = Vector2.zero;
-                buttonFrameRect.anchorMax = Vector2.one;
-                buttonFrameRect.pivot = new Vector2(0.5f, 0.5f);
-                buttonFrameRect.offsetMin = Vector2.zero;
-                buttonFrameRect.offsetMax = Vector2.zero;
-                buttonFrameRect.localScale = Vector3.one;
-                buttonFrameRect.SetAsLastSibling();
-
-                Image buttonFrameImage = buttonFrame.GetComponent<Image>();
-                buttonFrameImage.sprite = sourceFrame.sprite;
-                buttonFrameImage.type = Image.Type.Sliced;
-                buttonFrameImage.pixelsPerUnitMultiplier = 1f;
-                buttonFrameImage.color = sourceFrame.color;
-                buttonFrameImage.raycastTarget = false;
-                buttonFrameImage.maskable = false;
-            }
-        }
-
-        // Декоративная рамка окна должна быть поверх содержимого, не перехватывая клики.
-        Transform frame = кореньЖурнала.Find("Рамка");
-        if (frame is RectTransform frameRect)
-        {
-            frameRect.anchorMin = Vector2.zero;
-            frameRect.anchorMax = Vector2.one;
-            frameRect.pivot = new Vector2(0.5f, 0.5f);
-            frameRect.offsetMin = Vector2.zero;
-            frameRect.offsetMax = Vector2.zero;
-            frameRect.localScale = Vector3.one;
-            frameRect.SetAsLastSibling();
-
-            Image frameImage = frame.GetComponent<Image>();
-            if (frameImage != null)
-            {
-                frameImage.type = Image.Type.Sliced;
-                frameImage.pixelsPerUnitMultiplier = 1f;
-                frameImage.raycastTarget = false;
-                frameImage.maskable = false;
-            }
-        }
-    }
-
-    private void ПересчитатьМакетИВернутьВерх()
-    {
-        if (контейнерСлотов == null) return;
-
-        Canvas.ForceUpdateCanvases();
-        RectTransform content = контейнерСлотов as RectTransform;
-        if (content != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(content);
-
-        if (scrollRectЖурнала != null && scrollRectЖурнала.viewport != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRectЖурнала.viewport);
-
-        Canvas.ForceUpdateCanvases();
-        if (scrollRectЖурнала != null)
-        {
-            scrollRectЖурнала.StopMovement();
-            scrollRectЖурнала.verticalNormalizedPosition = 1f;
+            if (viewport != null) scrollRectЖурнала.viewport = viewport;
+            if (content != null) scrollRectЖурнала.content = content;
         }
     }
 
@@ -670,6 +442,10 @@ public class ЗаписьРекордов : MonoBehaviour
             интерфейсСоздан = true;
             return;
         }
+
+        // В Play Mode нельзя создавать/перекомпоновывать сцену.
+        // Полная структура должна быть создана и сохранена в Edit Mode.
+        if (Application.isPlaying) return;
 
         if (интерфейсСоздан) return;
 
