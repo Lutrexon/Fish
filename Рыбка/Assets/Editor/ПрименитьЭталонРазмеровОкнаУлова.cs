@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v7";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v8";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -120,6 +120,13 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьСлотИконки(icon as RectTransform, iconFrame as RectTransform,
             iconBackground as RectTransform, iconImage as RectTransform);
         НастроитьРамку(rtsFrame as RectTransform, new Vector2(406f, 58f));
+        if (rtsFrame != null)
+        {
+            if (rtsFrame.parent != rts) rtsFrame.SetParent(rts, false);
+            НастроитьРастягиваемыйСлой(rtsFrame as RectTransform, 0f);
+            ИсключитьИзАвторазметки(rtsFrame);
+            rtsFrame.SetAsLastSibling();
+        }
         // Рамка веса становится внешним слоем, тёмная панель и текст размещаются внутри.
 
         // РТС: горизонтальная строка с фиксированными ширинами детей.
@@ -226,6 +233,23 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         LayoutRebuilder.ForceRebuildLayoutImmediate(description as RectTransform);
         Canvas.ForceUpdateCanvases();
         sizeComponent.ПрименитьРазмерыОкон();
+
+        НастройкаОтступовДанныхПредметаУлова spacingComponent =
+            dataRoot.GetComponent<НастройкаОтступовДанныхПредметаУлова>();
+        if (spacingComponent == null)
+            spacingComponent = Undo.AddComponent<НастройкаОтступовДанныхПредметаУлова>(dataRoot.gameObject);
+        if (spacingComponent != null)
+        {
+            SerializedObject spacingSerialized = new SerializedObject(spacingComponent);
+            Назначить(spacingSerialized, "описание", description);
+            Назначить(spacingSerialized, "вес", weight);
+            Назначить(spacingSerialized, "ртс", rts);
+            Назначить(spacingSerialized, "иконка", icon);
+            Назначить(spacingSerialized, "название", title);
+            spacingSerialized.ApplyModifiedPropertiesWithoutUndo();
+            spacingComponent.ПрименитьОтступы();
+        }
+
         Canvas.ForceUpdateCanvases();
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -240,12 +264,14 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             return;
 
         if (frame.parent != root) frame.SetParent(root, false);
-        if (panel.parent != frame) panel.SetParent(frame, false);
+        if (panel.parent != root) panel.SetParent(root, false);
         if (content.parent != panel) content.SetParent(panel, false);
 
-        НастроитьРастягиваемыйСлой(frame, 0f);
         НастроитьРастягиваемыйСлой(panel, frameInset);
         НастроитьРастягиваемыйСлой(content, contentInset);
+        НастроитьРастягиваемыйСлой(frame, 0f);
+        frame.SetAsLastSibling();
+        ИсключитьИзАвторазметки(frame);
 
         Image frameImage = frame.GetComponent<Image>();
         if (frameImage != null && frameImage.sprite != null && frameImage.sprite.border.sqrMagnitude > 0f)
@@ -262,12 +288,14 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             return;
 
         if (frame.parent != slot) frame.SetParent(slot, false);
-        if (background.parent != frame) background.SetParent(frame, false);
+        if (background.parent != slot) background.SetParent(slot, false);
         if (itemImage.parent != background) itemImage.SetParent(background, false);
 
-        НастроитьРастягиваемыйСлой(frame, 0f);
         НастроитьРастягиваемыйСлой(background, 3f);
         НастроитьРастягиваемыйСлой(itemImage, 5f);
+        НастроитьРастягиваемыйСлой(frame, 0f);
+        frame.SetAsLastSibling();
+        ИсключитьИзАвторазметки(frame);
 
         Image frameImage = frame.GetComponent<Image>();
         if (frameImage != null && frameImage.sprite != null && frameImage.sprite.border.sqrMagnitude > 0f)
@@ -300,9 +328,25 @@ public static class ПрименитьЭталонРазмеровОкнаУло
     private static void ПодготовитьРамку(Transform frame)
     {
         if (frame == null) return;
+        ИсключитьИзАвторазметки(frame);
+        frame.SetAsLastSibling();
+    }
+
+    private static void ИсключитьИзАвторазметки(Transform frame)
+    {
+        if (frame == null) return;
         LayoutElement element = frame.GetComponent<LayoutElement>();
         if (element == null)
+        {
             element = Undo.AddComponent<LayoutElement>(frame.gameObject);
+            if (element == null)
+                element = frame.GetComponent<LayoutElement>();
+        }
+        if (element == null)
+        {
+            Debug.LogError($"Не удалось исключить рамку «{frame.name}» из авторазметки.", frame);
+            return;
+        }
         Undo.RecordObject(element, "Исключить рамку из авторазметки");
         element.ignoreLayout = true;
     }
@@ -315,6 +359,13 @@ public static class ПрименитьЭталонРазмеровОкнаУло
     }
 
     private static void Назначить(SerializedObject so, string propertyName, TMP_Text value)
+    {
+        SerializedProperty property = so.FindProperty(propertyName);
+        if (property != null)
+            property.objectReferenceValue = value;
+    }
+
+    private static void Назначить(SerializedObject so, string propertyName, RectTransform value)
     {
         SerializedProperty property = so.FindProperty(propertyName);
         if (property != null)
