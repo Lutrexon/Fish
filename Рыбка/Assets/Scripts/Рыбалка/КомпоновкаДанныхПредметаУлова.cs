@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 
 /// <summary>
 /// Управляет только размерами окон названия и описания предмета.
@@ -13,7 +14,11 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private RectTransform название;
     [SerializeField] private RectTransform названиеПанель;
     [SerializeField] private RectTransform названиеРамка;
+    [SerializeField] private TMP_Text текстНазвания;
     [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 58f);
+    [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 270f;
+    [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
+    [SerializeField, Min(0f)] private float горизонтальныеОтступыНазвания = 38f;
 
     [Header("Окно описания")]
     [SerializeField] private RectTransform описание;
@@ -26,6 +31,7 @@ public sealed class КомпоновкаДанныхПредметаУлова :
 
     private Vector2 последнийРазмерПанелиНазвания;
     private Vector2 последнийРазмерПанелиОписания;
+    private string последнийТекстНазвания;
 
     private void OnValidate()
     {
@@ -35,6 +41,10 @@ public sealed class КомпоновкаДанныхПредметаУлова :
 
     private void LateUpdate()
     {
+        // Ширина названия меняется по содержимому, но только в пределах заданного диапазона.
+        if (текстНазвания != null && текстНазвания.text != последнийТекстНазвания)
+            ОбновитьРазмерНазвания();
+
         // В том числе поддерживает анимируемую высоту описания.
         СинхронизироватьРамки();
     }
@@ -45,11 +55,7 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (Application.isPlaying)
             return;
 
-        if (название != null)
-            название.sizeDelta = размерНазвание;
-
-        if (названиеПанель != null)
-            названиеПанель.sizeDelta = размерНазвание - Vector2.one * (выступРамки * 2f);
+        ОбновитьРазмерНазвания();
 
         if (описание != null)
             описание.sizeDelta = размерОписание;
@@ -58,6 +64,28 @@ public sealed class КомпоновкаДанныхПредметаУлова :
             описаниеПанель.sizeDelta = размерОписание - Vector2.one * (выступРамки * 2f);
 
         СинхронизироватьРамки();
+    }
+
+    private void ОбновитьРазмерНазвания()
+    {
+        if (название == null)
+            return;
+
+        float width = размерНазвание.x;
+        if (текстНазвания != null && !string.IsNullOrEmpty(текстНазвания.text))
+        {
+            float preferredWidth = текстНазвания.GetPreferredValues(текстНазвания.text).x;
+            width = Mathf.Clamp(preferredWidth + горизонтальныеОтступыНазвания,
+                минимальнаяШиринаНазвания, максимальнаяШиринаНазвания);
+        }
+
+        Vector2 size = new Vector2(width, размерНазвание.y);
+        название.sizeDelta = size;
+
+        if (названиеПанель != null)
+            названиеПанель.sizeDelta = size - Vector2.one * (выступРамки * 2f);
+
+        последнийТекстНазвания = текстНазвания != null ? текстНазвания.text : null;
     }
 
     private void СинхронизироватьРамки()
