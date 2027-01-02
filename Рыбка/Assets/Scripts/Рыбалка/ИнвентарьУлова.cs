@@ -43,26 +43,10 @@ public class ИнвентарьУлова : MonoBehaviour
     private bool окноЗакрывается;
     private Coroutine корутинаПаузы;
 
-    [Header("Адаптивное оформление окна улова")]
+    [Header("Адаптивное оформление текста окна улова")]
     [SerializeField] private float максимальнаяШиринаНазвания = 640f;
-    [SerializeField] private float ширинаОписания = 700f;
-    [SerializeField] private float максимальнаяШиринаРТС = 720f;
-    [SerializeField] private float отступМеждуБлоками = 58f;
-
+    [SerializeField] private float ширинаОписания = 760f;
     private bool адаптивнаяВерсткаНастроена;
-    private RectTransform кореньНазвания;
-    private RectTransform фонНазвания;
-    private RectTransform рамкаНазвания;
-    private RectTransform кореньРТС;
-    private RectTransform рамкаРТС;
-    private RectTransform кореньВеса;
-    private RectTransform содержимоеВеса;
-    private RectTransform кореньОписания;
-    private RectTransform фонОписания;
-    private RectTransform рамкаОписания;
-    private TMP_Text заголовокОписания;
-    private Image разделительОписания;
-    private TMP_Text значокВеса;
 
 
     [Header("График")]
@@ -501,372 +485,98 @@ public class ИнвентарьУлова : MonoBehaviour
         окноЗакрывается = false;
     }
 
+    // Базовая компоновка и все контейнеры заданы непосредственно в SampleScene.
+    // Этот скрипт не создаёт и не переставляет UI-объекты: он меняет только размеры
+    // панели названия и панели описания по фактическому содержимому TMP.
     private void НастроитьАдаптивнуюВерстку()
     {
-        if (панельУлова == null || названиеUI == null || описаниеUI == null ||
-            редкость == null || вид == null || стоимость == null || вес == null)
+        if (названиеUI == null || описаниеUI == null)
             return;
 
-        кореньНазвания = названиеUI.rectTransform.parent != null
-            ? названиеUI.rectTransform.parent.parent as RectTransform
-            : null;
-        фонНазвания = названиеUI.rectTransform.parent as RectTransform;
-        кореньРТС = редкость.transform.parent as RectTransform;
-        кореньВеса = вес.transform.parent as RectTransform;
-        фонОписания = описаниеUI.rectTransform.parent as RectTransform;
-        кореньОписания = фонОписания != null ? фонОписания.parent as RectTransform : null;
-
-        if (кореньНазвания == null || фонНазвания == null || кореньРТС == null ||
-            кореньВеса == null || кореньОписания == null || фонОписания == null)
+        RectTransform фонНазвания = названиеUI.rectTransform.parent as RectTransform;
+        RectTransform кореньНазвания = фонНазвания != null ? фонНазвания.parent as RectTransform : null;
+        RectTransform фонОписания = описаниеUI.rectTransform.parent as RectTransform;
+        RectTransform кореньОписания = фонОписания != null ? фонОписания.parent as RectTransform : null;
+        if (кореньНазвания == null || фонНазвания == null ||
+            кореньОписания == null || фонОписания == null)
             return;
 
-        рамкаНазвания = НайтиДочернийПоФрагменту("Рамка", "Название") as RectTransform;
-        рамкаРТС = НайтиДочернийПоФрагменту("Рамка", "Панель редкости") as RectTransform;
-
-        // Вёрстка намеренно построена на RectTransform. LayoutGroup и ContentSizeFitter
-        // здесь не используются: они конфликтовали с позициями элементов в самой сцене.
-        НастроитьTMP(названиеUI, 26f, 18f, 26f, true, TextAlignmentOptions.Center);
-        НастроитьTMP(описаниеUI, 20f, 15f, 20f, true, TextAlignmentOptions.TopLeft);
-        НастроитьПолеРТС(редкость);
-        НастроитьПолеРТС(стоимость);
-        НастроитьПолеРТС(вид);
-        НастроитьTMP(вес, 25f, 18f, 26f, false, TextAlignmentOptions.MidlineLeft);
-
-        Image titleBackground = фонНазвания.GetComponent<Image>();
-        if (titleBackground != null)
-        {
-            titleBackground.type = Image.Type.Sliced;
-            titleBackground.raycastTarget = false;
-        }
-
-        Image rtsBackground = кореньРТС.GetComponent<Image>();
-        if (rtsBackground != null)
-        {
-            rtsBackground.type = Image.Type.Sliced;
-            rtsBackground.raycastTarget = false;
-        }
-
-        // Иконка веса и декоративные элементы создаются один раз и остаются в иерархии.
-        Transform iconTransform = кореньВеса.Find("Значок веса");
-        if (iconTransform == null)
-        {
-            GameObject iconObject = new GameObject("Значок веса",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            iconTransform = iconObject.transform;
-            iconTransform.SetParent(кореньВеса, false);
-        }
-        значокВеса = iconTransform.GetComponent<TMP_Text>();
-        if (значокВеса != null)
-        {
-            значокВеса.text = "⚖";
-            значокВеса.font = вес.font;
-            значокВеса.fontSize = 24f;
-            значокВеса.color = new Color(0.91f, 0.75f, 0.39f, 1f);
-            значокВеса.alignment = TextAlignmentOptions.Center;
-            значокВеса.raycastTarget = false;
-        }
-
-        Transform descriptionTitle = фонОписания.Find("Заголовок описания");
-        if (descriptionTitle == null)
-        {
-            GameObject titleObject = new GameObject("Заголовок описания",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            descriptionTitle = titleObject.transform;
-            descriptionTitle.SetParent(фонОписания, false);
-        }
-        заголовокОписания = descriptionTitle.GetComponent<TMP_Text>();
-        if (заголовокОписания != null)
-        {
-            заголовокОписания.text = "✦  ОПИСАНИЕ  ✦";
-            заголовокОписания.font = описаниеUI.font;
-            заголовокОписания.fontSize = 18f;
-            заголовокОписания.color = new Color(0.91f, 0.76f, 0.43f, 1f);
-            заголовокОписания.alignment = TextAlignmentOptions.Left;
-            заголовокОписания.raycastTarget = false;
-        }
-
-        Transform dividerTransform = фонОписания.Find("Золотой разделитель");
-        if (dividerTransform == null)
-        {
-            GameObject dividerObject = new GameObject("Золотой разделитель",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            dividerTransform = dividerObject.transform;
-            dividerTransform.SetParent(фонОписания, false);
-        }
-        разделительОписания = dividerTransform.GetComponent<Image>();
-        if (разделительОписания != null)
-        {
-            разделительОписания.color = new Color(0.76f, 0.61f, 0.31f, 0.8f);
-            разделительОписания.raycastTarget = false;
-        }
-
-        Image descriptionBackground = фонОписания.GetComponent<Image>();
-        if (descriptionBackground != null)
-        {
-            descriptionBackground.type = Image.Type.Sliced;
-            descriptionBackground.raycastTarget = false;
-        }
-
-        Image frameSource = рамкаРТС != null ? рамкаРТС.GetComponent<Image>() : null;
-        if (frameSource != null && frameSource.sprite != null)
-        {
-            Transform frameTransform = кореньОписания.Find("Золотая рамка описания");
-            if (frameTransform == null)
-            {
-                GameObject frameObject = new GameObject("Золотая рамка описания",
-                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                frameTransform = frameObject.transform;
-                frameTransform.SetParent(кореньОписания, false);
-            }
-            рамкаОписания = frameTransform as RectTransform;
-            Image frameImage = рамкаОписания.GetComponent<Image>();
-            frameImage.sprite = frameSource.sprite;
-            frameImage.type = Image.Type.Sliced;
-            frameImage.color = Color.white;
-            frameImage.raycastTarget = false;
-            рамкаОписания.SetAsLastSibling();
-        }
-
-        НастроитьГрафическиеРамки();
+        НастроитьTMP(названиеUI, 26f, TextAlignmentOptions.Center);
+        НастроитьTMP(описаниеUI, 19f, TextAlignmentOptions.TopLeft);
         адаптивнаяВерсткаНастроена = true;
         ОбновитьРазмерыАдаптивныхПанелей();
     }
 
     private void ОбновитьРазмерыАдаптивныхПанелей()
     {
-        if (названиеUI == null || описаниеUI == null || кореньНазвания == null ||
-            кореньРТС == null || кореньВеса == null || кореньОписания == null)
+        if (названиеUI == null || описаниеUI == null)
             return;
 
-        const float верхняяПозицияНазвания = 700f;
-        const float отступ = 28f;
-        const float размерИконки = 124f;
+        RectTransform фонНазвания = названиеUI.rectTransform.parent as RectTransform;
+        RectTransform кореньНазвания = фонНазвания != null ? фонНазвания.parent as RectTransform : null;
+        RectTransform фонОписания = описаниеUI.rectTransform.parent as RectTransform;
+        RectTransform кореньОписания = фонОписания != null ? фонОписания.parent as RectTransform : null;
+        if (кореньНазвания == null || фонНазвания == null ||
+            кореньОписания == null || фонОписания == null)
+            return;
 
-        // Название: ограничиваем ширину, затем измеряем высоту уже с переносами.
         названиеUI.enableWordWrapping = true;
         названиеUI.ForceMeshUpdate();
-        float доступнаяШиринаНазвания = Mathf.Max(180f, максимальнаяШиринаНазвания - 48f);
-        Vector2 titlePreferred = названиеUI.GetPreferredValues(
-            названиеUI.text, доступнаяШиринаНазвания, Mathf.Infinity);
-        float titleWidth = Mathf.Clamp(titlePreferred.x, 180f, доступнаяШиринаНазвания);
-        float titleHeight = Mathf.Clamp(названиеUI.GetPreferredValues(
-            названиеUI.text, titleWidth, Mathf.Infinity).y, 30f, 112f);
-        float titlePanelWidth = Mathf.Clamp(titleWidth + 48f, 230f, максимальнаяШиринаНазвания);
-        float titlePanelHeight = titleHeight + 28f;
+        float maxTextWidth = Mathf.Max(180f, максимальнаяШиринаНазвания - 40f);
+        Vector2 preferredTitle = названиеUI.GetPreferredValues(названиеUI.text, maxTextWidth, Mathf.Infinity);
+        float titleTextWidth = Mathf.Clamp(preferredTitle.x, 180f, maxTextWidth);
+        float titleTextHeight = Mathf.Clamp(
+            названиеUI.GetPreferredValues(названиеUI.text, titleTextWidth, Mathf.Infinity).y, 30f, 90f);
+        Vector2 titleSize = new Vector2(
+            Mathf.Clamp(titleTextWidth + 40f, 240f, максимальнаяШиринаНазвания),
+            titleTextHeight + 28f);
 
-        УстановитьПрямоугольник(кореньНазвания, new Vector2(0f, верхняяПозицияНазвания),
-            new Vector2(titlePanelWidth, titlePanelHeight));
-        УстановитьПрямоугольник(фонНазвания, Vector2.zero,
-            new Vector2(titlePanelWidth, titlePanelHeight));
-        УстановитьПрямоугольник(названиеUI.rectTransform, Vector2.zero,
-            new Vector2(titlePanelWidth - 48f, titlePanelHeight - 28f));
-        НастроитьРамку(рамкаНазвания, кореньНазвания);
+        УстановитьРазмерПанели(кореньНазвания, titleSize);
+        УстановитьРазмерПанели(фонНазвания, titleSize);
+        УстановитьРазмерПанели(названиеUI.rectTransform,
+            new Vector2(titleSize.x - 40f, titleSize.y - 28f));
 
-        // Иконка находится непосредственно под заголовком.
-        float yIcon = верхняяПозицияНазвания - titlePanelHeight * 0.5f - отступ - размерИконки * 0.5f;
-        Transform iconBackground = НайтиДочернийПоФрагменту("Фон иконки", null);
-        Transform iconFrame = НайтиДочернийПоФрагменту("Рамка", "Фон иконки");
-        НастроитьЭлементИконки(iconBackground as RectTransform, new Vector2(0f, yIcon), new Vector2(136f, 136f));
-        НастроитьЭлементИконки(iconFrame as RectTransform, new Vector2(0f, yIcon), new Vector2(136f, 136f));
-        НастроитьЭлементИконки(иконкаUI != null ? иконкаUI.rectTransform : null,
-            new Vector2(0f, yIcon), new Vector2(112f, 112f));
+        Transform frame = панельУлова != null
+            ? панельУлова.transform.Find("Рамка (Название улова)")
+            : null;
+        if (frame != null)
+            УстановитьРазмерПанели(frame as RectTransform, titleSize);
 
-        // РТС — три равных визуальных колонки в одном контейнере.
-        float yRts = yIcon - размерИконки * 0.5f - отступ - 32f;
-        float rtsWidth = Mathf.Clamp(maximumRtsWidth(), 440f, максимальнаяШиринаРТС);
-        УстановитьПрямоугольник(кореньРТС, new Vector2(0f, yRts), new Vector2(rtsWidth, 64f));
-        float columnWidth = (rtsWidth - 48f) / 3f;
-        TMP_Text[] rtsFields = { редкость, стоимость, вид };
-        for (int i = 0; i < rtsFields.Length; i++)
-        {
-            RectTransform fieldRect = rtsFields[i].rectTransform;
-            УстановитьПрямоугольник(fieldRect,
-                new Vector2((i - 1) * (columnWidth + 12f), 0f),
-                new Vector2(columnWidth, 48f));
-        }
-        НастроитьРамку(рамкаРТС, кореньРТС);
-
-        // Вес: фон и рамка растягиваются на весь контейнер, содержимое центрируется.
-        float yWeight = yRts - 32f - отступ - 30f;
-        УстановитьПрямоугольник(кореньВеса, new Vector2(0f, yWeight), new Vector2(270f, 60f));
-        if (значокВеса != null)
-            УстановитьПрямоугольник(значокВеса.rectTransform, new Vector2(-94f, 0f), new Vector2(34f, 38f));
-        УстановитьПрямоугольник(вес.rectTransform, new Vector2(18f, 0f), new Vector2(190f, 42f));
-        foreach (Transform child in кореньВеса)
-        {
-            if (child.name == "Panel" || child.name.StartsWith("Рамка"))
-            {
-                RectTransform layer = child as RectTransform;
-                if (layer != null)
-                {
-                    layer.anchorMin = Vector2.zero;
-                    layer.anchorMax = Vector2.one;
-                    layer.offsetMin = Vector2.zero;
-                    layer.offsetMax = Vector2.zero;
-                    layer.localScale = Vector3.one;
-                }
-                Image layerImage = child.GetComponent<Image>();
-                if (layerImage != null)
-                {
-                    layerImage.type = Image.Type.Sliced;
-                    layerImage.raycastTarget = false;
-                }
-            }
-        }
-
-        // Описание получает высоту по реальному preferred height текста.
         описаниеUI.enableWordWrapping = true;
         описаниеUI.ForceMeshUpdate();
-        float descriptionWidth = Mathf.Clamp(ширинаОписания, 420f, 900f);
-        float descriptionTextWidth = descriptionWidth - 48f;
-        float descriptionTextHeight = Mathf.Clamp(
-            описаниеUI.GetPreferredValues(описаниеUI.text, descriptionTextWidth, Mathf.Infinity).y,
-            36f, 420f);
-        float descriptionHeight = descriptionTextHeight + 86f;
-        float yDescription = yWeight - 30f - отступ - descriptionHeight * 0.5f;
+        float descriptionWidth = Mathf.Clamp(ширинаОписания, 520f, 900f);
+        float textWidth = descriptionWidth - 56f;
+        float textHeight = Mathf.Clamp(
+            описаниеUI.GetPreferredValues(описаниеUI.text, textWidth, Mathf.Infinity).y, 60f, 360f);
+        Vector2 descriptionSize = new Vector2(descriptionWidth, textHeight + 48f);
 
-        УстановитьПрямоугольник(кореньОписания, new Vector2(0f, yDescription),
-            new Vector2(descriptionWidth, descriptionHeight));
-        УстановитьПрямоугольник(фонОписания, Vector2.zero,
-            new Vector2(descriptionWidth, descriptionHeight));
-        if (заголовокОписания != null)
-            УстановитьПрямоугольник(заголовокОписания.rectTransform,
-                new Vector2(0f, descriptionHeight * 0.5f - 25f),
-                new Vector2(descriptionTextWidth, 26f));
-        if (разделительОписания != null)
-            УстановитьПрямоугольник(разделительОписания.rectTransform,
-                new Vector2(0f, descriptionHeight * 0.5f - 43f),
-                new Vector2(descriptionTextWidth, 2f));
-        УстановитьПрямоугольник(описаниеUI.rectTransform,
-            new Vector2(0f, -12f), new Vector2(descriptionTextWidth, descriptionTextHeight));
-        if (рамкаОписания != null)
-        {
-            рамкаОписания.anchorMin = Vector2.zero;
-            рамкаОписания.anchorMax = Vector2.one;
-            рамкаОписания.offsetMin = Vector2.zero;
-            рамкаОписания.offsetMax = Vector2.zero;
-            рамкаОписания.localScale = Vector3.one;
-        }
-
+        УстановитьРазмерПанели(кореньОписания, descriptionSize);
+        УстановитьРазмерПанели(фонОписания, descriptionSize);
+        УстановитьРазмерПанели(описаниеUI.rectTransform, new Vector2(textWidth, textHeight));
+        описаниеUI.rectTransform.anchoredPosition = new Vector2(0f, -8f);
         Canvas.ForceUpdateCanvases();
     }
 
-    private float maximumRtsWidth()
-    {
-        float preferred = редкость.GetPreferredValues(редкость.text).x +
-            стоимость.GetPreferredValues(стоимость.text).x +
-            вид.GetPreferredValues(вид.text).x + 96f;
-        return Mathf.Max(440f, preferred);
-    }
-
-    private void УстановитьПрямоугольник(RectTransform rect, Vector2 position, Vector2 size)
+    private void УстановитьРазмерПанели(RectTransform rect, Vector2 size)
     {
         if (rect == null) return;
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
         rect.sizeDelta = size;
         rect.localScale = Vector3.one;
     }
 
-    private void НастроитьГрафическиеРамки()
+    private void НастроитьTMP(TMP_Text текст, float размер, TextAlignmentOptions выравнивание)
     {
-        if (график == null)
-            return;
-
-        foreach (Transform child in график.transform)
-        {
-            Image image = child.GetComponent<Image>();
-            if (image == null)
-                continue;
-
-            image.raycastTarget = false;
-            if (child.name.StartsWith("Рамка") || child.name == "Panel" || child.name.StartsWith("Panel"))
-                image.type = Image.Type.Sliced;
-        }
-    }
-
-    private void НастроитьПолеРТС(TMP_Text поле)
-    {
-        if (поле == null)
-            return;
-
-        НастроитьTMP(поле, 20f, 15f, 22f, false, TextAlignmentOptions.Center);
-    }
-
-    private void НастроитьTMP(TMP_Text текст, float размер, float минимум, float максимум,
-        bool перенос, TextAlignmentOptions выравнивание)
-    {
-        if (текст == null)
-            return;
-
-        текст.enableWordWrapping = перенос;
-        текст.enableAutoSizing = true;
+        if (текст == null) return;
+        текст.enableWordWrapping = true;
+        текст.enableAutoSizing = false;
         текст.fontSize = размер;
-        текст.fontSizeMin = минимум;
-        текст.fontSizeMax = максимум;
         текст.alignment = выравнивание;
         текст.overflowMode = TextOverflowModes.Overflow;
         текст.raycastTarget = false;
         текст.rectTransform.localScale = Vector3.one;
-    }
-
-    private void НастроитьЭлементИконки(RectTransform rect, Vector2 позиция, Vector2 размер)
-    {
-        if (rect == null)
-            return;
-
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = позиция;
-        rect.sizeDelta = размер;
-        rect.localScale = Vector3.one;
-
-        Image image = rect.GetComponent<Image>();
-        if (image != null)
-        {
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-        }
-    }
-
-    private void НастроитьРамку(RectTransform рамка, RectTransform цель)
-    {
-        if (рамка == null || цель == null)
-            return;
-
-        рамка.localScale = Vector3.one;
-        рамка.anchorMin = цель.anchorMin;
-        рамка.anchorMax = цель.anchorMax;
-        рамка.pivot = цель.pivot;
-        рамка.anchoredPosition = цель.anchoredPosition;
-        рамка.sizeDelta = цель.sizeDelta;
-
-        Image image = рамка.GetComponent<Image>();
-        if (image != null)
-        {
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-        }
-    }
-
-    private Transform НайтиДочернийПоФрагменту(string начало, string дополнительныйФрагмент)
-    {
-        if (панельУлова == null)
-            return null;
-
-        foreach (Transform child in панельУлова.transform)
-        {
-            if (!child.name.StartsWith(начало))
-                continue;
-            if (!string.IsNullOrEmpty(дополнительныйФрагмент) &&
-                !child.name.Contains(дополнительныйФрагмент))
-                continue;
-            return child;
-        }
-        return null;
     }
 
     private void НарисоватьСеткуГрафика()
