@@ -179,11 +179,23 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(serialized, "описаниеПанель", descriptionPanel);
         Назначить(serialized, "описаниеРамка", descriptionFrame);
         serialized.ApplyModifiedPropertiesWithoutUndo();
+        ПодготовитьРамку(titleFrame);
+        ПодготовитьРамку(descriptionFrame);
         sizeComponent.ПрименитьРазмерыОкон();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         return true;
+    }
+
+    private static void ПодготовитьРамку(Transform frame)
+    {
+        if (frame == null) return;
+        LayoutElement element = frame.GetComponent<LayoutElement>();
+        if (element == null)
+            element = Undo.AddComponent<LayoutElement>(frame.gameObject);
+        Undo.RecordObject(element, "Исключить рамку из авторазметки");
+        element.ignoreLayout = true;
     }
 
     private static void Назначить(SerializedObject so, string propertyName, Transform value)
