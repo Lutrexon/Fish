@@ -16,7 +16,7 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private RectTransform названиеПанель;
     [SerializeField] private RectTransform названиеРамка;
     [SerializeField] private TMP_Text текстНазвания;
-    [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 48f);
+    [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 54f);
     [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 240f;
     [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 420f;
     [SerializeField, Min(0f)] private float горизонтальныеОтступыНазвания = 38f;
@@ -25,41 +25,39 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private RectTransform описание;
     [SerializeField] private RectTransform описаниеПанель;
     [SerializeField] private RectTransform описаниеРамка;
-    [SerializeField] private Vector2 размерОписание = new Vector2(360f, 70f);
+    [SerializeField] private TMP_Text текстОписания;
+    [SerializeField] private Vector2 размерОписание = new Vector2(400f, 72f);
+    [SerializeField, Min(1f)] private float минимальнаяВысотаОписания = 72f;
+    [SerializeField, Min(0f)] private float внутренниеОтступыОписания = 26f;
 
     [Header("Толщина рамки")]
     [SerializeField, Range(2f, 4f)] private float выступРамки = 3f;
 
     private string последнийТекстНазвания;
+    private string последнийТекстОписания;
 
     private void OnValidate()
     {
-        if (!Application.isPlaying)
-            ПрименитьРазмерыОкон();
+        ПрименитьРазмерыОкон();
     }
 
     private void LateUpdate()
     {
-        if (Application.isPlaying)
-            return;
+        bool titleChanged = текстНазвания != null && текстНазвания.text != последнийТекстНазвания;
+        bool descriptionChanged = текстОписания != null && текстОписания.text != последнийТекстОписания;
 
-        if (текстНазвания != null && текстНазвания.text != последнийТекстНазвания)
+        if (titleChanged || descriptionChanged)
             ПрименитьРазмерыОкон();
     }
 
     [ContextMenu("Применить размеры окон названия и описания")]
     public void ПрименитьРазмерыОкон()
     {
-        if (Application.isPlaying)
-            return;
-
         ОбновитьРазмерНазвания();
+        ОбновитьРазмерОписания();
 
-        if (описание != null)
-            описание.sizeDelta = размерОписание;
-
-        НастроитьСлои(название, названиеРамка, названиеПанель, "названия");
-        НастроитьСлои(описание, описаниеРамка, описаниеПанель, "описания");
+        НастроитьСлои(название, названиеРамка, названиеПанель);
+        НастроитьСлои(описание, описаниеРамка, описаниеПанель);
     }
 
     private void ОбновитьРазмерНазвания()
@@ -79,13 +77,33 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         последнийТекстНазвания = текстНазвания != null ? текстНазвания.text : null;
     }
 
-    private void НастроитьСлои(RectTransform окно, RectTransform рамка,
-        RectTransform панель, string подпись)
+    private void ОбновитьРазмерОписания()
+    {
+        if (описание == null)
+            return;
+
+        float width = размерОписание.x;
+        float height = Mathf.Max(размерОписание.y, минимальнаяВысотаОписания);
+
+        if (текстОписания != null && !string.IsNullOrEmpty(текстОписания.text))
+        {
+            float availableWidth = Mathf.Max(1f, width - выступРамки * 2f - 24f);
+            float preferredHeight = текстОписания.GetPreferredValues(
+                текстОписания.text, availableWidth, 0f).y;
+            height = Mathf.Max(минимальнаяВысотаОписания,
+                preferredHeight + внутренниеОтступыОписания);
+        }
+
+        описание.sizeDelta = new Vector2(width, height);
+        последнийТекстОписания = текстОписания != null ? текстОписания.text : null;
+    }
+
+    private void НастроитьСлои(RectTransform окно, RectTransform рамка, RectTransform панель)
     {
         if (окно == null || рамка == null || панель == null)
             return;
 
-        // Сохраняем существующие объекты и компоненты, меняем только родительскую связь двух слоёв.
+        // Сохраняем существующие объекты и компоненты, меняем только связь двух визуальных слоёв.
         if (рамка.parent != окно)
             рамка.SetParent(окно, false);
 
@@ -93,25 +111,23 @@ public sealed class КомпоновкаДанныхПредметаУлова :
             панель.SetParent(рамка, false);
 
         рамка.SetAsFirstSibling();
-        RectTransform рамкаRect = рамка;
-        рамкаRect.anchorMin = Vector2.zero;
-        рамкаRect.anchorMax = Vector2.one;
-        рамкаRect.pivot = new Vector2(0.5f, 0.5f);
-        рамкаRect.offsetMin = Vector2.zero;
-        рамкаRect.offsetMax = Vector2.zero;
-        рамкаRect.localScale = Vector3.one;
-        рамкаRect.localRotation = Quaternion.identity;
-        рамкаRect.anchoredPosition3D = Vector3.zero;
+        рамка.anchorMin = Vector2.zero;
+        рамка.anchorMax = Vector2.one;
+        рамка.pivot = new Vector2(0.5f, 0.5f);
+        рамка.offsetMin = Vector2.zero;
+        рамка.offsetMax = Vector2.zero;
+        рамка.localScale = Vector3.one;
+        рамка.localRotation = Quaternion.identity;
+        рамка.anchoredPosition3D = Vector3.zero;
 
-        RectTransform панельRect = панель;
-        панельRect.anchorMin = Vector2.zero;
-        панельRect.anchorMax = Vector2.one;
-        панельRect.pivot = new Vector2(0.5f, 0.5f);
-        панельRect.offsetMin = new Vector2(выступРамки, выступРамки);
-        панельRect.offsetMax = new Vector2(-выступРамки, -выступРамки);
-        панельRect.localScale = Vector3.one;
-        панельRect.localRotation = Quaternion.identity;
-        панельRect.anchoredPosition3D = Vector3.zero;
+        панель.anchorMin = Vector2.zero;
+        панель.anchorMax = Vector2.one;
+        панель.pivot = new Vector2(0.5f, 0.5f);
+        панель.offsetMin = new Vector2(выступРамки, выступРамки);
+        панель.offsetMax = new Vector2(-выступРамки, -выступРамки);
+        панель.localScale = Vector3.one;
+        панель.localRotation = Quaternion.identity;
+        панель.anchoredPosition3D = Vector3.zero;
 
         Image image = рамка.GetComponent<Image>();
         if (image != null && image.sprite != null)
@@ -122,7 +138,9 @@ public sealed class КомпоновкаДанныхПредметаУлова :
                 image.pixelsPerUnitMultiplier = 1f;
             }
             else
+            {
                 Debug.LogWarning($"У рамки {рамка.name} спрайт не содержит 9-slice Borders. Проверьте Sprite Editor.", рамка);
+            }
         }
     }
 }
