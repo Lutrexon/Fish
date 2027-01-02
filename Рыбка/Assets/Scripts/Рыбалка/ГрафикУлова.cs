@@ -95,7 +95,9 @@ private void НарисоватьСеткуГрафика()
 
         Color оси = new Color(0.91f, 0.73f, 0.35f, 0.95f);
         СоздатьПолосу(new Vector2(255f, 0f), new Vector2(510f, 3f), 0f, оси);
-        СоздатьПолосу(new Vector2(0f, 200f), new Vector2(3f, 400f), 0f, оси);
+        // Вертикальная шкала немного выходит за границы рабочей области графика,
+        // чтобы визуально доходить почти до внутреннего края рамки.
+        СоздатьПолосу(new Vector2(0f, 204f), new Vector2(3f, 412f), 0f, оси);
 
         for (int i = 1; i <= 5; i++)
         {
@@ -108,9 +110,10 @@ private void НарисоватьСеткуГрафика()
             СоздатьПолосу(new Vector2(5f, y), new Vector2(10f, 2f), 0f, оси);
         }
 
-        СоздатьПодписьГрафика("MAX", new Vector2(10f, 382f), TextAlignmentOptions.Left);
-        СоздатьПодписьГрафика("0", new Vector2(10f, 12f), TextAlignmentOptions.Left);
-        СоздатьПодписьГрафика("MAX", new Vector2(475f, -18f), TextAlignmentOptions.Right);
+        // Подписи держим внутри графика, чтобы их не обрезала маска родителя.
+        СоздатьПодписьГрафика("MAX", new Vector2(34f, 380f), TextAlignmentOptions.Left);
+        СоздатьПодписьГрафика("0", new Vector2(30f, 14f), TextAlignmentOptions.Left);
+        СоздатьПодписьГрафика("MAX", new Vector2(475f, 18f), TextAlignmentOptions.Right);
     }
 
 private void СоздатьПолосу(Vector2 позиция, Vector2 размер, float угол, Color цвет)
@@ -142,13 +145,15 @@ private void СоздатьПодписьГрафика(string текст, Vecto
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = позиция;
-        rect.sizeDelta = new Vector2(60f, 24f);
+        rect.sizeDelta = new Vector2(76f, 28f);
 
         TMP_Text label = объект.GetComponent<TMP_Text>();
         label.font = названиеUI != null ? названиеUI.font : null;
         label.text = текст;
-        label.fontSize = 12f;
-        label.color = new Color(0.91f, 0.77f, 0.48f, 0.85f);
+        label.fontSize = 14f;
+        label.enableWordWrapping = false;
+        label.overflowMode = TextOverflowModes.Overflow;
+        label.color = new Color(0.91f, 0.77f, 0.48f, 1f);
         label.alignment = выравнивание;
         label.raycastTarget = false;
     }
@@ -181,20 +186,52 @@ private void НарисоватьОтрезок(Vector2 начало, Vector2 к
 private void НарисоватьЛоманую(float конечнаяВысота, Color цвет, float толщина, bool узлы)
     {
         int count = Mathf.Max(2, количествоТочек);
-        Vector2 предыдущая = Vector2.zero;
+        Vector2[] точки = new Vector2[count + 1];
 
         for (int i = 0; i <= count; i++)
         {
             float t = (float)i / count;
-            Vector2 текущая = new Vector2(Mathf.Lerp(0f, 510f, t), Mathf.Lerp(0f, конечнаяВысота, t));
-
-            if (i > 0)
-                НарисоватьОтрезок(предыдущая, текущая, цвет, толщина, узлы);
-
-            if (узлы && (i % 4 == 0 || i == count))
-                СоздатьТочку(текущая.x, текущая.y, цвет);
-
-            предыдущая = текущая;
+            точки[i] = new Vector2(Mathf.Lerp(0f, 510f, t), Mathf.Lerp(0f, конечнаяВысота, t));
         }
+
+        // Сначала рисуем подложки всех сегментов. Иначе подложка следующего
+        // сегмента может перекрыть цветную часть предыдущего на стыке.
+        Color подложка = new Color(0.025f, 0.045f, 0.035f, 0.96f);
+        for (int i = 1; i <= count; i++)
+            НарисоватьСлойОтрезка(точки[i - 1], точки[i], подложка, толщина + 3f);
+
+        // Затем свечение всей линии, чтобы оно не перекрывало уже готовые сегменты.
+        if (узлы)
+        {
+            Color glow = цвет;
+            glow.a = 0.22f;
+            for (int i = 1; i <= count; i++)
+                НарисоватьСлойОтрезка(точки[i - 1], точки[i], glow, толщина * 2.5f);
+        }
+
+        // Цветные сегменты всегда находятся поверх подложек и свечения.
+        for (int i = 1; i <= count; i++)
+            НарисоватьСлойОтрезка(точки[i - 1], точки[i], цвет, толщина);
+
+        if (узлы)
+        {
+            for (int i = 0; i <= count; i++)
+            {
+                if (i % 4 == 0 || i == count)
+                    СоздатьТочку(точки[i].x, точки[i].y, цвет);
+            }
+        }
+    }
+
+    private void НарисоватьСлойОтрезка(Vector2 начало, Vector2 конец, Color цвет, float толщина)
+    {
+        Vector2 направление = конец - начало;
+        float длина = направление.magnitude;
+        if (длина <= 0.01f)
+            return;
+
+        float угол = Mathf.Atan2(направление.y, направление.x) * Mathf.Rad2Deg;
+        Vector2 центр = (начало + конец) * 0.5f;
+        СоздатьПолосу(центр, new Vector2(длина + 2f, толщина), угол, цвет);
     }
 }
