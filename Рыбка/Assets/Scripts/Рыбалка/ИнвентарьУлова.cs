@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class ИнвентарьУлова : MonoBehaviour
+[ExecuteAlways]\npublic class ИнвентарьУлова : MonoBehaviour
 {
     [Header("Ссылки на управление")]
     [SerializeField] private МенюИгры менюИгры;
@@ -479,11 +479,8 @@ public class ИнвентарьУлова : MonoBehaviour
 
     private void НастроитьАдаптивнуюВерстку()
     {
-        if (адаптивнаяВерсткаНастроена || панельУлова == null)
-            return;
-
-        if (названиеUI == null || описаниеUI == null || редкость == null ||
-            вид == null || стоимость == null || вес == null)
+        if (панельУлова == null || названиеUI == null || описаниеUI == null ||
+            редкость == null || вид == null || стоимость == null || вес == null)
             return;
 
         кореньНазвания = названиеUI.rectTransform.parent != null
@@ -493,9 +490,7 @@ public class ИнвентарьУлова : MonoBehaviour
         кореньРТС = редкость.transform.parent as RectTransform;
         кореньВеса = вес.transform.parent as RectTransform;
         фонОписания = описаниеUI.rectTransform.parent as RectTransform;
-        кореньОписания = фонОписания != null
-            ? фонОписания.parent as RectTransform
-            : null;
+        кореньОписания = фонОписания != null ? фонОписания.parent as RectTransform : null;
 
         if (кореньНазвания == null || фонНазвания == null || кореньРТС == null ||
             кореньВеса == null || кореньОписания == null || фонОписания == null)
@@ -504,370 +499,222 @@ public class ИнвентарьУлова : MonoBehaviour
         рамкаНазвания = НайтиДочернийПоФрагменту("Рамка", "Название") as RectTransform;
         рамкаРТС = НайтиДочернийПоФрагменту("Рамка", "Панель редкости") as RectTransform;
 
-        // Название: содержимое измеряется по TMP, а фон и рамка повторяют его размер.
-        HorizontalLayoutGroup названиеLayout = ПолучитьИлиДобавить<HorizontalLayoutGroup>(фонНазвания.gameObject);
-        названиеLayout.padding = new RectOffset(20, 20, 9, 9);
-        названиеLayout.spacing = 0;
-        названиеLayout.childAlignment = TextAnchor.MiddleCenter;
-        названиеLayout.childControlWidth = true;
-        названиеLayout.childControlHeight = true;
-        названиеLayout.childForceExpandWidth = false;
-        названиеLayout.childForceExpandHeight = false;
-
-        ContentSizeFitter названиеFitter = ПолучитьИлиДобавить<ContentSizeFitter>(фонНазвания.gameObject);
-        названиеFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        названиеFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
+        // Вёрстка намеренно построена на RectTransform. LayoutGroup и ContentSizeFitter
+        // здесь не используются: они конфликтовали с позициями элементов в самой сцене.
         НастроитьTMP(названиеUI, 26f, 18f, 26f, true, TextAlignmentOptions.Center);
-        LayoutElement названиеElement = ПолучитьИлиДобавить<LayoutElement>(названиеUI.gameObject);
-        названиеElement.flexibleWidth = 0f;
-        названиеElement.flexibleHeight = 0f;
-
-        Image названиеФонImage = фонНазвания.GetComponent<Image>();
-        if (названиеФонImage != null)
-        {
-            названиеФонImage.type = Image.Type.Sliced;
-            названиеФонImage.color = new Color(0.10f, 0.16f, 0.16f, 0.98f);
-            названиеФонImage.raycastTarget = false;
-        }
-
-        // РТС: три независимых поля распределяются горизонтально и получают одинаковые интервалы.
-        кореньРТС.localScale = Vector3.one;
-        HorizontalLayoutGroup rtsLayout = ПолучитьИлиДобавить<HorizontalLayoutGroup>(кореньРТС.gameObject);
-        rtsLayout.padding = new RectOffset(16, 16, 7, 7);
-        rtsLayout.spacing = 12f;
-        rtsLayout.childAlignment = TextAnchor.MiddleCenter;
-        rtsLayout.childControlWidth = true;
-        rtsLayout.childControlHeight = true;
-        rtsLayout.childForceExpandWidth = true;
-        rtsLayout.childForceExpandHeight = false;
-
-        ContentSizeFitter rtsFitter = ПолучитьИлиДобавить<ContentSizeFitter>(кореньРТС.gameObject);
-        rtsFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        rtsFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
+        НастроитьTMP(описаниеUI, 20f, 15f, 20f, true, TextAlignmentOptions.TopLeft);
         НастроитьПолеРТС(редкость);
         НастроитьПолеРТС(стоимость);
         НастроитьПолеРТС(вид);
+        НастроитьTMP(вес, 25f, 18f, 26f, false, TextAlignmentOptions.MidlineLeft);
+
+        Image titleBackground = фонНазвания.GetComponent<Image>();
+        if (titleBackground != null)
+        {
+            titleBackground.type = Image.Type.Sliced;
+            titleBackground.raycastTarget = false;
+        }
 
         Image rtsBackground = кореньРТС.GetComponent<Image>();
         if (rtsBackground != null)
         {
             rtsBackground.type = Image.Type.Sliced;
-            rtsBackground.color = new Color(0.08f, 0.14f, 0.15f, 0.98f);
             rtsBackground.raycastTarget = false;
         }
 
-        // Вес: отдельный внутренний горизонтальный контейнер, фон и рамка остаются декоративными слоями.
-        кореньВеса.localScale = Vector3.one;
-        Transform найденныйКонтейнер = кореньВеса.Find("Содержимое веса");
-        if (найденныйКонтейнер == null)
+        // Иконка веса и декоративные элементы создаются один раз и остаются в иерархии.
+        Transform iconTransform = кореньВеса.Find("Значок веса");
+        if (iconTransform == null)
         {
-            GameObject контейнер = new GameObject("Содержимое веса", typeof(RectTransform));
-            найденныйКонтейнер = контейнер.transform;
-            найденныйКонтейнер.SetParent(кореньВеса, false);
+            GameObject iconObject = new GameObject("Значок веса",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            iconTransform = iconObject.transform;
+            iconTransform.SetParent(кореньВеса, false);
         }
-        содержимоеВеса = найденныйКонтейнер as RectTransform;
-
-        if (вес.transform.parent != содержимоеВеса)
-            вес.transform.SetParent(содержимоеВеса, false);
-
-        значокВеса = содержимоеВеса.Find("Значок веса") != null
-            ? содержимоеВеса.Find("Значок веса").GetComponent<TMP_Text>()
-            : null;
-        if (значокВеса == null)
+        значокВеса = iconTransform.GetComponent<TMP_Text>();
+        if (значокВеса != null)
         {
-            GameObject значок = new GameObject("Значок веса", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            значок.transform.SetParent(содержимоеВеса, false);
-            значокВеса = значок.GetComponent<TextMeshProUGUI>();
-        }
-        значокВеса.text = "⚖";
-        значокВеса.transform.SetAsFirstSibling();
-        значокВеса.font = вес.font;
-        значокВеса.fontSize = 24f;
-        значокВеса.color = new Color(0.91f, 0.75f, 0.39f, 1f);
-        значокВеса.alignment = TextAlignmentOptions.Center;
-        значокВеса.raycastTarget = false;
-
-        HorizontalLayoutGroup весLayout = ПолучитьИлиДобавить<HorizontalLayoutGroup>(содержимоеВеса.gameObject);
-        весLayout.padding = new RectOffset(12, 12, 5, 5);
-        весLayout.spacing = 9f;
-        весLayout.childAlignment = TextAnchor.MiddleCenter;
-        весLayout.childControlWidth = true;
-        весLayout.childControlHeight = true;
-        весLayout.childForceExpandWidth = false;
-        весLayout.childForceExpandHeight = true;
-
-        ContentSizeFitter весFitter = ПолучитьИлиДобавить<ContentSizeFitter>(содержимоеВеса.gameObject);
-        весFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        весFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        LayoutElement значокElement = ПолучитьИлиДобавить<LayoutElement>(значокВеса.gameObject);
-        значокElement.preferredWidth = 30f;
-        значокElement.minWidth = 30f;
-        значокElement.flexibleWidth = 0f;
-
-        НастроитьTMP(вес, 25f, 18f, 26f, false, TextAlignmentOptions.MidlineLeft);
-        LayoutElement весElement = ПолучитьИлиДобавить<LayoutElement>(вес.gameObject);
-        весElement.minWidth = 110f;
-        весElement.flexibleWidth = 1f;
-
-        // Описание: карточка с заголовком, золотым разделителем и внутренними отступами.
-        VerticalLayoutGroup описаниеLayout = ПолучитьИлиДобавить<VerticalLayoutGroup>(фонОписания.gameObject);
-        описаниеLayout.padding = new RectOffset(20, 20, 14, 14);
-        описаниеLayout.spacing = 8f;
-        описаниеLayout.childAlignment = TextAnchor.UpperLeft;
-        описаниеLayout.childControlWidth = true;
-        описаниеLayout.childControlHeight = true;
-        описаниеLayout.childForceExpandWidth = true;
-        описаниеLayout.childForceExpandHeight = false;
-
-        ContentSizeFitter описаниеFitter = ПолучитьИлиДобавить<ContentSizeFitter>(фонОписания.gameObject);
-        описаниеFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        описаниеFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        НастроитьTMP(описаниеUI, 20f, 15f, 20f, true, TextAlignmentOptions.TopLeft);
-        LayoutElement описаниеElement = ПолучитьИлиДобавить<LayoutElement>(описаниеUI.gameObject);
-        описаниеElement.flexibleWidth = 1f;
-        описаниеElement.flexibleHeight = 0f;
-
-        Transform найденныйЗаголовок = фонОписания.Find("Заголовок описания");
-        if (найденныйЗаголовок == null)
-        {
-            GameObject заголовок = new GameObject("Заголовок описания", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            найденныйЗаголовок = заголовок.transform;
-            найденныйЗаголовок.SetParent(фонОписания, false);
-        }
-        заголовокОписания = найденныйЗаголовок.GetComponent<TMP_Text>();
-        заголовокОписания.text = "✦  ОПИСАНИЕ  ✦";
-        заголовокОписания.font = описаниеUI.font;
-        заголовокОписания.fontSize = 18f;
-        заголовокОписания.color = new Color(0.91f, 0.76f, 0.43f, 1f);
-        заголовокОписания.alignment = TextAlignmentOptions.Left;
-        заголовокОписания.raycastTarget = false;
-        ПолучитьИлиДобавить<LayoutElement>(заголовокОписания.gameObject).preferredHeight = 26f;
-
-        Transform найденныйРазделитель = фонОписания.Find("Золотой разделитель");
-        if (найденныйРазделитель == null)
-        {
-            GameObject разделитель = new GameObject("Золотой разделитель", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            найденныйРазделитель = разделитель.transform;
-            найденныйРазделитель.SetParent(фонОписания, false);
-        }
-        разделительОписания = найденныйРазделитель.GetComponent<Image>();
-        разделительОписания.color = new Color(0.76f, 0.61f, 0.31f, 0.8f);
-        разделительОписания.raycastTarget = false;
-        ПолучитьИлиДобавить<LayoutElement>(разделительОписания.gameObject).preferredHeight = 2f;
-
-        заголовокОписания.transform.SetAsFirstSibling();
-        разделительОписания.transform.SetSiblingIndex(1);
-        описаниеUI.transform.SetAsLastSibling();
-
-        Image описаниеФонImage = фонОписания.GetComponent<Image>();
-        if (описаниеФонImage != null)
-        {
-            описаниеФонImage.type = Image.Type.Sliced;
-            описаниеФонImage.color = new Color(0.055f, 0.105f, 0.115f, 0.98f);
-            описаниеФонImage.raycastTarget = false;
+            значокВеса.text = "⚖";
+            значокВеса.font = вес.font;
+            значокВеса.fontSize = 24f;
+            значокВеса.color = new Color(0.91f, 0.75f, 0.39f, 1f);
+            значокВеса.alignment = TextAlignmentOptions.Center;
+            значокВеса.raycastTarget = false;
         }
 
-        Image источникРамки = рамкаРТС != null ? рамкаРТС.GetComponent<Image>() : null;
-        if (источникРамки != null && источникРамки.sprite != null)
+        Transform descriptionTitle = фонОписания.Find("Заголовок описания");
+        if (descriptionTitle == null)
         {
-            Transform найденнаяРамка = кореньОписания.Find("Золотая рамка описания");
-            if (найденнаяРамка == null)
+            GameObject titleObject = new GameObject("Заголовок описания",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            descriptionTitle = titleObject.transform;
+            descriptionTitle.SetParent(фонОписания, false);
+        }
+        заголовокОписания = descriptionTitle.GetComponent<TMP_Text>();
+        if (заголовокОписания != null)
+        {
+            заголовокОписания.text = "✦  ОПИСАНИЕ  ✦";
+            заголовокОписания.font = описаниеUI.font;
+            заголовокОписания.fontSize = 18f;
+            заголовокОписания.color = new Color(0.91f, 0.76f, 0.43f, 1f);
+            заголовокОписания.alignment = TextAlignmentOptions.Left;
+            заголовокОписания.raycastTarget = false;
+        }
+
+        Transform dividerTransform = фонОписания.Find("Золотой разделитель");
+        if (dividerTransform == null)
+        {
+            GameObject dividerObject = new GameObject("Золотой разделитель",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            dividerTransform = dividerObject.transform;
+            dividerTransform.SetParent(фонОписания, false);
+        }
+        разделительОписания = dividerTransform.GetComponent<Image>();
+        if (разделительОписания != null)
+        {
+            разделительОписания.color = new Color(0.76f, 0.61f, 0.31f, 0.8f);
+            разделительОписания.raycastTarget = false;
+        }
+
+        Image descriptionBackground = фонОписания.GetComponent<Image>();
+        if (descriptionBackground != null)
+        {
+            descriptionBackground.type = Image.Type.Sliced;
+            descriptionBackground.raycastTarget = false;
+        }
+
+        Image frameSource = рамкаРТС != null ? рамкаРТС.GetComponent<Image>() : null;
+        if (frameSource != null && frameSource.sprite != null)
+        {
+            Transform frameTransform = кореньОписания.Find("Золотая рамка описания");
+            if (frameTransform == null)
             {
-                GameObject рамка = new GameObject("Золотая рамка описания", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                найденнаяРамка = рамка.transform;
-                найденнаяРамка.SetParent(кореньОписания, false);
+                GameObject frameObject = new GameObject("Золотая рамка описания",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                frameTransform = frameObject.transform;
+                frameTransform.SetParent(кореньОписания, false);
             }
-            рамкаОписания = найденнаяРамка as RectTransform;
-            Image рамкаImage = рамкаОписания.GetComponent<Image>();
-            рамкаImage.sprite = источникРамки.sprite;
-            рамкаImage.type = Image.Type.Sliced;
-            рамкаImage.color = Color.white;
-            рамкаImage.raycastTarget = false;
+            рамкаОписания = frameTransform as RectTransform;
+            Image frameImage = рамкаОписания.GetComponent<Image>();
+            frameImage.sprite = frameSource.sprite;
+            frameImage.type = Image.Type.Sliced;
+            frameImage.color = Color.white;
+            frameImage.raycastTarget = false;
             рамкаОписания.SetAsLastSibling();
         }
 
         НастроитьГрафическиеРамки();
         адаптивнаяВерсткаНастроена = true;
+        ОбновитьРазмерыАдаптивныхПанелей();
     }
 
     private void ОбновитьРазмерыАдаптивныхПанелей()
     {
-        if (!адаптивнаяВерсткаНастроена)
+        if (названиеUI == null || описаниеUI == null || кореньНазвания == null ||
+            кореньРТС == null || кореньВеса == null || кореньОписания == null)
             return;
 
-        float высотаНазвания = 72f;
-        if (названиеUI != null && кореньНазвания != null && фонНазвания != null)
+        const float верхняяПозицияНазвания = 700f;
+        const float отступ = 28f;
+        const float размерИконки = 124f;
+
+        // Название: ограничиваем ширину, затем измеряем высоту уже с переносами.
+        названиеUI.enableWordWrapping = true;
+        названиеUI.ForceMeshUpdate();
+        float доступнаяШиринаНазвания = Mathf.Max(180f, максимальнаяШиринаНазвания - 48f);
+        Vector2 titlePreferred = названиеUI.GetPreferredValues(
+            названиеUI.text, доступнаяШиринаНазвания, Mathf.Infinity);
+        float titleWidth = Mathf.Clamp(titlePreferred.x, 180f, доступнаяШиринаНазвания);
+        float titleHeight = Mathf.Clamp(названиеUI.GetPreferredValues(
+            названиеUI.text, titleWidth, Mathf.Infinity).y, 30f, 112f);
+        float titlePanelWidth = Mathf.Clamp(titleWidth + 48f, 230f, максимальнаяШиринаНазвания);
+        float titlePanelHeight = titleHeight + 28f;
+
+        УстановитьПрямоугольник(кореньНазвания, new Vector2(0f, верхняяПозицияНазвания),
+            new Vector2(titlePanelWidth, titlePanelHeight));
+        УстановитьПрямоугольник(фонНазвания, Vector2.zero,
+            new Vector2(titlePanelWidth, titlePanelHeight));
+        УстановитьПрямоугольник(названиеUI.rectTransform, Vector2.zero,
+            new Vector2(titlePanelWidth - 48f, titlePanelHeight - 28f));
+        НастроитьРамку(рамкаНазвания, кореньНазвания);
+
+        // Иконка находится непосредственно под заголовком.
+        float yIcon = верхняяПозицияНазвания - titlePanelHeight * 0.5f - отступ - размерИконки * 0.5f;
+        Transform iconBackground = НайтиДочернийПоФрагменту("Фон иконки", null);
+        Transform iconFrame = НайтиДочернийПоФрагменту("Рамка", "Фон иконки");
+        НастроитьЭлементИконки(iconBackground as RectTransform, new Vector2(0f, yIcon), new Vector2(136f, 136f));
+        НастроитьЭлементИконки(iconFrame as RectTransform, new Vector2(0f, yIcon), new Vector2(136f, 136f));
+        НастроитьЭлементИконки(иконкаUI != null ? иконкаUI.rectTransform : null,
+            new Vector2(0f, yIcon), new Vector2(112f, 112f));
+
+        // РТС — три равных визуальных колонки в одном контейнере.
+        float yRts = yIcon - размерИконки * 0.5f - отступ - 32f;
+        float rtsWidth = Mathf.Clamp(maximumRtsWidth(), 440f, максимальнаяШиринаРТС);
+        УстановитьПрямоугольник(кореньРТС, new Vector2(0f, yRts), new Vector2(rtsWidth, 64f));
+        float columnWidth = (rtsWidth - 48f) / 3f;
+        TMP_Text[] rtsFields = { редкость, стоимость, вид };
+        for (int i = 0; i < rtsFields.Length; i++)
         {
-            названиеUI.enableWordWrapping = true;
-            названиеUI.enableAutoSizing = true;
-            названиеUI.fontSizeMin = 18f;
-            названиеUI.fontSizeMax = 26f;
-            названиеUI.overflowMode = TextOverflowModes.Overflow;
-            названиеUI.ForceMeshUpdate();
-
-            float ширинаТекста = Mathf.Max(140f, названиеUI.GetPreferredValues(
-                названиеUI.text, максимальнаяШиринаНазвания - 44f, Mathf.Infinity).x);
-            ширинаТекста = Mathf.Min(ширинаТекста, максимальнаяШиринаНазвания - 44f);
-            float высотаТекста = Mathf.Clamp(названиеUI.GetPreferredValues(
-                названиеUI.text, ширинаТекста, Mathf.Infinity).y, 28f, 118f);
-
-            float ширина = Mathf.Clamp(ширинаТекста + 44f, 230f, максимальнаяШиринаНазвания);
-            высотаНазвания = Mathf.Clamp(высотаТекста + 24f, 58f, 145f);
-
-            LayoutElement element = ПолучитьИлиДобавить<LayoutElement>(названиеUI.gameObject);
-            element.preferredWidth = ширинаТекста;
-            element.preferredHeight = высотаТекста;
-            кореньНазвания.localScale = Vector3.one;
-            кореньНазвания.anchorMin = new Vector2(0.5f, 0.5f);
-            кореньНазвания.anchorMax = new Vector2(0.5f, 0.5f);
-            кореньНазвания.pivot = new Vector2(0.5f, 0.5f);
-            кореньНазвания.anchoredPosition = new Vector2(0f, 690f);
-            кореньНазвания.sizeDelta = new Vector2(ширина, высотаНазвания);
-            LayoutElement кореньНазваниеElement = ПолучитьИлиДобавить<LayoutElement>(кореньНазвания.gameObject);
-            кореньНазваниеElement.minWidth = 230f;
-            кореньНазваниеElement.preferredWidth = ширина;
-            кореньНазваниеElement.minHeight = 58f;
-            кореньНазваниеElement.preferredHeight = высотаНазвания;
-            фонНазвания.localScale = Vector3.one;
-            фонНазвания.anchorMin = new Vector2(0.5f, 0.5f);
-            фонНазвания.anchorMax = new Vector2(0.5f, 0.5f);
-            фонНазвания.pivot = new Vector2(0.5f, 0.5f);
-            фонНазвания.anchoredPosition = Vector2.zero;
-            фонНазвания.sizeDelta = new Vector2(ширина, высотаНазвания);
-            НастроитьРамку(рамкаНазвания, кореньНазвания);
-            названиеUI.rectTransform.localScale = Vector3.one;
+            RectTransform fieldRect = rtsFields[i].rectTransform;
+            УстановитьПрямоугольник(fieldRect,
+                new Vector2((i - 1) * (columnWidth + 12f), 0f),
+                new Vector2(columnWidth, 48f));
         }
+        НастроитьРамку(рамкаРТС, кореньРТС);
 
-        const float размерИконки = 118f;
-        float yИконки = 690f - высотаНазвания * 0.5f - отступМеждуБлоками - размерИконки * 0.5f;
-        Transform фонИконки = НайтиДочернийПоФрагменту("Фон иконки", null);
-        Transform рамкаИконки = НайтиДочернийПоФрагменту("Рамка", "Фон иконки");
-        Transform иконка = иконкаUI != null ? иконкаUI.transform : null;
-        НастроитьЭлементИконки(фонИконки as RectTransform, new Vector2(0f, yИконки), new Vector2(136f, 136f));
-        НастроитьЭлементИконки(рамкаИконки as RectTransform, new Vector2(0f, yИконки), new Vector2(136f, 136f));
-        НастроитьЭлементИконки(иконка as RectTransform, new Vector2(0f, yИконки), new Vector2(112f, 112f));
-
-        float высотаРТС = 58f;
-        float желаемаяШиринаРТС = редкость.GetPreferredValues(редкость.text).x +
-            стоимость.GetPreferredValues(стоимость.text).x +
-            вид.GetPreferredValues(вид.text).x + 80f;
-        float ширинаРТС = Mathf.Clamp(желаемаяШиринаРТС, 420f, максимальнаяШиринаРТС);
-        float yРТС = yИконки - размерИконки * 0.5f - отступМеждуБлоками - высотаРТС * 0.5f;
-        if (кореньРТС != null)
+        // Вес: фон и рамка растягиваются на весь контейнер, содержимое центрируется.
+        float yWeight = yRts - 32f - отступ - 30f;
+        УстановитьПрямоугольник(кореньВеса, new Vector2(0f, yWeight), new Vector2(270f, 60f));
+        if (значокВеса != null)
+            УстановитьПрямоугольник(значокВеса.rectTransform, new Vector2(-94f, 0f), new Vector2(34f, 38f));
+        УстановитьПрямоугольник(вес.rectTransform, new Vector2(18f, 0f), new Vector2(190f, 42f));
+        foreach (Transform child in кореньВеса)
         {
-            кореньРТС.localScale = Vector3.one;
-            кореньРТС.anchorMin = new Vector2(0.5f, 0.5f);
-            кореньРТС.anchorMax = new Vector2(0.5f, 0.5f);
-            кореньРТС.pivot = new Vector2(0.5f, 0.5f);
-            кореньРТС.sizeDelta = new Vector2(ширинаРТС, высотаРТС);
-            LayoutElement rtsRootElement = ПолучитьИлиДобавить<LayoutElement>(кореньРТС.gameObject);
-            rtsRootElement.minWidth = 420f;
-            rtsRootElement.preferredWidth = ширинаРТС;
-            rtsRootElement.minHeight = высотаРТС;
-            rtsRootElement.preferredHeight = высотаРТС;
-            кореньРТС.anchoredPosition = new Vector2(0f, yРТС);
-            if (рамкаРТС != null)
+            if (child.name == "Panel" || child.name.StartsWith("Рамка"))
             {
-                рамкаРТС.localScale = Vector3.one;
-                рамкаРТС.sizeDelta = кореньРТС.sizeDelta;
-                рамкаРТС.anchoredPosition = кореньРТС.anchoredPosition;
-            }
-        }
-
-        float высотаВеса = 56f;
-        float yВеса = yРТС - высотаРТС * 0.5f - 22f - высотаВеса * 0.5f;
-        if (кореньВеса != null)
-        {
-            кореньВеса.localScale = Vector3.one;
-            кореньВеса.anchorMin = new Vector2(0.5f, 0.5f);
-            кореньВеса.anchorMax = new Vector2(0.5f, 0.5f);
-            кореньВеса.pivot = new Vector2(0.5f, 0.5f);
-            кореньВеса.sizeDelta = new Vector2(250f, высотаВеса);
-            LayoutElement weightRootElement = ПолучитьИлиДобавить<LayoutElement>(кореньВеса.gameObject);
-            weightRootElement.minWidth = 200f;
-            weightRootElement.preferredWidth = 250f;
-            weightRootElement.minHeight = высотаВеса;
-            weightRootElement.preferredHeight = высотаВеса;
-            кореньВеса.anchoredPosition = new Vector2(0f, yВеса);
-            if (содержимоеВеса != null)
-            {
-                содержимоеВеса.anchorMin = new Vector2(0.5f, 0.5f);
-                содержимоеВеса.anchorMax = new Vector2(0.5f, 0.5f);
-                содержимоеВеса.pivot = new Vector2(0.5f, 0.5f);
-                содержимоеВеса.anchoredPosition = Vector2.zero;
-                содержимоеВеса.sizeDelta = new Vector2(220f, 44f);
-                содержимоеВеса.localScale = Vector3.one;
-            }
-            foreach (Transform child in кореньВеса)
-            {
-                if (child.name == "Panel" || child.name.StartsWith("Рамка"))
+                RectTransform layer = child as RectTransform;
+                if (layer != null)
                 {
-                    RectTransform layer = child as RectTransform;
-                    if (layer != null)
-                    {
-                        layer.anchorMin = Vector2.zero;
-                        layer.anchorMax = Vector2.one;
-                        layer.offsetMin = Vector2.zero;
-                        layer.offsetMax = Vector2.zero;
-                        layer.localScale = Vector3.one;
-                    }
-                    Image image = child.GetComponent<Image>();
-                    if (image != null)
-                    {
-                        image.type = Image.Type.Sliced;
-                        image.raycastTarget = false;
-                        if (child.name == "Panel")
-                            image.color = new Color(0.075f, 0.13f, 0.14f, 0.98f);
-                    }
+                    layer.anchorMin = Vector2.zero;
+                    layer.anchorMax = Vector2.one;
+                    layer.offsetMin = Vector2.zero;
+                    layer.offsetMax = Vector2.zero;
+                    layer.localScale = Vector3.one;
+                }
+                Image layerImage = child.GetComponent<Image>();
+                if (layerImage != null)
+                {
+                    layerImage.type = Image.Type.Sliced;
+                    layerImage.raycastTarget = false;
                 }
             }
         }
 
-        float ширинаОписание = Mathf.Max(420f, ширинаОписания);
-        float высотаОписание = 150f;
-        if (описаниеUI != null)
-        {
-            описаниеUI.enableWordWrapping = true;
-            описаниеUI.enableAutoSizing = true;
-            описаниеUI.fontSizeMin = 15f;
-            описаниеUI.fontSizeMax = 20f;
-            описаниеUI.overflowMode = TextOverflowModes.Overflow;
-            описаниеUI.ForceMeshUpdate();
+        // Описание получает высоту по реальному preferred height текста.
+        описаниеUI.enableWordWrapping = true;
+        описаниеUI.ForceMeshUpdate();
+        float descriptionWidth = Mathf.Clamp(ширинаОписания, 420f, 900f);
+        float descriptionTextWidth = descriptionWidth - 48f;
+        float descriptionTextHeight = Mathf.Clamp(
+            описаниеUI.GetPreferredValues(описаниеUI.text, descriptionTextWidth, Mathf.Infinity).y,
+            36f, 420f);
+        float descriptionHeight = descriptionTextHeight + 86f;
+        float yDescription = yWeight - 30f - отступ - descriptionHeight * 0.5f;
 
-            Vector2 preferred = описаниеUI.GetPreferredValues(
-                описаниеUI.text, ширинаОписание - 48f, Mathf.Infinity);
-            float текстВысота = Mathf.Clamp(preferred.y, 36f, 440f);
-            ПолучитьИлиДобавить<LayoutElement>(описаниеUI.gameObject).preferredHeight = текстВысота;
-            высотаОписание = Mathf.Clamp(текстВысота + 78f, 132f, 500f);
-        }
-
-        float yОписание = yВеса - высотаВеса * 0.5f - 26f - высотаОписание * 0.5f;
-        if (кореньОписания != null)
-        {
-            кореньОписания.localScale = Vector3.one;
-            кореньОписания.anchorMin = new Vector2(0.5f, 0.5f);
-            кореньОписания.anchorMax = new Vector2(0.5f, 0.5f);
-            кореньОписания.pivot = new Vector2(0.5f, 0.5f);
-            кореньОписания.sizeDelta = new Vector2(ширинаОписание, высотаОписание);
-            LayoutElement descriptionRootElement = ПолучитьИлиДобавить<LayoutElement>(кореньОписания.gameObject);
-            descriptionRootElement.minWidth = 420f;
-            descriptionRootElement.preferredWidth = ширинаОписание;
-            descriptionRootElement.minHeight = 132f;
-            descriptionRootElement.preferredHeight = высотаОписание;
-            кореньОписания.anchoredPosition = new Vector2(0f, yОписание);
-        }
-        if (фонОписания != null)
-        {
-            фонОписания.localScale = Vector3.one;
-            фонОписания.anchorMin = new Vector2(0.5f, 0.5f);
-            фонОписания.anchorMax = new Vector2(0.5f, 0.5f);
-            фонОписания.anchoredPosition = Vector2.zero;
-            фонОписания.sizeDelta = new Vector2(ширинаОписание, высотаОписание);
-        }
+        УстановитьПрямоугольник(кореньОписания, new Vector2(0f, yDescription),
+            new Vector2(descriptionWidth, descriptionHeight));
+        УстановитьПрямоугольник(фонОписания, Vector2.zero,
+            new Vector2(descriptionWidth, descriptionHeight));
+        if (заголовокОписания != null)
+            УстановитьПрямоугольник(заголовокОписания.rectTransform,
+                new Vector2(0f, descriptionHeight * 0.5f - 25f),
+                new Vector2(descriptionTextWidth, 26f));
+        if (разделительОписания != null)
+            УстановитьПрямоугольник(разделительОписания.rectTransform,
+                new Vector2(0f, descriptionHeight * 0.5f - 43f),
+                new Vector2(descriptionTextWidth, 2f));
+        УстановитьПрямоугольник(описаниеUI.rectTransform,
+            new Vector2(0f, -12f), new Vector2(descriptionTextWidth, descriptionTextHeight));
         if (рамкаОписания != null)
         {
             рамкаОписания.anchorMin = Vector2.zero;
@@ -877,27 +724,26 @@ public class ИнвентарьУлова : MonoBehaviour
             рамкаОписания.localScale = Vector3.one;
         }
 
-        if (фонНазвания != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(фонНазвания);
-        if (кореньРТС != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(кореньРТС);
-        if (содержимоеВеса != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(содержимоеВеса);
-        if (фонОписания != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(фонОписания);
-
-        if (рамкаНазвания != null && кореньНазвания != null)
-        {
-            рамкаНазвания.anchoredPosition = кореньНазвания.anchoredPosition;
-            рамкаНазвания.sizeDelta = кореньНазвания.sizeDelta;
-        }
-        if (рамкаРТС != null && кореньРТС != null)
-        {
-            рамкаРТС.anchoredPosition = кореньРТС.anchoredPosition;
-            рамкаРТС.sizeDelta = кореньРТС.sizeDelta;
-        }
-
         Canvas.ForceUpdateCanvases();
+    }
+
+    private float maximumRtsWidth()
+    {
+        float preferred = редкость.GetPreferredValues(редкость.text).x +
+            стоимость.GetPreferredValues(стоимость.text).x +
+            вид.GetPreferredValues(вид.text).x + 96f;
+        return Mathf.Max(440f, preferred);
+    }
+
+    private void УстановитьПрямоугольник(RectTransform rect, Vector2 position, Vector2 size)
+    {
+        if (rect == null) return;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        rect.localScale = Vector3.one;
     }
 
     private void НастроитьГрафическиеРамки()
