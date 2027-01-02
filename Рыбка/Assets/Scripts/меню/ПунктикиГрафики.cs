@@ -7,47 +7,35 @@ public class ПунктикиГрафики : MonoBehaviour
 
     private void Start()
     {
-        // Загружаем сохранённый выбор (по умолчанию 0)
-        int сохранённыйУровень = PlayerPrefs.GetInt("Графика", 0);
-        dropdown.value = сохранённыйУровень;
-        ИзменитьГрафику(сохранённыйУровень);
+        if (dropdown == null)
+            dropdown = GetComponent<TMP_Dropdown>();
 
+        int сохранённыйУровень = Mathf.Clamp(PlayerPrefs.GetInt("Графика", 0), 0, 2);
+        dropdown.SetValueWithoutNotify(сохранённыйУровень);
+        ИзменитьГрафику(сохранённыйУровень);
         dropdown.onValueChanged.AddListener(ИзменитьГрафику);
     }
 
-    void ИзменитьГрафику(int индекс)
+    private void ИзменитьГрафику(int индекс)
     {
         switch (индекс)
         {
             case 0:
-                QualitySettings.SetQualityLevel(0, true); // Very Low
-                QualitySettings.vSyncCount = 0;
-                QualitySettings.antiAliasing = 0;
-                QualitySettings.shadows = ShadowQuality.Disable;
-             
-                Camera.main.farClipPlane = 500f;
+                QualitySettings.SetQualityLevel(0, true);
                 break;
             case 1:
-                QualitySettings.SetQualityLevel(2, true); // Medium
-                QualitySettings.vSyncCount = 1;
-                QualitySettings.antiAliasing = 4;
-               
-                QualitySettings.shadows = ShadowQuality.HardOnly;
-                Camera.main.farClipPlane = 1000f;
+                QualitySettings.SetQualityLevel(2, true);
                 break;
             case 2:
-                QualitySettings.SetQualityLevel(5, true); // Ultra
-                QualitySettings.antiAliasing = 8;
-                QualitySettings.shadows = ShadowQuality.All;
-               
-                Camera.main.farClipPlane = 2000f;
+                QualitySettings.SetQualityLevel(5, true);
                 break;
         }
 
-        // Сохраняем выбор
         PlayerPrefs.SetInt("Графика", индекс);
         PlayerPrefs.Save();
 
-      
+        // Отдельные параметры экрана, теней и производительности не должны
+        // сбрасываться при переключении общего пресета качества.
+        НастройкиВидео.ПрименитьСохранённыеНастройки();
     }
 }
