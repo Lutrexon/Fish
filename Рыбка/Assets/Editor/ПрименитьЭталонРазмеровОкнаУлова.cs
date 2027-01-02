@@ -226,7 +226,6 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(interfaceSerialized, "рамкаИконки", iconFrame);
         Назначить(interfaceSerialized, "рамкаРТС", rtsFrame);
         Назначить(interfaceSerialized, "рамкаВеса", weightFrame);
-        Назначить(interfaceSerialized, "панельНазвания", titlePanel);
         Назначить(interfaceSerialized, "панельИконки", iconBackground);
         Назначить(interfaceSerialized, "панельВеса", weightPanel);
         Назначить(interfaceSerialized, "размерРамкиНазвания", new Vector2(560f, 96f));

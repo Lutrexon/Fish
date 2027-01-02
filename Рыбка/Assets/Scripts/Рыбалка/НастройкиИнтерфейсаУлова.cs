@@ -22,7 +22,6 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     [SerializeField, HideInInspector] private RectTransform рамкаИконки;
     [SerializeField, HideInInspector] private RectTransform рамкаРТС;
     [SerializeField, HideInInspector] private RectTransform рамкаВеса;
-    [SerializeField, HideInInspector] private RectTransform панельНазвания;
     [SerializeField, HideInInspector] private RectTransform панельИконки;
     [SerializeField, HideInInspector] private RectTransform панельВеса;
 
@@ -104,7 +103,6 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
         if (рамкаРТС == null) рамкаРТС = НайтиДочернююРамку(панельХарактеристик);
         if (рамкаВеса == null) рамкаВеса = НайтиДочернююРамку(вес);
 
-        if (панельНазвания == null) панельНазвания = НайтиДочернийЭлемент(название, "Panel");
         if (панельВеса == null) панельВеса = НайтиДочернийЭлемент(вес, "Panel");
         if (панельИконки == null && иконка != null)
         {
@@ -153,8 +151,8 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
 
     private void ПрименитьРазмерыРамок()
     {
-        ПрименитьРазмерЭлемента(название, рамкаНазвания, панельНазвания,
-            размерРамкиНазвания, внутреннийОтступНазвания);
+        ПрименитьРазмерЭлемента(название, рамкаНазвания, null,
+            размерРамкиНазвания, 0f);
         ПрименитьРазмерЭлемента(иконка, рамкаИконки, панельИконки,
             размерРамкиИконки, внутреннийОтступИконки);
         ПрименитьРазмерЭлемента(панельХарактеристик, рамкаРТС, null,
