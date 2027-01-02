@@ -343,12 +343,15 @@ public class НастройкиВидео : MonoBehaviour
 
     public static void ПрименитьСохранённыеНастройки()
     {
-        if (инстанс == null) return;
-        foreach (Настройка item in инстанс.настройки)
-        {
-            if (item.dropdown != null && item.применить != null)
-                item.применить(PlayerPrefs.GetInt(item.ключ, item.значениеПоУмолчанию));
-        }
+        ПрименитьТени(PlayerPrefs.GetInt("Тени", 1));
+        ПрименитьОсвещение(PlayerPrefs.GetInt("Освещение", 1));
+        ПрименитьРастительность(PlayerPrefs.GetInt("Растительность", 4));
+        ПрименитьFPS(PlayerPrefs.GetInt("ОграничениеFPS", 1));
+        ПрименитьVSync(PlayerPrefs.GetInt("ВертикальнаяСинхронизация", 0));
+        ПрименитьДальность(PlayerPrefs.GetInt("ДальностьПрорисовки", 2));
+        ПрименитьМасштабРендеринга(PlayerPrefs.GetInt("МасштабРендеринга", 2));
+        ПрименитьПостобработку(PlayerPrefs.GetInt("Постобработка", 1));
+        ПрименитьРазмытиеДвижения(PlayerPrefs.GetInt("РазмытиеДвижения", 0));
     }
 
     private static void ПрименитьТени(int value)
