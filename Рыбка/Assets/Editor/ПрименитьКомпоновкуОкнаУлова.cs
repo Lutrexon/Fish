@@ -231,7 +231,11 @@ public static class ПрименитьКомпоновкуОкнаУлова
     {
         if (parent == null) return null;
         foreach (Transform child in parent)
+        {
             if (child.name == name) return child;
+            Transform nested = НайтиДочерний(child, name);
+            if (nested != null) return nested;
+        }
         return null;
     }
 
@@ -239,7 +243,11 @@ public static class ПрименитьКомпоновкуОкнаУлова
     {
         if (parent == null) return null;
         foreach (Transform child in parent)
+        {
             if (child.name.StartsWith(prefix, StringComparison.Ordinal)) return child;
+            Transform nested = НайтиДочернийПоНачалу(child, prefix);
+            if (nested != null) return nested;
+        }
         return null;
     }
 
