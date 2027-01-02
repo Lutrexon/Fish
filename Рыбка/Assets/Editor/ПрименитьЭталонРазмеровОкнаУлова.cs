@@ -107,10 +107,10 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
         НастроитьРазмер(icon as RectTransform, new Vector2(72f, 72f));
-        НастроитьРазмер(iconBackground as RectTransform, new Vector2(68f, 68f));
-        НастроитьРазмер(iconImage as RectTransform, new Vector2(60f, 60f));
+        НастроитьРазмер(iconBackground as RectTransform, new Vector2(72f, 72f));
+        НастроитьРазмер(iconImage as RectTransform, new Vector2(64f, 64f));
         НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 56f));
-        НастроитьРамку(weightFrame as RectTransform, new Vector2(154f, 54f));
+        НастроитьРамку(weightFrame as RectTransform, new Vector2(148f, 48f));
 
         // РТС: горизонтальная строка с фиксированными ширинами детей.
         НастроитьРазмер(rts as RectTransform, new Vector2(360f, 50f));
@@ -152,12 +152,12 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         descriptionSize.preferredHeight = -1f;
         descriptionSize.flexibleHeight = 0f;
 
-        НастроитьTMP(НайтиTMP(titlePanel), 26f, true, false, TextAlignmentOptions.Center, new Vector4(16f, 6f, 16f, 6f));
+        НастроитьTMP(НайтиTMP(titlePanel), 26f, true, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Редкость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Стоимость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Тип"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(weight), 22f, false, false, TextAlignmentOptions.Center, new Vector4(8f, 6f, 8f, 6f));
-        НастроитьTMP(НайтиTMP(descriptionPanel), 19f, false, true, TextAlignmentOptions.Center, new Vector4(13f, 10f, 13f, 10f));
+        НастроитьTMP(НайтиTMP(descriptionPanel), 19f, false, true, TextAlignmentOptions.Center, Vector4.zero);
 
         Image iconComponent = iconImage != null ? iconImage.GetComponent<Image>() : null;
         if (iconComponent != null)
