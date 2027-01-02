@@ -36,18 +36,91 @@ public sealed class ГрафикУлова : MonoBehaviour
     [Header("Шрифт подписей")]
     public TMP_Text названиеUI;
 
-    // Последние данные нужны, чтобы перестраивать график сразу при изменении
-    // настроек компонента в Inspector во время Play Mode.
+    [Header("Предпросмотр настройки графика в Play Mode")]
+    [SerializeField] private bool предпросмотрНастроекВPlayMode;
+    [SerializeField, Range(0.05f, 0.95f)] private float высотаЖёлтойСреднейЛинии = 0.5f;
+    [SerializeField, Range(0.05f, 0.98f)] private float высотаЗелёнойЛинииПредпросмотра = 0.78f;
+
+    // Последние реальные данные и снимок настроек для живого предпросмотра.
     [System.NonSerialized] private Предмет последнийПредмет;
     [System.NonSerialized] private float последняяЦена;
     [System.NonSerialized] private bool естьПоследниеДанные;
+    [System.NonSerialized] private int последнийХэшНастроек;
+    [System.NonSerialized] private bool предпросмотрНарисован;
+
+    private void Update()
+    {
+        if (!Application.isPlaying || !предпросмотрНастроекВPlayMode ||
+            графикParent == null || префабТочки == null)
+            return;
+
+        int хэш = ПолучитьХэшНастроек();
+        if (!предпросмотрНарисован || хэш != последнийХэшНастроек)
+            НарисоватьПредпросмотрНастроек(хэш);
+    }
 
     private void OnValidate()
     {
-        if (!Application.isPlaying || !естьПоследниеДанные)
+        if (!Application.isPlaying)
             return;
 
-        Обновить(последнийПредмет, последняяЦена);
+        предпросмотрНарисован = false;
+    }
+
+    private int ПолучитьХэшНастроек()
+    {
+        unchecked
+        {
+            int hash = 17;
+            hash = hash * 31 + количествоТочек;
+            hash = hash * 31 + размерШрифтаПодписей.GetHashCode();
+            hash = hash * 31 + позицияМаксимумаСлева.GetHashCode();
+            hash = hash * 31 + позицияМинимумаСлева.GetHashCode();
+            hash = hash * 31 + позицияМаксимумаСправа.GetHashCode();
+            hash = hash * 31 + размерОбластиПодписей.GetHashCode();
+            hash = hash * 31 + позицияВертикальнойОси.GetHashCode();
+            hash = hash * 31 + длинаВертикальнойОси.GetHashCode();
+            hash = hash * 31 + толщинаВертикальнойОси.GetHashCode();
+            hash = hash * 31 + позицияГоризонтальнойОси.GetHashCode();
+            hash = hash * 31 + длинаГоризонтальнойОси.GetHashCode();
+            hash = hash * 31 + толщинаГоризонтальнойОси.GetHashCode();
+            hash = hash * 31 + высотаЖёлтойСреднейЛинии.GetHashCode();
+            hash = hash * 31 + высотаЗелёнойЛинииПредпросмотра.GetHashCode();
+            hash = hash * 31 + (текстМаксимумаСлева ?? "").GetHashCode();
+            hash = hash * 31 + (текстМинимумаСлева ?? "").GetHashCode();
+            hash = hash * 31 + (текстМаксимумаСправа ?? "").GetHashCode();
+            hash = hash * 31 + красный.GetHashCode();
+            hash = hash * 31 + золотой.GetHashCode();
+            hash = hash * 31 + зелёный.GetHashCode();
+            return hash;
+        }
+    }
+
+    private void НарисоватьПредпросмотрНастроек(int хэш)
+    {
+        Очистить();
+        if (графикParent == null || префабТочки == null)
+            return;
+
+        НарисоватьСеткуГрафика();
+
+        // Псевдоданные для настройки: минимум внизу, жёлтый ориентир посередине,
+        // зелёное значение выше середины, максимум — красная диагональ.
+        НарисоватьОтрезок(Vector2.zero, new Vector2(510f, 0f), золотой, 3.5f, false);
+        float жёлтаяВысота = Mathf.Clamp01(высотаЖёлтойСреднейЛинии) * 400f;
+        НарисоватьОтрезок(new Vector2(0f, жёлтаяВысота),
+            new Vector2(510f, жёлтаяВысота), золотой, 3.5f, false);
+        Color верхняяГраница = Color.Lerp(красный, new Color(1f, 0.16f, 0.08f, 1f), 0.4f);
+        верхняяГраница.a = 1f;
+        НарисоватьЛоманую(400f, верхняяГраница, 5f, false);
+
+        float зелёнаяВысота = Mathf.Clamp01(высотаЗелёнойЛинииПредпросмотра) * 400f;
+        Color цветЛинии = Color.Lerp(зелёный, new Color(0.58f, 1f, 0.12f, 1f), 0.4f);
+        цветЛинии.a = 1f;
+        НарисоватьЛоманую(зелёнаяВысота, цветЛинии, 6f, true);
+
+        последнийХэшНастроек = хэш;
+        предпросмотрНарисован = true;
     }
 
     public void Обновить(Предмет item, float цена)
@@ -57,6 +130,7 @@ public sealed class ГрафикУлова : MonoBehaviour
         естьПоследниеДанные = item != null;
 
         Очистить();
+        предпросмотрНарисован = false;
         if (графикParent == null || префабТочки == null || item == null) return;
         НарисоватьСеткуГрафика();
         if (item.вид != Вид.Рыба && !item.Рыба) return;
@@ -67,6 +141,7 @@ public sealed class ГрафикУлова : MonoBehaviour
 
     public void Очистить()
     {
+        предпросмотрНарисован = false;
         if (графикParent == null) return;
         for (int i = графикParent.childCount - 1; i >= 0; i--)
             Object.Destroy(графикParent.GetChild(i).gameObject);
