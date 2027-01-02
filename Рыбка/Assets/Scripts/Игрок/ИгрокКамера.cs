@@ -16,6 +16,13 @@ public class ИгрокКамера : MonoBehaviour
     // Магазин блокирует только управление обзором, пока его окно открыто.
     public static bool блокировкаВращенияИзМагазина;
 
+    public static float множительЧувствительностиМыши = 1f;
+
+    public static void УстановитьЧувствительностьМыши(float множитель)
+    {
+        множительЧувствительностиМыши = Mathf.Clamp(mножитель, 0.1f, 3f);
+    }
+
     public static bool ВращениеЗаблокировано =>
         блокировкаВращенияИзОкнаУлова ||
         блокировкаВращенияПослеEscape ||
@@ -46,9 +53,9 @@ public class ИгрокКамера : MonoBehaviour
         if (!canMove || ВращениеЗаблокировано) return;
 
         // Rotation
-        rotX += -Input.GetAxis("Mouse Y") * lookSpeed;
+        rotX += -Input.GetAxis("Mouse Y") * lookSpeed * множительЧувствительностиМыши;
         rotX = Mathf.Clamp(rotX, -lookXLimit, lookXLimit);
-        float rotY = transform.eulerAngles.y + Input.GetAxis("Mouse X") * lookSpeed;
+        float rotY = transform.eulerAngles.y + Input.GetAxis("Mouse X") * lookSpeed * множительЧувствительностиМыши;
         transform.rotation = Quaternion.Euler(0, rotY, 0);
 
         // Head Bob
@@ -60,7 +67,7 @@ public class ИгрокКамера : MonoBehaviour
 
         // Lean & Strafe Sway
         float horizontal = Input.GetAxis("Horizontal");
-        currentLean = Mathf.Lerp(currentLean, (Input.GetKey(СкриптДляНажатияНаКлавиши.Instance.runKey) && !player.isCrouching ? -Input.GetAxis("Mouse X") * leanAmount : 0f), Time.deltaTime * leanSpeed);
+        currentLean = Mathf.Lerp(currentLean, (Input.GetKey(СкриптДляНажатияНаКлавиши.Instance.runKey) && !player.isCrouching ? -Input.GetAxis("Mouse X") * множительЧувствительностиМыши * leanAmount : 0f), Time.deltaTime * leanSpeed);
         currentSway = Mathf.Lerp(currentSway, -horizontal * swayAmount, Time.deltaTime * swaySmooth);
 
         // Camera Position
@@ -72,7 +79,7 @@ public class ИгрокКамера : MonoBehaviour
 
         // Final Rotation
         Quaternion finalRot = Quaternion.Euler(rotX, 0, 0);             // look pitch
-        finalRot *= Quaternion.Euler(0, -Input.GetAxis("Mouse X") * tiltAmount, 0); // tilt
+        finalRot *= Quaternion.Euler(0, -Input.GetAxis("Mouse X") * множительЧувствительностиМыши * tiltAmount, 0); // tilt
         finalRot *= Quaternion.Euler(0, 0, currentSway);               // strafe sway
         finalRot *= Quaternion.Euler(0, 0, currentLean);               // turn lean
 
