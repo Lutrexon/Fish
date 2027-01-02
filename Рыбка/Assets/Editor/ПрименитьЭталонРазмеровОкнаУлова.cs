@@ -221,6 +221,13 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             property.objectReferenceValue = value;
     }
 
+    private static void Назначить(SerializedObject so, string propertyName, TMP_Text value)
+    {
+        SerializedProperty property = so.FindProperty(propertyName);
+        if (property != null)
+            property.objectReferenceValue = value;
+    }
+
     private static void НастроитьКонтейнер(RectTransform rect, Vector2 size, Vector2 position, Vector2 pivot)
     {
         if (rect == null) return;
