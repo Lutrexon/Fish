@@ -97,17 +97,17 @@ public static class ПрименитьКомпоновкуОкнаУлова
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
-            grid.cellSize = new Vector2(220f, 54f);
-            grid.spacing = new Vector2(8f, 0f);
-            grid.padding = new RectOffset(12, 12, 9, 9);
+            grid.cellSize = new Vector2(180f, 62f);
+            grid.spacing = new Vector2(4f, 0f);
+            grid.padding = new RectOffset(10, 10, 10, 10);
             grid.childAlignment = TextAnchor.MiddleCenter;
         }
 
         // Размеры фиксируются в сцене; расстояния рассчитывает компонент на Данные предмета.
-        НастроитьRect(title as RectTransform, Vector2.zero, new Vector2(560f, 96f));
-        НастроитьRect(titlePanel as RectTransform, Vector2.zero, new Vector2(560f, 96f));
-        НастроитьRect(НайтиTMPRect(titlePanel), Vector2.zero, new Vector2(520f, 64f));
-        НастроитьРамкуВнутриПанели(titleFrame as RectTransform, titlePanel as RectTransform);
+        НастроитьRect(title as RectTransform, Vector2.zero, new Vector2(500f, 80f));
+        НастроитьRect(titlePanel as RectTransform, Vector2.zero, new Vector2(500f, 80f));
+        НастроитьRect(НайтиTMPRect(titlePanel), Vector2.zero, new Vector2(460f, 56f));
+        НастроитьРамкуВнутриПанели(titleFrame as RectTransform, titlePanel as RectTransform, 10f);
         Отключить<ContentSizeFitter>(title);
         Отключить<HorizontalLayoutGroup>(title);
 
@@ -120,21 +120,21 @@ public static class ПрименитьКомпоновкуОкнаУлова
         if (iconFrame != null) iconFrame.SetAsLastSibling();
         if (icon != null) icon.SetAsLastSibling();
 
-        НастроитьRect(rts as RectTransform, Vector2.zero, new Vector2(720f, 72f));
-        НастроитьРамкуВнутриПанели(rtsFrame as RectTransform, rts as RectTransform);
+        НастроитьRect(rts as RectTransform, Vector2.zero, new Vector2(600f, 82f));
+        НастроитьРамкуВнутриПанели(rtsFrame as RectTransform, rts as RectTransform, 10f);
 
         НастроитьRect(weight as RectTransform, Vector2.zero, new Vector2(360f, 72f));
         Transform weightPanel = НайтиДочерний(weight, "Panel");
         Transform weightFrame = НайтиДочерний(weight, "Рамка (5)");
-        НастроитьRect(weightPanel as RectTransform, Vector2.zero, new Vector2(360f, 72f));
-        НастроитьРамкуВнутриПанели(weightFrame as RectTransform, weightPanel as RectTransform);
+        НастроитьRect(weightPanel as RectTransform, Vector2.zero, new Vector2(340f, 58f));
+        НастроитьРамкуВнутриПанели(weightFrame as RectTransform, weightPanel as RectTransform, 10f);
         НастроитьRect(НайтиДочерний(weight, "Вес") as RectTransform,
             new Vector2(12f, 0f), new Vector2(270f, 52f));
 
         НастроитьRect(description as RectTransform, Vector2.zero, new Vector2(760f, 200f));
-        НастроитьRect(descriptionPanel as RectTransform, Vector2.zero, new Vector2(760f, 200f));
-        НастроитьРамкуВнутриПанели(descriptionFrame as RectTransform, descriptionPanel as RectTransform);
-        НастроитьRect(НайтиTMPRect(descriptionPanel), new Vector2(0f, -8f), new Vector2(700f, 150f));
+        НастроитьRect(descriptionPanel as RectTransform, Vector2.zero, new Vector2(740f, 180f));
+        НастроитьРамкуВнутриПанели(descriptionFrame as RectTransform, descriptionPanel as RectTransform, 10f);
+        НастроитьRect(НайтиTMPRect(descriptionPanel), new Vector2(0f, -8f), new Vector2(680f, 136f));
         Отключить<HorizontalLayoutGroup>(descriptionPanel);
 
         КомпоновкаДанныхПредметаУлова layout = ПолучитьИлиДобавить<КомпоновкаДанныхПредметаУлова>(dataRoot.gameObject);
@@ -252,15 +252,19 @@ public static class ПрименитьКомпоновкуОкнаУлова
         child.SetParent(parent, false);
     }
 
-    private static void НастроитьРамкуВнутриПанели(RectTransform frame, RectTransform panel)
+    private static void НастроитьРамкуВнутриПанели(RectTransform frame, RectTransform panel, float выступ)
     {
         if (frame == null || panel == null) return;
         Undo.RecordObject(frame, "Поместить рамку поверх панели и совместить контуры");
         frame.SetParent(panel, false);
-        frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
+        frame.anchorMin = Vector2.zero;
+        frame.anchorMax = Vector2.one;
         frame.pivot = new Vector2(0.5f, 0.5f);
         frame.anchoredPosition = Vector2.zero;
-        frame.sizeDelta = panel.rect.size / 0.59f;
+        Vector2 расширение = panel.rect.size * ((1f / 0.59f - 1f) * 0.5f) +
+            Vector2.one * (выступ / 0.59f);
+        frame.offsetMin = -расширение;
+        frame.offsetMax = расширение;
         frame.localScale = Vector3.one * 0.59f;
         frame.localRotation = Quaternion.identity;
         frame.SetAsLastSibling();
