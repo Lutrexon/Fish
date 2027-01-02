@@ -96,6 +96,14 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             descriptionPanel == null)
             return false;
 
+        // ContentSizeFitter у корня описания схлопывал высоту после исключения рамки из LayoutGroup.
+        ContentSizeFitter descriptionFitter = description.GetComponent<ContentSizeFitter>();
+        if (descriptionFitter != null)
+        {
+            Undo.RecordObject(descriptionFitter, "Отключить схлопывание окна описания");
+            descriptionFitter.enabled = false;
+        }
+
         Undo.RecordObject(main, "Компоновка центральной колонки улова");
         НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 340f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
         НастроитьПозицию(title as RectTransform, new Vector2(0f, -29f));
@@ -226,7 +234,10 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         Image frameImage = frame.GetComponent<Image>();
         if (frameImage != null && frameImage.sprite != null && frameImage.sprite.border.sqrMagnitude > 0f)
+        {
             frameImage.type = Image.Type.Sliced;
+            frameImage.pixelsPerUnitMultiplier = 1f;
+        }
     }
 
     private static void НастроитьСлотИконки(RectTransform slot, RectTransform frame,
@@ -245,7 +256,10 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         Image frameImage = frame.GetComponent<Image>();
         if (frameImage != null && frameImage.sprite != null && frameImage.sprite.border.sqrMagnitude > 0f)
+        {
             frameImage.type = Image.Type.Sliced;
+            frameImage.pixelsPerUnitMultiplier = 1f;
+        }
 
         Image icon = itemImage.GetComponent<Image>();
         if (icon != null)
@@ -363,6 +377,12 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         frame.anchoredPosition = Vector2.zero;
         float scale = Mathf.Max(0.001f, Mathf.Abs(frame.localScale.x));
         frame.sizeDelta = visibleSize / scale;
+        Image image = frame.GetComponent<Image>();
+        if (image != null && image.sprite != null && image.sprite.border.sqrMagnitude > 0f)
+        {
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 1f;
+        }
     }
 
     private static void НастроитьОтступы(Transform target, RectOffset padding)
