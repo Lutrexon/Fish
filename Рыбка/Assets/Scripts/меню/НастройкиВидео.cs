@@ -33,7 +33,6 @@ public class НастройкиВидео : MonoBehaviour
         public TMP_Dropdown dropdown;
         public Action<int> применить;
         public int значениеПоУмолчанию;
-        public int значениеПоУмолчанию;
     }
 
     private static readonly string[][] НазванияВкладок =
@@ -351,6 +350,8 @@ public class НастройкиВидео : MonoBehaviour
         {
             terrain.detailObjectDensity = density;
             terrain.detailObjectDistance = Mathf.Lerp(20f, 120f, density);
+            terrain.treeDistance = Mathf.Lerp(20f, 200f, density);
+            terrain.treeBillboardDistance = Mathf.Lerp(10f, 50f, density);
         }
     }
 
