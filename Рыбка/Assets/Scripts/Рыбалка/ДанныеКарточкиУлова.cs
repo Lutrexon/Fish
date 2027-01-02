@@ -98,3 +98,4 @@ public sealed class ДанныеКарточкиУлова : MonoBehaviour
             return вес.ToString();
         }
     }
+}
