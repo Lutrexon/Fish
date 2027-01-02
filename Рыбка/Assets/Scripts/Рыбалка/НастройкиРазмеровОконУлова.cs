@@ -25,10 +25,10 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     [Header("Размер названия предмета")]
     [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 254.7f;
     [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
+    [SerializeField, Min(1f)] private float минимальнаяВысотаНазвания = 72f;
     [SerializeField, Min(0f)] private float внутренниеОтступыНазвания = 24f;
     [SerializeField, Min(1f)] private float минимальныйШрифтНазвания = 18f;
     [SerializeField, Min(1f)] private float максимальныйШрифтНазвания = 26f;
-    private const float ВысотаНазвания = 96f;
 
     [Header("Размер описания")]
     [SerializeField, Min(1f)] private float минимальнаяШиринаОписания = 400f;
@@ -138,6 +138,16 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     {
         if (название == null) return;
 
+        // В редакторе высоту можно подбирать через Inspector.
+        // Во время игры высота карточки не меняется: адаптируется только ширина.
+        float titleHeight = Application.isPlaying
+            ? Mathf.Max(1f, название.rect.height)
+            : Mathf.Max(1f, минимальнаяВысотаНазвания);
+
+        float panelHeight = Application.isPlaying && панельНазвания != null
+            ? Mathf.Max(1f, панельНазвания.rect.height)
+            : Mathf.Max(1f, titleHeight - внутренниеОтступыНазвания);
+
         float maxWidth = Mathf.Max(1f, максимальнаяШиринаНазвания);
         float minWidth = Mathf.Min(минимальнаяШиринаНазвания, maxWidth);
         float width = minWidth;
@@ -152,13 +162,12 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
             if (!string.IsNullOrEmpty(текстНазвания.text))
             {
                 float preferredWidth = текстНазвания.GetPreferredValues(
-                    текстНазвания.text, 0f, ВысотаНазвания).x;
+                    текстНазвания.text, 0f, titleHeight).x;
                 width = Mathf.Clamp(preferredWidth + внутренниеОтступыНазвания, minWidth, maxWidth);
             }
         }
 
-        // Название всегда сохраняет фиксированную высоту. Меняется только ширина.
-        Vector2 rootSize = new Vector2(width, ВысотаНазвания);
+        Vector2 rootSize = new Vector2(width, titleHeight);
         название.sizeDelta = rootSize;
 
         ИсключитьИзАвторазметки(панельНазвания);
@@ -169,7 +178,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
         {
             ПодогнатьСлой(панельНазвания, new Vector2(
                 Mathf.Max(1f, width - внутренниеОтступыНазвания),
-                Mathf.Max(1f, ВысотаНазвания - внутренниеОтступыНазвания)), false);
+                panelHeight), false);
             if (рамкаНазвания != null) рамкаНазвания.SetAsLastSibling();
         }
     }
