@@ -61,6 +61,16 @@ public class НастройкиВидео : MonoBehaviour
         if (страница == null || страница.parent == null) return;
         bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
 
+        foreach (ЛокализацияОбычногоТекста локализатор in страница.GetComponentsInChildren<ЛокализацияОбычногоТекста>(true))
+        {
+            локализатор.русский = "Видео";
+            локализатор.english = "Video";
+            локализатор.ОбновитьТекст();
+        }
+        TMP_Text заголовокСтраницы = страница.Find("Text (TMP)")?.GetComponent<TMP_Text>();
+        if (заголовокСтраницы != null)
+            заголовокСтраницы.text = english ? "Video" : "Видео";
+
         foreach (Transform сосед in страница.parent)
         {
             if (сосед == страница || сосед.name != "Графика") continue;
