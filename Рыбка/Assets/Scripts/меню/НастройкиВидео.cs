@@ -47,6 +47,7 @@ public class НастройкиВидео : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void ПодписатьсяНаЗагрузкуСцен()
     {
+        SceneManager.sceneLoaded -= ПриЗагрузкеСцены;
         SceneManager.sceneLoaded += ПриЗагрузкеСцены;
     }
 
