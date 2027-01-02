@@ -198,11 +198,11 @@ public class НастройкиВидео : MonoBehaviour
     private void СоздатьНастройки()
     {
         ДобавитьНастройкуСуществующую(режимОкнаDropdown, 0, "Режим экрана", "Display mode",
-            new[] { "Полноэкранный", "Оконный", "Без рамок" },
-            new[] { "Fullscreen", "Windowed", "Borderless" });
+            new[] { "Полноэкранный режим", "Оконный режим", "Без границ" },
+            new[] { "Full screen mode", "Windowed mode", "Borderless" });
         ДобавитьНастройкуСуществующую(качествоDropdown, 1, "Общее качество", "Overall quality",
             new[] { "Меньше", "Больше", "Экстра" },
-            new[] { "Low", "High", "Ultra" });
+            new[] { "Less", "More", "Extra" });
 
         ДобавитьНастройку("Тени", "Качество теней", "Shadow quality", 1,
             new[] { "Выключены", "Низкое", "Среднее", "Высокое" }, new[] { "Off", "Low", "Medium", "High" }, 2, ПрименитьТени);
