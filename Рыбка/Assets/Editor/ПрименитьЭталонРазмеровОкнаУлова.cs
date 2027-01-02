@@ -112,7 +112,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьСлотИконки(icon as RectTransform, iconFrame as RectTransform,
             iconBackground as RectTransform, iconImage as RectTransform);
         НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 54f));
-        НастроитьРамку(weightFrame as RectTransform, new Vector2(152f, 46f));
+        // Рамка веса становится внешним слоем, тёмная панель и текст размещаются внутри.
 
         // РТС: горизонтальная строка с фиксированными ширинами детей.
         НастроитьРазмер(rts as RectTransform, new Vector2(360f, 48f));
@@ -142,6 +142,8 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьРазмер(weight as RectTransform, new Vector2(152f, 46f));
         НастроитьРазмер(weightPanel as RectTransform, new Vector2(146f, 40f));
         НастроитьРазмер(weightText as RectTransform, new Vector2(132f, 32f));
+        НастроитьВнешнююПлашку(weight as RectTransform, weightFrame as RectTransform,
+            weightPanel as RectTransform, weightText as RectTransform, 3f, 5f);
 
         // Внутренние отступы title/description. Размеры самих окон меняет только компонент на Данные предмета.
         НастроитьОтступы(titlePanel, new RectOffset(16, 16, 6, 6));
@@ -206,6 +208,25 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         return true;
+    }
+
+    private static void НастроитьВнешнююПлашку(RectTransform root, RectTransform frame,
+        RectTransform panel, RectTransform content, float frameInset, float contentInset)
+    {
+        if (root == null || frame == null || panel == null || content == null)
+            return;
+
+        if (frame.parent != root) frame.SetParent(root, false);
+        if (panel.parent != frame) panel.SetParent(frame, false);
+        if (content.parent != panel) content.SetParent(panel, false);
+
+        НастроитьРастягиваемыйСлой(frame, 0f);
+        НастроитьРастягиваемыйСлой(panel, frameInset);
+        НастроитьРастягиваемыйСлой(content, contentInset);
+
+        Image frameImage = frame.GetComponent<Image>();
+        if (frameImage != null && frameImage.sprite != null && frameImage.sprite.border.sqrMagnitude > 0f)
+            frameImage.type = Image.Type.Sliced;
     }
 
     private static void НастроитьСлотИконки(RectTransform slot, RectTransform frame,
