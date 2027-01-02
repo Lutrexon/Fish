@@ -1,95 +1,103 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
-/// Редакторская компоновка карточки улова.
-/// В Play Mode геометрию не меняет: OnValidate работает только вне игры.
+/// Управляет только размерами окон названия и описания предмета.
+/// Остальные элементы карточки, их позиции, цвета и компоновку не изменяет.
+/// Рамки синхронизируются с размером соответствующих панелей.
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
 public sealed class КомпоновкаДанныхПредметаУлова : MonoBehaviour
 {
-    [Header("Контейнеры")]
-    [SerializeField] private RectTransform основнойКонтейнер;
-    [SerializeField] private RectTransform контейнерОписания;
-
-    [Header("Элементы основной группы")]
+    [Header("Окно названия")]
     [SerializeField] private RectTransform название;
-    [SerializeField] private RectTransform иконка;
-    [SerializeField] private RectTransform панельХарактеристик;
-    [SerializeField] private RectTransform вес;
+    [SerializeField] private RectTransform названиеПанель;
+    [SerializeField] private RectTransform названиеРамка;
+    [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 56f);
 
-    [Header("Описание")]
+    [Header("Окно описания")]
     [SerializeField] private RectTransform описание;
+    [SerializeField] private RectTransform описаниеПанель;
+    [SerializeField] private RectTransform описаниеРамка;
+    [SerializeField] private Vector2 размерОписание = new Vector2(382f, 76f);
 
-    [Header("Расстояния между элементами (UI units)")]
-    [Min(0f)] [SerializeField] private float названиеДоИконки = 24f;
-    [Min(0f)] [SerializeField] private float иконкаДоПанели = 24f;
-    [Min(0f)] [SerializeField] private float панельДоВеса = 20f;
-    [Min(0f)] [SerializeField] private float весДоОписания = 56f;
+    [Header("Рамки")]
+    [SerializeField, Min(0f)] private float выступРамки = 3f;
 
-    [Header("Положение")]
-    [SerializeField] private float верхняяПозиция = 350f;
-    [SerializeField] private float ширинаОсновнойГруппы = 820f;
-    [SerializeField] private float ширинаКонтейнераОписания = 760f;
+    private Vector2 последнийРазмерПанелиНазвания;
+    private Vector2 последнийРазмерПанелиОписания;
 
     private void OnValidate()
+    {
+        if (!Application.isPlaying)
+            ПрименитьРазмерыОкон();
+    }
+
+    private void LateUpdate()
+    {
+        // В том числе поддерживает анимируемую высоту описания.
+        СинхронизироватьРамки();
+    }
+
+    [ContextMenu("Применить размеры окон названия и описания")]
+    public void ПрименитьРазмерыОкон()
     {
         if (Application.isPlaying)
             return;
 
-        ПрименитьКомпоновку();
+        if (название != null)
+            название.sizeDelta = размерНазвание;
+
+        if (названиеПанель != null)
+            названиеПанель.sizeDelta = размерНазвание - Vector2.one * (выступРамки * 2f);
+
+        if (описание != null)
+            описание.sizeDelta = размерОписание;
+
+        if (описаниеПанель != null)
+            описаниеПанель.sizeDelta = размерОписание - Vector2.one * (выступРамки * 2f);
+
+        ПодготовитьРамкуДляLayout(названиеРамка);
+        ПодготовитьРамкуДляLayout(описаниеРамка);
+        СинхронизироватьРамки();
     }
 
-    [ContextMenu("Применить компоновку в Edit Mode")]
-    public void ПрименитьКомпоновку()
+    private void СинхронизироватьРамки()
     {
-        if (Application.isPlaying || основнойКонтейнер == null ||
-            контейнерОписания == null || название == null ||
-            иконка == null || панельХарактеристик == null ||
-            вес == null || описание == null)
+        СинхронизироватьРамку(названиеПанель, названиеРамка, ref последнийРазмерПанелиНазвания);
+        СинхронизироватьРамку(описаниеПанель, описаниеРамка, ref последнийРазмерПанелиОписания);
+    }
+
+    private void СинхронизироватьРамку(RectTransform panel, RectTransform frame, ref Vector2 lastSize)
+    {
+        if (panel == null || frame == null)
             return;
 
-        float высотаНазвания = Высота(название);
-        float высотаИконки = Высота(иконка);
-        float высотаПанели = Высота(панельХарактеристик);
-        float высотаВеса = Высота(вес);
-        float высотаОписания = Высота(описание);
+        Vector2 panelSize = panel.rect.size;
+        if ((panelSize - lastSize).sqrMagnitude < 0.01f &&
+            frame.anchoredPosition == panel.anchoredPosition)
+            return;
 
-        основнойКонтейнер.anchorMin = основнойКонтейнер.anchorMax = new Vector2(0.5f, 0.5f);
-        основнойКонтейнер.pivot = new Vector2(0.5f, 1f);
-        основнойКонтейнер.anchoredPosition = new Vector2(0f, верхняяПозиция);
-        основнойКонтейнер.sizeDelta = new Vector2(ширинаОсновнойГруппы,
-            высотаНазвания + высотаИконки + высотаПанели + высотаВеса +
-            названиеДоИконки + иконкаДоПанели + панельДоВеса);
+        frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
+        frame.pivot = new Vector2(0.5f, 0.5f);
+        frame.anchoredPosition = panel.anchoredPosition;
 
-        float cursor = 0f;
-        Разместить(название, ref cursor, высотаНазвания, 0f);
-        Разместить(иконка, ref cursor, высотаИконки, названиеДоИконки);
-        Разместить(панельХарактеристик, ref cursor, высотаПанели, иконкаДоПанели);
-        Разместить(вес, ref cursor, высотаВеса, панельДоВеса);
+        float scale = Mathf.Max(0.001f, Mathf.Abs(frame.localScale.x));
+        frame.sizeDelta = (panelSize + Vector2.one * (выступРамки * 2f)) / scale;
 
-        контейнерОписания.anchorMin = контейнерОписания.anchorMax = new Vector2(0.5f, 0.5f);
-        контейнерОписания.pivot = new Vector2(0.5f, 1f);
-        контейнерОписания.anchoredPosition = new Vector2(0f,
-            верхняяПозиция - основнойКонтейнер.sizeDelta.y - весДоОписания);
-        контейнерОписания.sizeDelta = new Vector2(ширинаКонтейнераОписания, высотаОписания);
-
-        описание.anchorMin = описание.anchorMax = new Vector2(0.5f, 1f);
-        описание.pivot = new Vector2(0.5f, 1f);
-        описание.anchoredPosition = Vector2.zero;
+        lastSize = panelSize;
     }
 
-    private static float Высота(RectTransform rect)
+    private static void ПодготовитьРамкуДляLayout(RectTransform frame)
     {
-        return rect != null ? Mathf.Abs(rect.rect.height) : 0f;
-    }
+        if (frame == null || Application.isPlaying)
+            return;
 
-    private static void Разместить(RectTransform rect, ref float cursor, float height, float gap)
-    {
-        cursor -= gap;
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = new Vector2(0f, cursor - height * 0.5f);
-        cursor -= height;
+        LayoutElement element = frame.GetComponent<LayoutElement>();
+        if (element == null)
+            element = frame.gameObject.AddComponent<LayoutElement>();
+
+        element.ignoreLayout = true;
     }
 }
