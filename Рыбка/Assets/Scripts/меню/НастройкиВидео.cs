@@ -20,6 +20,7 @@ public class НастройкиВидео : MonoBehaviour
     private readonly List<Button> кнопкиВкладок = new List<Button>();
     private readonly List<TMP_Text> подписиВкладок = new List<TMP_Text>();
     private readonly List<Настройка> настройки = new List<Настройка>();
+    private TMP_Text заголовок;
     private int активнаяВкладка;
 
     private sealed class Настройка
@@ -153,6 +154,7 @@ public class НастройкиВидео : MonoBehaviour
         }
 
         шаблонDropdown = качествоDropdown;
+        заголовок = transform.Find("Text (TMP)")?.GetComponent<TMP_Text>();
         ПереместитьСуществующийDropdown(качествоDropdown);
         ПереместитьСуществующийDropdown(режимОкнаDropdown);
 
@@ -343,6 +345,7 @@ public class НастройкиВидео : MonoBehaviour
     private void ОбновитьЛокализацию()
     {
         bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
+        if (заголовок != null) заголовок.text = english ? "Video" : "Видео";
         for (int i = 0; i < подписиВкладок.Count; i++)
             подписиВкладок[i].text = НазванияВкладок[i][english ? 1 : 0];
 
