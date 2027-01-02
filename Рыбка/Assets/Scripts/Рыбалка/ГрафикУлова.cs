@@ -38,7 +38,7 @@ public sealed class ГрафикУлова : MonoBehaviour
 
     [Header("Предпросмотр настройки графика в Play Mode")]
     [SerializeField] private bool предпросмотрНастроекВPlayMode;
-    [SerializeField, Range(0.05f, 1f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
+    [SerializeField, Range(0.05f, 3f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
     [SerializeField, Range(0.05f, 0.98f)] private float высотаЗелёнойЛинииПредпросмотра = 0.78f;
     [SerializeField, Min(0.1f)] private float толщинаКраснойЛинии = 5f;
     [SerializeField, Min(0.1f)] private float толщинаЗелёнойЛинии = 6f;
@@ -125,7 +125,7 @@ public sealed class ГрафикУлова : MonoBehaviour
         НарисоватьОтрезок(Vector2.zero, new Vector2(510f, 0f), золотой, 3.5f, false);
         Color верхняяГраница = Color.Lerp(красный, new Color(1f, 0.16f, 0.08f, 1f), 0.4f);
         верхняяГраница.a = 1f;
-        float краснаяВысота = Mathf.Clamp01(высотаКраснойЛинииПредпросмотра) * 400f;
+        float краснаяВысота = высотаКраснойЛинииПредпросмотра * 400f;
         НарисоватьЛоманую(краснаяВысота, верхняяГраница, толщинаКраснойЛинии, false, false);
 
         float зелёнаяВысота = Mathf.Clamp01(высотаЗелёнойЛинииПредпросмотра) * 400f;
@@ -168,7 +168,7 @@ private void НарисоватьЛиниюМинСтоимость()
 
 private float ПолучитьВысотуКраснойЛинии()
     {
-        return Mathf.Clamp01(высотаКраснойЛинииПредпросмотра) * 400f;
+        return высотаКраснойЛинииПредпросмотра * 400f;
     }
 
     private void НарисоватьЛиниюМаксСтоимость()
