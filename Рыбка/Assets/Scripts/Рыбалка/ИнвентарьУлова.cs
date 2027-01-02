@@ -78,6 +78,21 @@ using TMPro;
     public Transform игрок;
     public bool звук;
 
+    private void OnEnable()
+    {
+        if (!Application.isPlaying)
+            НастроитьАдаптивнуюВерстку();
+    }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying)
+        {
+            адаптивнаяВерсткаНастроена = false;
+            НастроитьАдаптивнуюВерстку();
+        }
+    }
+
     private void Start()
     {
         НастроитьАдаптивнуюВерстку();
@@ -86,6 +101,9 @@ using TMPro;
 
     private void Update()
     {
+        if (!Application.isPlaying)
+            return;
+
         // Перелистывание карточек работает только пока окно улова открыто.
         // После закрытия окна ввод не должен менять скрытую карточку во время возврата.
         if (панельУлова == null || !панельУлова.activeSelf)
