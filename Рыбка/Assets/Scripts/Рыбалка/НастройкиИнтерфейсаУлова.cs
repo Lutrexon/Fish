@@ -237,9 +237,9 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
         if (описание == null) return;
 
         float availableWidth = ПолучитьДоступнуюШиринуОписания();
-        float maxWidth = Mathf.Max(минимальнаяШиринаОписания,
-            Mathf.Min(максимальнаяШиринаОписания, availableWidth));
-        float width = минимальнаяШиринаОписания;
+        float maxWidth = Mathf.Max(1f, Mathf.Min(максимальнаяШиринаОписания, availableWidth));
+        float minWidth = Mathf.Min(минимальнаяШиринаОписания, maxWidth);
+        float width = minWidth;
         float height = минимальнаяВысотаОписания;
 
         if (текстОписания != null)
@@ -250,7 +250,7 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
             {
                 Vector2 natural = текстОписания.GetPreferredValues(текстОписания.text, 0f, 0f);
                 width = Mathf.Clamp(natural.x + внутренниеОтступыОписания,
-                    минимальнаяШиринаОписания, maxWidth);
+                    minWidth, maxWidth);
                 float textWidth = Mathf.Max(1f, width - внутренниеОтступыОписания);
                 float preferredHeight = текстОписания.GetPreferredValues(
                     текстОписания.text, textWidth, 0f).y;
@@ -259,9 +259,9 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
         }
 
         float maxHeight = ПолучитьДоступнуюВысотуОписания();
-        height = Mathf.Clamp(height, минимальнаяВысотаОписания,
-            Mathf.Max(минимальнаяВысотаОписания,
-                Mathf.Min(максимальнаяВысотаОписания, maxHeight)));
+        float effectiveMaxHeight = Mathf.Max(1f, Mathf.Min(максимальнаяВысотаОписания, maxHeight));
+        float effectiveMinHeight = Mathf.Min(минимальнаяВысотаОписания, effectiveMaxHeight);
+        height = Mathf.Clamp(height, effectiveMinHeight, effectiveMaxHeight);
 
         Vector2 size = new Vector2(width, height);
         описание.sizeDelta = size;
@@ -288,7 +288,7 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
         if (reference == null) return максимальнаяШиринаОписания;
 
         float scale = Mathf.Max(0.0001f, reference.lossyScale.x);
-        return Mathf.Max(минимальнаяШиринаОписания,
+        return Mathf.Max(1f,
             reference.rect.width - безопасныйОтступДоКраёв * 2f / scale);
     }
 
