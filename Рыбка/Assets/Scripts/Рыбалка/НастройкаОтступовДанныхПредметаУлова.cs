@@ -17,10 +17,10 @@ public sealed class НастройкаОтступовДанныхПредмет
     [SerializeField] private RectTransform название;
 
     [Header("Вертикальные расстояния (единицы Canvas)")]
-    [SerializeField, Min(0f)] private float отступОписаниеДоВеса = 12f;
-    [SerializeField, Min(0f)] private float отступВесаДоРТС = 12f;
-    [SerializeField, Min(0f)] private float отступРТСДоИконки = 12f;
-    [SerializeField, Min(0f)] private float отступИконкиДоНазвания = 12f;
+    [SerializeField] private float отступОписаниеДоВеса = 12f;
+    [SerializeField] private float отступВесаДоРТС = 12f;
+    [SerializeField] private float отступРТСДоИконки = 12f;
+    [SerializeField] private float отступИконкиДоНазвания = 12f;
 
     private void OnEnable()
     {
@@ -39,20 +39,21 @@ public sealed class НастройкаОтступовДанныхПредмет
         if (описание == null || вес == null || ртс == null || иконка == null || название == null)
             return;
 
-        // Название остаётся опорным элементом. Остальные блоки выстраиваются над ним.
+        // Название — нижняя опорная точка. Положительные значения оставляют зазор,
+        // отрицательные сближают блоки и позволяют менять их взаимное положение.
         float scale = Mathf.Max(0.0001f, transform.lossyScale.y);
         float titleTop = ВерхняяГраница(название);
 
-        УстановитьЦентрY(иконка, titleTop + отступИконкиДоНазвания * scale + Высота(иконка) * 0.5f);
+        УстановитьНижнююГраницу(иконка, titleTop + отступИконкиДоНазвания * scale);
         float iconTop = ВерхняяГраница(иконка);
 
-        УстановитьЦентрY(ртс, iconTop + отступРТСДоИконки * scale + Высота(ртс) * 0.5f);
+        УстановитьНижнююГраницу(ртс, iconTop + отступРТСДоИконки * scale);
         float rtsTop = ВерхняяГраница(ртс);
 
-        УстановитьЦентрY(вес, rtsTop + отступВесаДоРТС * scale + Высота(вес) * 0.5f);
+        УстановитьНижнююГраницу(вес, rtsTop + отступВесаДоРТС * scale);
         float weightTop = ВерхняяГраница(вес);
 
-        УстановитьЦентрY(описание, weightTop + отступОписаниеДоВеса * scale + Высота(описание) * 0.5f);
+        УстановитьНижнююГраницу(описание, weightTop + отступОписаниеДоВеса * scale);
     }
 
     private static float Высота(RectTransform rect)
@@ -69,13 +70,12 @@ public sealed class НастройкаОтступовДанныхПредмет
         return corners[1].y;
     }
 
-    private static void УстановитьЦентрY(RectTransform rect, float worldY)
+    private static void УстановитьНижнююГраницу(RectTransform rect, float worldBottomY)
     {
         Vector3[] corners = new Vector3[4];
         rect.GetWorldCorners(corners);
-        float currentCenterY = (corners[0].y + corners[1].y) * 0.5f;
         Vector3 position = rect.position;
-        position.y += worldY - currentCenterY;
+        position.y += worldBottomY - corners[0].y;
         rect.position = position;
     }
 }
