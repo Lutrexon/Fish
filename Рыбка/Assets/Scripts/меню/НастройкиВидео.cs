@@ -102,7 +102,7 @@ public class НастройкиВидео : MonoBehaviour
             foreach (TMP_Dropdown найденный in найденные)
             {
                 string первыйПункт = найденный.options.Count > 0 ? найденный.options[0].text : string.Empty;
-                if (качествоDropdown == null && (первыйПункт.Contains("Меньше") || первыйПункт.Contains("Low")))
+                if (качествоDropdown == null && (первыйПункт.Contains("Меньше") || первыйПункт.Contains("Low") || первыйПункт.Contains("Less")))
                     качествоDropdown = найденный;
                 if (режимОкнаDropdown == null && (первыйПункт.Contains("Полно") || первыйПункт.Contains("Full")))
                     режимОкнаDropdown = найденный;
@@ -465,6 +465,8 @@ public class НастройкиВидео : MonoBehaviour
                     property.SetValue(component, enabled);
             }
         }
+
+        ПрименитьРазмытиеДвижения(PlayerPrefs.GetInt("РазмытиеДвижения", 0));
     }
 
     private static void ПрименитьРазмытиеДвижения(int value)
