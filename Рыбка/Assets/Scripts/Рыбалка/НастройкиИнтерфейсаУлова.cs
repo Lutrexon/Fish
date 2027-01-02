@@ -347,7 +347,7 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
 
         if (!float.IsNegativeInfinity(nearestButtonTop))
             limit = Mathf.Min(limit, topY - nearestButtonTop - отступДоКнопкиОК);
-        return Mathf.Max(минимальнаяВысотаОписания, limit);
+        return Mathf.Max(1f, limit);
     }
 
     private static void ИсключитьИзАвторазметки(RectTransform layer)
