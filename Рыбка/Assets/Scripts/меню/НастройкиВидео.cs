@@ -167,8 +167,8 @@ public class НастройкиВидео : MonoBehaviour
             RectTransform rect = объект.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(142, 38);
-            rect.anchoredPosition = new Vector2((i - 1.5f) * 150f, 119f);
+            rect.sizeDelta = new Vector2(160, 38);
+            rect.anchoredPosition = new Vector2((i - 1.5f) * 170f, 119f);
 
             Image image = объект.GetComponent<Image>();
             image.color = new Color(0.12f, 0.25f, 0.29f, 0.95f);
@@ -185,7 +185,7 @@ public class НастройкиВидео : MonoBehaviour
             текстRect.offsetMax = new Vector2(-4, -2);
             TMP_Text текст = текстОбъект.GetComponent<TMP_Text>();
             текст.alignment = TextAlignmentOptions.Center;
-            текст.fontSize = 18;
+            текст.fontSize = 14;
             текст.color = Color.white;
             if (шаблонDropdown.captionText != null)
                 текст.font = шаблонDropdown.captionText.font;
