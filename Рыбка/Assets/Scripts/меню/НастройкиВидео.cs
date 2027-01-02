@@ -61,15 +61,17 @@ public class НастройкиВидео : MonoBehaviour
         if (страница == null || страница.parent == null) return;
         bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
 
-        foreach (ЛокализацияОбычногоТекста локализатор in страница.GetComponentsInChildren<ЛокализацияОбычногоТекста>(true))
-        {
-            локализатор.русский = "Настройки видео";
-            локализатор.english = "Video Settings";
-            локализатор.ОбновитьТекст();
-        }
         TMP_Text заголовокСтраницы = страница.Find("Text (TMP)")?.GetComponent<TMP_Text>();
         if (заголовокСтраницы != null)
-            заголовокСтраницы.text = english ? "Video Settings" : "Настройки видео";
+        {
+            заголовокСтраницы.text = english ? "Video Settings:" : "Настройки видео:";
+            foreach (ЛокализацияОбычногоТекста локализатор in заголовокСтраницы.GetComponents<ЛокализацияОбычногоТекста>())
+            {
+                локализатор.русский = "Настройки видео:";
+                локализатор.english = "Video Settings:";
+                локализатор.ОбновитьТекст();
+            }
+        }
 
         foreach (Transform сосед in страница.parent)
         {
@@ -245,7 +247,7 @@ public class НастройкиВидео : MonoBehaviour
             RectTransform rect = объект.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(160, 38);
+            rect.sizeDelta = new Vector2(160, 54);
             rect.anchoredPosition = new Vector2((i - 1.5f) * 170f, 119f);
 
             Image image = объект.GetComponent<Image>();
@@ -265,7 +267,11 @@ public class НастройкиВидео : MonoBehaviour
             TMP_Text текст = текстОбъект.GetComponent<TMP_Text>();
             текст.alignment = TextAlignmentOptions.Center;
             текст.raycastTarget = false;
-            текст.fontSize = 14;
+            текст.fontSize = 17;
+            текст.enableAutoSizing = true;
+            текст.fontSizeMin = 13;
+            текст.fontSizeMax = 17;
+            текст.verticalAlignment = VerticalAlignmentOptions.Middle;
             текст.color = Color.white;
             if (шаблонDropdown.captionText != null)
                 текст.font = шаблонDropdown.captionText.font;
@@ -394,7 +400,7 @@ public class НастройкиВидео : MonoBehaviour
     private void ОбновитьЛокализацию()
     {
         bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
-        if (заголовок != null) заголовок.text = english ? "Video Settings" : "Настройки видео";
+        if (заголовок != null) заголовок.text = english ? "Video Settings:" : "Настройки видео:";
         for (int i = 0; i < подписиВкладок.Count; i++)
             подписиВкладок[i].text = НазванияВкладок[i][english ? 1 : 0];
 
