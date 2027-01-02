@@ -83,7 +83,28 @@ internal static class ЗаписьРекордовАвтосборкаВРеда
 
             foreach (ЗаписьРекордов журнал in журналы)
             {
-                if (журнал == null || журнал.контейнерСлотов == null ||
+                if (журнал == null)
+                    continue;
+
+                // Подключаем новые контейнеры на тот же объект, не трогая старые поля.
+                bool добавленыКомпоненты = false;
+                if (журнал.GetComponent<ХранилищеРекордов>() == null)
+                {
+                    Undo.AddComponent<ХранилищеРекордов>(журнал.gameObject);
+                    добавленыКомпоненты = true;
+                }
+                if (журнал.GetComponent<ИнтерфейсЖурналаРекордов>() == null)
+                {
+                    Undo.AddComponent<ИнтерфейсЖурналаРекордов>(журнал.gameObject);
+                    добавленыКомпоненты = true;
+                }
+                if (добавленыКомпоненты)
+                {
+                    EditorUtility.SetDirty(журнал.gameObject);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                }
+
+                if (журнал.контейнерСлотов == null ||
                     журнал.контейнерСлотов.parent == null ||
                     журнал.контейнерСлотов.parent.parent == null)
                     continue;
