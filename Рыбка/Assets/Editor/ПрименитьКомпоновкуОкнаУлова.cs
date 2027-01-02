@@ -120,10 +120,6 @@ public static class ПрименитьКомпоновкуОкнаУлова
             grid.spacing = new Vector2(8f, 0f);
             grid.padding = new RectOffset(12, 12, 9, 9);
             grid.childAlignment = TextAnchor.MiddleCenter;
-            grid.childControlWidth = false;
-            grid.childControlHeight = false;
-            grid.childForceExpandWidth = false;
-            grid.childForceExpandHeight = false;
         }
 
         // Название: вверху карточки, ниже — иконка, характеристики и описание.
