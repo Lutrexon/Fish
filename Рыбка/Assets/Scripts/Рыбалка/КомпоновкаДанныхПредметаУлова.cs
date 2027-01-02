@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// Управляет только размерами окон названия и описания предмета.
@@ -58,8 +57,6 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (описаниеПанель != null)
             описаниеПанель.sizeDelta = размерОписание - Vector2.one * (выступРамки * 2f);
 
-        ПодготовитьРамкуДляLayout(названиеРамка);
-        ПодготовитьРамкуДляLayout(описаниеРамка);
         СинхронизироватьРамки();
     }
 
@@ -89,15 +86,4 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         lastSize = panelSize;
     }
 
-    private static void ПодготовитьРамкуДляLayout(RectTransform frame)
-    {
-        if (frame == null || Application.isPlaying)
-            return;
-
-        LayoutElement element = frame.GetComponent<LayoutElement>();
-        if (element == null)
-            element = frame.gameObject.AddComponent<LayoutElement>();
-
-        element.ignoreLayout = true;
-    }
 }
