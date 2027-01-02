@@ -4,7 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-[ExecuteAlways]public class ИнвентарьУлова : MonoBehaviour
+
+[ExecuteAlways]
+public class ИнвентарьУлова : MonoBehaviour
 {
     [Header("Ссылки на управление")]
     [SerializeField] private МенюИгры менюИгры;
