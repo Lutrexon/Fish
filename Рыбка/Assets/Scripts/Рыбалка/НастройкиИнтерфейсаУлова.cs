@@ -19,14 +19,10 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     [SerializeField] private RectTransform вашУлов;
 
     [Header("RectTransform рамок и внутренних панелей")]
-    [SerializeField] private RectTransform рамкаНазвания;
     [SerializeField] private RectTransform рамкаИконки;
     [SerializeField] private RectTransform рамкаРТС;
     [SerializeField] private RectTransform рамкаВеса;
     [SerializeField] private RectTransform панельВеса;
-
-    [Header("Размер рамки названия")]
-    [SerializeField] private Vector2 размерРамкиНазвания = new Vector2(560f, 96f);
 
     [Header("Размер рамки иконки")]
     [SerializeField] private Vector2 размерРамкиИконки = new Vector2(150f, 150f);
@@ -63,8 +59,6 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
 
     private void ОбеспечитьРазмерыПоУмолчанию()
     {
-        if (размерРамкиНазвания.x <= 1f || размерРамкиНазвания.y <= 1f)
-            размерРамкиНазвания = new Vector2(560f, 96f);
         if (размерРамкиИконки.x <= 1f || размерРамкиИконки.y <= 1f)
             размерРамкиИконки = new Vector2(150f, 150f);
         if (размерРамкиРТС.x <= 1f || размерРамкиРТС.y <= 1f)
@@ -75,9 +69,6 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
 
     private void ПрименитьРазмерыРамок()
     {
-        ПрименитьРазмерЭлемента(название, рамкаНазвания, null,
-            размерРамкиНазвания, 0f);
-
         // Размер слота и его рамки задаётся контейнером, а внутренний фон предмета
         // получает размер с отступом отдельно. Само позиционирование фона — ниже.
         ПрименитьРазмерЭлемента(контейнерИконки, рамкаИконки, фонИконкиПредмета,

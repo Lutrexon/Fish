@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v11";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v12";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -224,12 +224,10 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(interfaceSerialized, "панельХарактеристик", rts);
         Назначить(interfaceSerialized, "вес", weight);
         Назначить(interfaceSerialized, "вашУлов", catchHeading as RectTransform);
-        Назначить(interfaceSerialized, "рамкаНазвания", titleFrame);
         Назначить(interfaceSerialized, "рамкаИконки", iconFrame);
         Назначить(interfaceSerialized, "рамкаРТС", rtsFrame);
         Назначить(interfaceSerialized, "рамкаВеса", weightFrame);
                 Назначить(interfaceSerialized, "панельВеса", weightPanel);
-        Назначить(interfaceSerialized, "размерРамкиНазвания", new Vector2(560f, 96f));
         Назначить(interfaceSerialized, "размерРамкиИконки", new Vector2(150f, 150f));
         Назначить(interfaceSerialized, "размерРамкиРТС", new Vector2(720f, 72f));
         Назначить(interfaceSerialized, "размерРамкиВеса", new Vector2(360f, 72f));
@@ -250,6 +248,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(windowSerialized, "основнойКонтейнер", main as RectTransform);
         Назначить(windowSerialized, "название", title as RectTransform);
         Назначить(windowSerialized, "панельНазвания", titlePanel as RectTransform);
+        Назначить(windowSerialized, "рамкаНазвания", titleFrame as RectTransform);
         Назначить(windowSerialized, "текстНазвания", НайтиTMP(titlePanel));
         Назначить(windowSerialized, "контейнерОписания", descriptionContainer as RectTransform);
         Назначить(windowSerialized, "описание", description as RectTransform);
@@ -258,9 +257,11 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(windowSerialized, "текстОписания", НайтиTMP(descriptionPanel));
         Назначить(windowSerialized, "минимальнаяШиринаНазвания", 254.7096f);
         Назначить(windowSerialized, "максимальнаяШиринаНазвания", 472f);
-        Назначить(windowSerialized, "минимальнаяВысотаНазвания", 50f);
-        Назначить(windowSerialized, "максимальнаяВысотаНазвания", 96f);
         Назначить(windowSerialized, "минимальнаяШиринаОписания", 400f);
+        Назначить(windowSerialized, "минимальныйШрифтНазвания", 18f);
+        Назначить(windowSerialized, "максимальныйШрифтНазвания", 26f);
+        Назначить(windowSerialized, "минимальныйШрифтОписания", 12f);
+        Назначить(windowSerialized, "максимальныйШрифтОписания", 18f);
         Назначить(windowSerialized, "максимальнаяШиринаОписания", 680f);
         Назначить(windowSerialized, "минимальнаяВысотаОписания", 72f);
         Назначить(windowSerialized, "максимальнаяВысотаОписания", 150f);

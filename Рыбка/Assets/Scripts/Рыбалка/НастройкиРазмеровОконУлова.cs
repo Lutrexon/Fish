@@ -14,6 +14,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     [SerializeField, HideInInspector] private RectTransform основнойКонтейнер;
     [SerializeField, HideInInspector] private RectTransform название;
     [SerializeField, HideInInspector] private RectTransform панельНазвания;
+    [SerializeField, HideInInspector] private RectTransform рамкаНазвания;
     [SerializeField, HideInInspector] private TMP_Text текстНазвания;
     [SerializeField, HideInInspector] private RectTransform контейнерОписания;
     [SerializeField, HideInInspector] private RectTransform описание;
@@ -24,9 +25,10 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     [Header("Размер названия предмета")]
     [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 254.7f;
     [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
-    [SerializeField, Min(1f)] private float минимальнаяВысотаНазвания = 50f;
-    [SerializeField, Min(1f)] private float максимальнаяВысотаНазвания = 96f;
     [SerializeField, Min(0f)] private float внутренниеОтступыНазвания = 24f;
+    [SerializeField, Min(1f)] private float минимальныйШрифтНазвания = 18f;
+    [SerializeField, Min(1f)] private float максимальныйШрифтНазвания = 26f;
+    private const float ВысотаНазвания = 96f;
 
     [Header("Размер описания")]
     [SerializeField, Min(1f)] private float минимальнаяШиринаОписания = 400f;
@@ -36,6 +38,8 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     [SerializeField, Min(0f)] private float внутренниеОтступыОписания = 26f;
     [SerializeField, Min(0f)] private float отступДоКнопкиОК = 18f;
     [SerializeField, Min(0f)] private float безопасныйОтступДоКраёв = 48f;
+    [SerializeField, Min(1f)] private float минимальныйШрифтОписания = 12f;
+    [SerializeField, Min(1f)] private float максимальныйШрифтОписания = 18f;
 
     [Header("Предпросмотр длинного описания в Play Mode")]
     [SerializeField] private bool включитьПредпросмотр;
@@ -92,6 +96,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
         if (контейнерОписания == null) контейнерОписания = Найти("Контейнер описания");
         if (описание == null) описание = Найти("Описание улова");
         if (панельНазвания == null) панельНазвания = НайтиДочернийЭлемент(название, "Panel");
+        if (рамкаНазвания == null) рамкаНазвания = НайтиДочернююРамку(название);
         if (панельОписания == null) панельОписания = НайтиДочернийЭлемент(описание, "Panel");
         if (рамкаОписания == null) рамкаОписания = НайтиДочернююРамку(описание);
         if (текстНазвания == null && панельНазвания != null)
@@ -130,31 +135,41 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     private void ОбновитьРазмерНазвания()
     {
         if (название == null) return;
+
         float maxWidth = Mathf.Max(1f, максимальнаяШиринаНазвания);
         float minWidth = Mathf.Min(минимальнаяШиринаНазвания, maxWidth);
         float width = minWidth;
-        float height = минимальнаяВысотаНазвания;
 
-        if (текстНазвания != null && !string.IsNullOrEmpty(текстНазвания.text))
+        if (текстНазвания != null)
         {
-            Vector2 natural = текстНазвания.GetPreferredValues(текстНазвания.text, 0f, 0f);
-            width = Mathf.Clamp(natural.x + внутренниеОтступыНазвания, minWidth, maxWidth);
-            float contentWidth = Mathf.Max(1f, width - внутренниеОтступыНазвания);
-            height = текстНазвания.GetPreferredValues(текстНазвания.text, contentWidth, 0f).y
-                + внутренниеОтступыНазвания;
+            текстНазвания.enableAutoSizing = true;
+            текстНазвания.enableWordWrapping = false;
+            текстНазвания.overflowMode = TextOverflowModes.Ellipsis;
+            текстНазвания.fontSizeMin = Mathf.Min(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
+            текстНазвания.fontSizeMax = Mathf.Max(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
+            if (!string.IsNullOrEmpty(текстНазвания.text))
+            {
+                float preferredWidth = текстНазвания.GetPreferredValues(
+                    текстНазвания.text, 0f, ВысотаНазвания).x;
+                width = Mathf.Clamp(preferredWidth + внутренниеОтступыНазвания, minWidth, maxWidth);
+            }
         }
 
-        float maxHeight = Mathf.Max(1f, максимальнаяВысотаНазвания);
-        float minHeight = Mathf.Min(минимальнаяВысотаНазвания, maxHeight);
-        height = Mathf.Clamp(height, minHeight, maxHeight);
-        Vector2 size = new Vector2(width, height);
-        // Внешний размер рамки названия остаётся под контролем НастройкиИнтерфейсаУлова.
-        // Этот компонент меняет только внутреннюю панель с текстом.
+        // Название всегда сохраняет фиксированную высоту. Меняется только ширина.
+        Vector2 rootSize = new Vector2(width, ВысотаНазвания);
+        название.sizeDelta = rootSize;
+
         ИсключитьИзАвторазметки(панельНазвания);
+        ПодогнатьСлой(рамкаНазвания, rootSize, true);
+        if (рамкаНазвания != null) рамкаНазвания.SetAsLastSibling();
+
         if (панельНазвания != null)
+        {
             ПодогнатьСлой(панельНазвания, new Vector2(
                 Mathf.Max(1f, width - внутренниеОтступыНазвания),
-                Mathf.Max(1f, height - внутренниеОтступыНазвания)), false);
+                Mathf.Max(1f, ВысотаНазвания - внутренниеОтступыНазвания)), false);
+            if (рамкаНазвания != null) рамкаНазвания.SetAsLastSibling();
+        }
     }
 
     private void ОбновитьРазмерОписания()
@@ -168,6 +183,9 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
 
         if (текстОписания != null)
         {
+            текстОписания.enableAutoSizing = true;
+            текстОписания.fontSizeMin = Mathf.Min(минимальныйШрифтОписания, максимальныйШрифтОписания);
+            текстОписания.fontSizeMax = Mathf.Max(минимальныйШрифтОписания, максимальныйШрифтОписания);
             текстОписания.enableWordWrapping = true;
             текстОписания.overflowMode = TextOverflowModes.Ellipsis;
             if (!string.IsNullOrEmpty(текстОписания.text))
