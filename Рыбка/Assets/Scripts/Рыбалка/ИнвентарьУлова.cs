@@ -5,7 +5,6 @@ using UnityEngine.UI;
 using TMPro;
 
 
-[ExecuteAlways]
 public class ИнвентарьУлова : MonoBehaviour
 {
     [Header("Ссылки на управление")]
@@ -43,12 +42,6 @@ public class ИнвентарьУлова : MonoBehaviour
     private bool окноЗакрывается;
     private Coroutine корутинаПаузы;
 
-    [Header("Адаптивное оформление текста окна улова")]
-    [SerializeField] private float максимальнаяШиринаНазвания = 640f;
-    [SerializeField] private float ширинаОписания = 760f;
-    private bool адаптивнаяВерсткаНастроена;
-
-
     [Header("График")]
     public Transform графикParent; // пустой объект на панели для линий
     public GameObject префабТочки; // маленькая UI Image или Sprite для точек
@@ -63,31 +56,6 @@ public class ИнвентарьУлова : MonoBehaviour
     public GameObject график;
     public Transform игрок;
     public bool звук;
-
-    private void OnEnable()
-    {
-        if (!Application.isPlaying)
-            НастроитьАдаптивнуюВерстку();
-    }
-
-    private void OnValidate()
-    {
-        if (!Application.isPlaying)
-        {
-            адаптивнаяВерсткаНастроена = false;
-            НастроитьАдаптивнуюВерстку();
-#if UNITY_EDITOR
-            if (gameObject.scene.IsValid())
-                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
-#endif
-        }
-    }
-
-    private void Start()
-    {
-        НастроитьАдаптивнуюВерстку();
-        ОбновитьРазмерыАдаптивныхПанелей();
-    }
 
     private void Update()
     {
@@ -213,8 +181,6 @@ public class ИнвентарьУлова : MonoBehaviour
             вид.text = item.видEn.ToString();
         }
 
-        if (адаптивнаяВерсткаНастроена)
-            ОбновитьРазмерыАдаптивныхПанелей();
     }
     public void ЦенаИВес(List<float> веса, List<float> цены)
     {
@@ -283,9 +249,6 @@ public class ИнвентарьУлова : MonoBehaviour
         цвет.ПрименитьЦвета();
         описание.ПрименитьЦвета();
         весомость.ПрименитьЦветЕслиЕстьСлово();
-
-        НастроитьАдаптивнуюВерстку();
-        ОбновитьРазмерыАдаптивныхПанелей();
 
         // ЧИСТИМ старый график
         foreach (Transform child in графикParent)
@@ -483,100 +446,6 @@ public class ИнвентарьУлова : MonoBehaviour
             : CursorLockMode.Locked;
 
         окноЗакрывается = false;
-    }
-
-    // Базовая компоновка и все контейнеры заданы непосредственно в SampleScene.
-    // Этот скрипт не создаёт и не переставляет UI-объекты: он меняет только размеры
-    // панели названия и панели описания по фактическому содержимому TMP.
-    private void НастроитьАдаптивнуюВерстку()
-    {
-        if (названиеUI == null || описаниеUI == null)
-            return;
-
-        RectTransform фонНазвания = названиеUI.rectTransform.parent as RectTransform;
-        RectTransform кореньНазвания = фонНазвания != null ? фонНазвания.parent as RectTransform : null;
-        RectTransform фонОписания = описаниеUI.rectTransform.parent as RectTransform;
-        RectTransform кореньОписания = фонОписания != null ? фонОписания.parent as RectTransform : null;
-        if (кореньНазвания == null || фонНазвания == null ||
-            кореньОписания == null || фонОписания == null)
-            return;
-
-        НастроитьTMP(названиеUI, 26f, TextAlignmentOptions.Center);
-        НастроитьTMP(описаниеUI, 19f, TextAlignmentOptions.TopLeft);
-        адаптивнаяВерсткаНастроена = true;
-        ОбновитьРазмерыАдаптивныхПанелей();
-    }
-
-    private void ОбновитьРазмерыАдаптивныхПанелей()
-    {
-        if (названиеUI == null || описаниеUI == null)
-            return;
-
-        RectTransform фонНазвания = названиеUI.rectTransform.parent as RectTransform;
-        RectTransform кореньНазвания = фонНазвания != null ? фонНазвания.parent as RectTransform : null;
-        RectTransform фонОписания = описаниеUI.rectTransform.parent as RectTransform;
-        RectTransform кореньОписания = фонОписания != null ? фонОписания.parent as RectTransform : null;
-        if (кореньНазвания == null || фонНазвания == null ||
-            кореньОписания == null || фонОписания == null)
-            return;
-
-        названиеUI.enableWordWrapping = true;
-        названиеUI.ForceMeshUpdate();
-        float maxTextWidth = Mathf.Max(180f, максимальнаяШиринаНазвания - 40f);
-        Vector2 preferredTitle = названиеUI.GetPreferredValues(названиеUI.text, maxTextWidth, Mathf.Infinity);
-        float titleTextWidth = Mathf.Clamp(preferredTitle.x, 180f, maxTextWidth);
-        float titleTextHeight = Mathf.Clamp(
-            названиеUI.GetPreferredValues(названиеUI.text, titleTextWidth, Mathf.Infinity).y, 30f, 90f);
-        Vector2 titleSize = new Vector2(
-            Mathf.Clamp(titleTextWidth + 40f, 240f, максимальнаяШиринаНазвания),
-            titleTextHeight + 28f);
-
-        УстановитьРазмерПанели(кореньНазвания, titleSize);
-        УстановитьРазмерПанели(фонНазвания, titleSize);
-        УстановитьРазмерПанели(названиеUI.rectTransform,
-            new Vector2(titleSize.x - 40f, titleSize.y - 28f));
-
-        Transform frame = панельУлова != null
-            ? панельУлова.transform.Find("Рамка (Название улова)")
-            : null;
-        if (frame != null)
-            УстановитьРазмерПанели(frame as RectTransform, titleSize);
-
-        описаниеUI.enableWordWrapping = true;
-        описаниеUI.ForceMeshUpdate();
-        float descriptionWidth = Mathf.Clamp(ширинаОписания, 520f, 900f);
-        float textWidth = descriptionWidth - 56f;
-        float textHeight = Mathf.Clamp(
-            описаниеUI.GetPreferredValues(описаниеUI.text, textWidth, Mathf.Infinity).y, 60f, 360f);
-        Vector2 descriptionSize = new Vector2(descriptionWidth, textHeight + 48f);
-
-        УстановитьРазмерПанели(кореньОписания, descriptionSize);
-        УстановитьРазмерПанели(фонОписания, descriptionSize);
-        УстановитьРазмерПанели(описаниеUI.rectTransform, new Vector2(textWidth, textHeight));
-        описаниеUI.rectTransform.anchoredPosition = new Vector2(0f, -8f);
-        Canvas.ForceUpdateCanvases();
-    }
-
-    private void УстановитьРазмерПанели(RectTransform rect, Vector2 size)
-    {
-        if (rect == null) return;
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = size;
-        rect.localScale = Vector3.one;
-    }
-
-    private void НастроитьTMP(TMP_Text текст, float размер, TextAlignmentOptions выравнивание)
-    {
-        if (текст == null) return;
-        текст.enableWordWrapping = true;
-        текст.enableAutoSizing = false;
-        текст.fontSize = размер;
-        текст.alignment = выравнивание;
-        текст.overflowMode = TextOverflowModes.Overflow;
-        текст.raycastTarget = false;
-        текст.rectTransform.localScale = Vector3.one;
     }
 
     private void НарисоватьСеткуГрафика()
