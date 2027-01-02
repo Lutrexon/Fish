@@ -217,6 +217,12 @@ public class НастройкиВидео : MonoBehaviour
         rect.localPosition = position;
         rect.localEulerAngles = Vector3.zero;
         rect.localScale = new Vector3(4.3882f, 4.3882f, 4.3882f);
+
+        // Фоновая графика панели не должна перехватывать клики по меню,
+        // которое находится под её растянутой областью.
+        Graphic фонПанели = панель.GetComponent<Graphic>();
+        if (фонПанели != null)
+            фонПанели.raycastTarget = false;
     }
 
     private void СоздатьВкладки()
