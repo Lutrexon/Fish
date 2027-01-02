@@ -58,13 +58,10 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     private Vector2 исходныйРазмерНазванияПредпросмотра;
     private Vector2 исходныйРазмерПанелиНазванияПредпросмотра;
     private bool размерыНазванияПредпросмотраСохранены;
-    private float базовыйРазмерШрифтаНазванияДляИзмерения;
-    private bool базовыйРазмерШрифтаНазванияСохранён;
 
     private void OnEnable()
     {
         НайтиСсылки();
-        СохранитьБазовыйРазмерШрифтаНазвания();
         ОбновитьРазмерНазвания(Application.isPlaying && предпросмотрНазвания);
         ОбновитьРазмерОписания();
         последнийТекстНазвания = текстНазвания != null ? текстНазвания.text : null;
@@ -80,7 +77,6 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     {
         if (!isActiveAndEnabled) return;
         НайтиСсылки();
-        СохранитьБазовыйРазмерШрифтаНазвания();
         ОбновитьПредпросмотр();
         // Параметры этого компонента применяются и в Edit Mode, и в Play Mode.
         // Флаг предпросмотра управляет только подменой текста тестовыми строками.
@@ -113,7 +109,6 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     public void ПрименитьНастройки()
     {
         НайтиСсылки();
-        СохранитьБазовыйРазмерШрифтаНазвания();
         ОбновитьПредпросмотр();
         ОбновитьРазмерНазвания(Application.isPlaying && предпросмотрНазвания);
         ОбновитьРазмерОписания();
@@ -164,13 +159,6 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
         return null;
     }
 
-    private void СохранитьБазовыйРазмерШрифтаНазвания()
-    {
-        if (базовыйРазмерШрифтаНазванияСохранён || текстНазвания == null) return;
-        базовыйРазмерШрифтаНазванияДляИзмерения = Mathf.Max(1f, текстНазвания.fontSize);
-        базовыйРазмерШрифтаНазванияСохранён = true;
-    }
-
     private void ОбновитьРазмерНазвания(bool режимПредпросмотра = false)
     {
         if (название == null) return;
@@ -185,14 +173,12 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
 
         if (текстНазвания != null)
         {
-            // Ширина измеряется при зафиксированном исходном размере шрифта.
-            // Поэтому изменение min/max влияет на реальный размер букв через TMP Auto Size,
-            // но не меняет расчёт ширины самой панели.
-            СохранитьБазовыйРазмерШрифтаНазвания();
-            bool previousAutoSizing = текстНазвания.enableAutoSizing;
-            float previousFontSize = текстНазвания.fontSize;
+            // Измеряем строку по максимальному размеру шрифта.
+            // TMP затем уменьшает его в диапазоне max -> min, если текст не помещается.
+            float minFont = Mathf.Min(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
+            float maxFont = Mathf.Max(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
             текстНазвания.enableAutoSizing = false;
-            текстНазвания.fontSize = базовыйРазмерШрифтаНазванияДляИзмерения;
+            текстНазвания.fontSize = maxFont;
             текстНазвания.enableWordWrapping = false;
             текстНазвания.overflowMode = TextOverflowModes.Ellipsis;
             текстНазвания.ForceMeshUpdate(true, true);
@@ -202,11 +188,10 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
                     текстНазвания.text, 0f, titleHeight).x;
                 width = Mathf.Clamp(preferredWidth + внутренниеОтступыНазвания, minWidth, maxWidth);
             }
-            текстНазвания.fontSize = previousFontSize;
-            текстНазвания.enableAutoSizing = previousAutoSizing;
+            текстНазвания.fontSizeMin = minFont;
+            текстНазвания.fontSizeMax = maxFont;
+            текстНазвания.fontSize = maxFont;
             текстНазвания.enableAutoSizing = true;
-            текстНазвания.fontSizeMin = Mathf.Min(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
-            текстНазвания.fontSizeMax = Mathf.Max(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
             текстНазвания.ForceMeshUpdate(true, true);
         }
 
@@ -238,12 +223,15 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
         if (текстОписания != null)
         {
             Canvas.ForceUpdateCanvases();
-            текстОписания.ForceMeshUpdate(true, true);
-            текстОписания.enableAutoSizing = true;
-            текстОписания.fontSizeMin = Mathf.Min(минимальныйШрифтОписания, максимальныйШрифтОписания);
-            текстОписания.fontSizeMax = Mathf.Max(минимальныйШрифтОписания, максимальныйШрифтОписания);
+            float minFont = Mathf.Min(минимальныйШрифтОписания, максимальныйШрифтОписания);
+            float maxFont = Mathf.Max(минимальныйШрифтОписания, максимальныйШрифтОписания);
+            текстОписания.enableAutoSizing = false;
+            текстОписания.fontSize = maxFont;
+            текстОписания.fontSizeMin = minFont;
+            текстОписания.fontSizeMax = maxFont;
             текстОписания.enableWordWrapping = true;
             текстОписания.overflowMode = TextOverflowModes.Ellipsis;
+            текстОписания.ForceMeshUpdate(true, true);
             float textPadding = Mathf.Max(0f, внутреннийОтступТекстаОписания);
             Vector4 textMargin = new Vector4(textPadding, textPadding, textPadding, textPadding);
             // Измеряем чистый текст без TMP margin, чтобы не учитывать отступ дважды.
@@ -259,6 +247,12 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
                     + totalVerticalPadding;
             }
             текстОписания.margin = textMargin;
+            // После измерения сохраняем максимум как базовый размер для TMP Auto Size.
+            текстОписания.fontSize = maxFont;
+            текстОписания.fontSizeMin = minFont;
+            текстОписания.fontSizeMax = maxFont;
+            текстОписания.enableAutoSizing = true;
+            текстОписания.ForceMeshUpdate(true, true);
         }
 
         float maxHeight = Mathf.Max(1f, Mathf.Min(максимальнаяВысотаОписания,
