@@ -727,6 +727,11 @@ public class ИнвентарьУлова : MonoBehaviour
             кореньНазвания.pivot = new Vector2(0.5f, 0.5f);
             кореньНазвания.anchoredPosition = new Vector2(0f, 690f);
             кореньНазвания.sizeDelta = new Vector2(ширина, высотаНазвания);
+            LayoutElement кореньНазваниеElement = ПолучитьИлиДобавить<LayoutElement>(кореньНазвания.gameObject);
+            кореньНазваниеElement.minWidth = 230f;
+            кореньНазваниеElement.preferredWidth = ширина;
+            кореньНазваниеElement.minHeight = 58f;
+            кореньНазваниеElement.preferredHeight = высотаНазвания;
             фонНазвания.localScale = Vector3.one;
             фонНазвания.anchorMin = new Vector2(0.5f, 0.5f);
             фонНазвания.anchorMax = new Vector2(0.5f, 0.5f);
@@ -759,6 +764,11 @@ public class ИнвентарьУлова : MonoBehaviour
             кореньРТС.anchorMax = new Vector2(0.5f, 0.5f);
             кореньРТС.pivot = new Vector2(0.5f, 0.5f);
             кореньРТС.sizeDelta = new Vector2(ширинаРТС, высотаРТС);
+            LayoutElement rtsRootElement = ПолучитьИлиДобавить<LayoutElement>(кореньРТС.gameObject);
+            rtsRootElement.minWidth = 420f;
+            rtsRootElement.preferredWidth = ширинаРТС;
+            rtsRootElement.minHeight = высотаРТС;
+            rtsRootElement.preferredHeight = высотаРТС;
             кореньРТС.anchoredPosition = new Vector2(0f, yРТС);
             if (рамкаРТС != null)
             {
@@ -777,13 +787,19 @@ public class ИнвентарьУлова : MonoBehaviour
             кореньВеса.anchorMax = new Vector2(0.5f, 0.5f);
             кореньВеса.pivot = new Vector2(0.5f, 0.5f);
             кореньВеса.sizeDelta = new Vector2(250f, высотаВеса);
+            LayoutElement weightRootElement = ПолучитьИлиДобавить<LayoutElement>(кореньВеса.gameObject);
+            weightRootElement.minWidth = 200f;
+            weightRootElement.preferredWidth = 250f;
+            weightRootElement.minHeight = высотаВеса;
+            weightRootElement.preferredHeight = высотаВеса;
             кореньВеса.anchoredPosition = new Vector2(0f, yВеса);
             if (содержимоеВеса != null)
             {
-                содержимоеВеса.anchorMin = Vector2.zero;
-                содержимоеВеса.anchorMax = Vector2.one;
-                содержимоеВеса.offsetMin = Vector2.zero;
-                содержимоеВеса.offsetMax = Vector2.zero;
+                содержимоеВеса.anchorMin = new Vector2(0.5f, 0.5f);
+                содержимоеВеса.anchorMax = new Vector2(0.5f, 0.5f);
+                содержимоеВеса.pivot = new Vector2(0.5f, 0.5f);
+                содержимоеВеса.anchoredPosition = Vector2.zero;
+                содержимоеВеса.sizeDelta = new Vector2(220f, 44f);
                 содержимоеВеса.localScale = Vector3.one;
             }
             foreach (Transform child in кореньВеса)
@@ -837,6 +853,11 @@ public class ИнвентарьУлова : MonoBehaviour
             кореньОписания.anchorMax = new Vector2(0.5f, 0.5f);
             кореньОписания.pivot = new Vector2(0.5f, 0.5f);
             кореньОписания.sizeDelta = new Vector2(ширинаОписание, высотаОписание);
+            LayoutElement descriptionRootElement = ПолучитьИлиДобавить<LayoutElement>(кореньОписания.gameObject);
+            descriptionRootElement.minWidth = 420f;
+            descriptionRootElement.preferredWidth = ширинаОписание;
+            descriptionRootElement.minHeight = 132f;
+            descriptionRootElement.preferredHeight = высотаОписание;
             кореньОписания.anchoredPosition = new Vector2(0f, yОписание);
         }
         if (фонОписания != null)
