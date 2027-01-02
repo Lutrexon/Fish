@@ -39,7 +39,7 @@ public sealed class ГрафикУлова : MonoBehaviour
     [Header("Предпросмотр настройки графика в Play Mode")]
     [SerializeField] private bool предпросмотрНастроекВPlayMode;
     [SerializeField, Range(0.05f, 3f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
-    [SerializeField, Range(0.1f, 1f)] private float минимальнаяВидимаяДлинаКраснойЛинии = 1f;
+    [SerializeField, Range(0.1f, 2f)] private float минимальнаяВидимаяДлинаКраснойЛинии = 1f;
     [SerializeField, Range(0.05f, 0.98f)] private float высотаЗелёнойЛинииПредпросмотра = 0.78f;
     [SerializeField, Min(0.1f)] private float толщинаКраснойЛинии = 5f;
     [SerializeField, Min(0.1f)] private float толщинаЗелёнойЛинии = 6f;
@@ -176,7 +176,7 @@ private Vector2 ПолучитьКонецКраснойЛинии()
         Vector2 конец = new Vector2(x, y);
 
         // Обрезаем именно кончик вдоль красной линии, не меняя её угол.
-        return конец * Mathf.Clamp01(минимальнаяВидимаяДлинаКраснойЛинии);
+        return конец * Mathf.Clamp(минимальнаяВидимаяДлинаКраснойЛинии, 0.1f, 2f);
     }
 
     private Vector2 ПолучитьКонецЗелёнойЛинии(Vector2 конецКрасной, float доляПоворота)
