@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class ПрименитьКомпоновкуОкнаУлова
 {
-    private const string КлючАвтоприменения = "Fish.CatchWindowLayout.WindowSizesOnly.v2";
+    private const string КлючАвтоприменения = "Fish.CatchWindowLayout.WindowSizesOnly.v3";
 
     static ПрименитьКомпоновкуОкнаУлова()
     {
@@ -71,7 +71,14 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
         if (settings == null)
         {
-            Debug.LogWarning("Не найден компонент НастройкиРазмеровОконУлова на объекте «Данные предмета».");
+            GameObject dataRoot = GameObject.Find("Данные предмета");
+            if (dataRoot != null)
+                settings = Undo.AddComponent<НастройкиРазмеровОконУлова>(dataRoot);
+        }
+
+        if (settings == null)
+        {
+            Debug.LogWarning("Не найден объект «Данные предмета» для добавления НастройкиРазмеровОконУлова.");
             return false;
         }
 

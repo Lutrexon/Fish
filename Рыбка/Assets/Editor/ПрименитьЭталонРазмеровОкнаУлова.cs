@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v9";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v10";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {

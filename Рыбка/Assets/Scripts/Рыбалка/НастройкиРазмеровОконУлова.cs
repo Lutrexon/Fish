@@ -148,7 +148,9 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
         float minHeight = Mathf.Min(минимальнаяВысотаНазвания, maxHeight);
         height = Mathf.Clamp(height, minHeight, maxHeight);
         Vector2 size = new Vector2(width, height);
-        название.sizeDelta = size;
+        // Внешний размер рамки названия остаётся под контролем НастройкиИнтерфейсаУлова.
+        // Этот компонент меняет только внутреннюю панель с текстом.
+        ИсключитьИзАвторазметки(панельНазвания);
         if (панельНазвания != null)
             ПодогнатьСлой(панельНазвания, new Vector2(
                 Mathf.Max(1f, width - внутренниеОтступыНазвания),
