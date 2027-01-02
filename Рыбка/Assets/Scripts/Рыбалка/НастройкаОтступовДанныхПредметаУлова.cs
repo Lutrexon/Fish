@@ -1,80 +1,109 @@
 using UnityEngine;
+using TMPro;
 
 /// <summary>
-/// Редактируемые вертикальные расстояния между элементами карточки улова.
-/// Добавляется на объект «Данные предмета». Изменяет только положение элементов.
+/// Пять независимых вертикальных отступов от нижней границы заголовка «Ваш улов»
+/// до верхней границы каждого элемента карточки.
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
 public sealed class НастройкаОтступовДанныхПредметаУлова : MonoBehaviour
 {
+    [Header("Опорный заголовок")]
+    [SerializeField] private RectTransform вашУлов;
+
     [Header("Элементы карточки")]
-    [SerializeField] private RectTransform описание;
-    [SerializeField] private RectTransform вес;
-    [SerializeField] private RectTransform ртс;
-    [SerializeField] private RectTransform иконка;
     [SerializeField] private RectTransform название;
+    [SerializeField] private RectTransform иконка;
+    [SerializeField] private RectTransform ртс;
+    [SerializeField] private RectTransform вес;
+    [SerializeField] private RectTransform описание;
 
-    [Header("Вертикальные расстояния (единицы Canvas)")]
-    [SerializeField] private float отступОписаниеДоВеса = 12f;
-    [SerializeField] private float отступВесаДоРТС = 12f;
-    [SerializeField] private float отступРТСДоИконки = 12f;
-    [SerializeField] private float отступИконкиДоНазвания = 12f;
+    [Header("Отступы от нижней границы «Ваш улов» до верхней границы элемента")]
+    [SerializeField, Min(0f)] private float отступДоНазвания = 24f;
+    [SerializeField, Min(0f)] private float отступДоИконки = 104f;
+    [SerializeField, Min(0f)] private float отступДоРТС = 184f;
+    [SerializeField, Min(0f)] private float отступДоВеса = 248f;
+    [SerializeField, Min(0f)] private float отступДоОписания = 312f;
 
-    private void OnEnable() => ПрименитьОтступы();
+    private void OnEnable()
+    {
+        НайтиОпорныйЗаголовок();
+        ПрименитьОтступы();
+    }
 
     private void OnValidate()
     {
-        if (!Application.isPlaying)
-            ПрименитьОтступы();
+        // Изменения из Inspector применяет специальный Editor с Undo.RecordObjects.
+        // Здесь намеренно не двигаем RectTransform: OnValidate без Undo ломал Ctrl+Z.
     }
 
-    [ContextMenu("Применить вертикальные отступы")]
+    [ContextMenu("Применить пять отступов от «Ваш улов»")]
     public void ПрименитьОтступы()
     {
-        if (описание == null || вес == null || ртс == null || иконка == null || название == null)
+        НайтиОпорныйЗаголовок();
+        if (вашУлов == null)
             return;
 
-        // Положительный отступ оставляет зазор, отрицательный создаёт наложение.
-        // Используем фактические крайние углы, а не индексы GetWorldCorners:
-        // при отрицательном scale порядок углов визуально переворачивается.
-        float единицаCanvas = Mathf.Max(0.0001f, transform.TransformVector(Vector3.up).magnitude);
+        float scale = Mathf.Max(0.0001f, вашУлов.lossyScale.y);
+        float baseline = НижняяГраница(вашУлов);
 
-        float верхНазвания = ВерхняяГраница(название);
-        УстановитьНижнююГраницу(иконка, верхНазвания + отступИконкиДоНазвания * единицаCanvas);
-
-        float верхИконки = ВерхняяГраница(иконка);
-        УстановитьНижнююГраницу(ртс, верхИконки + отступРТСДоИконки * единицаCanvas);
-
-        float верхРТС = ВерхняяГраница(ртс);
-        УстановитьНижнююГраницу(вес, верхРТС + отступВесаДоРТС * единицаCanvas);
-
-        float верхВеса = ВерхняяГраница(вес);
-        УстановитьНижнююГраницу(описание, верхВеса + отступОписаниеДоВеса * единицаCanvas);
+        УстановитьВерхнююГраницу(название, baseline - отступДоНазвания * scale);
+        УстановитьВерхнююГраницу(иконка, baseline - отступДоИконки * scale);
+        УстановитьВерхнююГраницу(ртс, baseline - отступДоРТС * scale);
+        УстановитьВерхнююГраницу(вес, baseline - отступДоВеса * scale);
+        УстановитьВерхнююГраницу(описание, baseline - отступДоОписания * scale);
     }
 
-    private static float ВерхняяГраница(RectTransform rect)
+    private void НайтиОпорныйЗаголовок()
     {
-        Vector3[] corners = new Vector3[4];
-        rect.GetWorldCorners(corners);
-        float maxY = corners[0].y;
-        for (int i = 1; i < corners.Length; i++)
-            maxY = Mathf.Max(maxY, corners[i].y);
-        return maxY;
+        if (вашУлов != null)
+            return;
+
+        RectTransform[] all = transform.root.GetComponentsInChildren<RectTransform>(true);
+        foreach (RectTransform rect in all)
+        {
+            if (rect.name == "Ваш улов")
+            {
+                вашУлов = rect;
+                return;
+            }
+
+            TMP_Text text = rect.GetComponent<TMP_Text>();
+            if (text != null && text.text == "Ваш улов")
+            {
+                вашУлов = rect;
+                return;
+            }
+        }
     }
 
-    private static void УстановитьНижнююГраницу(RectTransform rect, float targetWorldY)
+    private static float НижняяГраница(RectTransform rect)
     {
+        if (rect == null)
+            return 0f;
+
         Vector3[] corners = new Vector3[4];
         rect.GetWorldCorners(corners);
         float minY = corners[0].y;
         for (int i = 1; i < corners.Length; i++)
             minY = Mathf.Min(minY, corners[i].y);
+        return minY;
+    }
 
-        // Меняем только мировую позицию. Rotation и scale самого элемента и его родителей
-        // не сбрасываются и не нормализуются.
+    private static void УстановитьВерхнююГраницу(RectTransform rect, float targetWorldY)
+    {
+        if (rect == null)
+            return;
+
+        Vector3[] corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        float maxY = corners[0].y;
+        for (int i = 1; i < corners.Length; i++)
+            maxY = Mathf.Max(maxY, corners[i].y);
+
         Vector3 position = rect.position;
-        position.y += targetWorldY - minY;
+        position.y += targetWorldY - maxY;
         rect.position = position;
     }
 }
