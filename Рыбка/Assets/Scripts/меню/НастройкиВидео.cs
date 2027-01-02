@@ -33,6 +33,7 @@ public class НастройкиВидео : MonoBehaviour
         public TMP_Dropdown dropdown;
         public Action<int> применить;
         public int значениеПоУмолчанию;
+        public int значениеПоУмолчанию;
     }
 
     private static readonly string[][] НазванияВкладок =
@@ -43,9 +44,23 @@ public class НастройкиВидео : MonoBehaviour
         new[] { "Эффекты", "Effects" }
     };
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void АвтоматическиПодключитьКРазделуВидео()
+    {
+        foreach (GameObject объект in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if (объект == null || !объект.scene.IsValid()) continue;
+            if (объект.name != "Гр" && объект.name != "Видео") continue;
+            if (объект.transform.Find("Panel") == null) continue;
+            if (объект.GetComponent<НастройкиВидео>() == null)
+                объект.AddComponent<НастройкиВидео>();
+        }
+    }
+
     private void Awake()
     {
         инстанс = this;
+        gameObject.name = "Видео";
     }
 
     private void Start()
@@ -60,8 +75,17 @@ public class НастройкиВидео : MonoBehaviour
         if (качествоDropdown == null || режимОкнаDropdown == null)
         {
             TMP_Dropdown[] найденные = панель.GetComponentsInChildren<TMP_Dropdown>(true);
+            foreach (TMP_Dropdown найденный in найденные)
+            {
+                string первыйПункт = найденный.options.Count > 0 ? найденный.options[0].text : string.Empty;
+                if (качествоDropdown == null && (первыйПункт.Contains("Меньше") || первыйПункт.Contains("Low")))
+                    качествоDropdown = найденный;
+                if (режимОкнаDropdown == null && (первыйПункт.Contains("Полно") || первыйПункт.Contains("Full")))
+                    режимОкнаDropdown = найденный;
+            }
             if (качествоDropdown == null && найденные.Length > 0) качествоDropdown = найденные[0];
-            if (режимОкнаDropdown == null && найденные.Length > 1) режимОкнаDropdown = найденные[1];
+            if (режимОкнаDropdown == null && найденные.Length > 1)
+                режимОкнаDropdown = найденные[0] == качествоDropdown ? найденные[1] : найденные[0];
         }
 
         if (качествоDropdown == null || режимОкнаDropdown == null)
