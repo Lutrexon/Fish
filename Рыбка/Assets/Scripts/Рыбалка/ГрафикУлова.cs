@@ -39,6 +39,7 @@ public sealed class ГрафикУлова : MonoBehaviour
     [Header("Предпросмотр настройки графика в Play Mode")]
     [SerializeField] private bool предпросмотрНастроекВPlayMode;
     [SerializeField, Range(0.05f, 3f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
+    [SerializeField, Range(0.1f, 1f)] private float минимальнаяВидимаяДлинаКраснойЛинии = 0.33f;
     [SerializeField, Range(0.05f, 0.98f)] private float высотаЗелёнойЛинииПредпросмотра = 0.78f;
     [SerializeField, Min(0.1f)] private float толщинаКраснойЛинии = 5f;
     [SerializeField, Min(0.1f)] private float толщинаЗелёнойЛинии = 6f;
@@ -99,6 +100,7 @@ public sealed class ГрафикУлова : MonoBehaviour
             hash = hash * 31 + длинаГоризонтальнойОси.GetHashCode();
             hash = hash * 31 + толщинаГоризонтальнойОси.GetHashCode();
             hash = hash * 31 + высотаКраснойЛинииПредпросмотра.GetHashCode();
+            hash = hash * 31 + минимальнаяВидимаяДлинаКраснойЛинии.GetHashCode();
             hash = hash * 31 + высотаЗелёнойЛинииПредпросмотра.GetHashCode();
             hash = hash * 31 + толщинаКраснойЛинии.GetHashCode();
             hash = hash * 31 + толщинаЗелёнойЛинии.GetHashCode();
@@ -173,7 +175,14 @@ private Vector2 ПолучитьКонецКраснойЛинии()
     {
         float крутизна = Mathf.Max(0.05f, высотаКраснойЛинииПредпросмотра);
         float y = Mathf.Min(400f, крутизна * 400f);
-        float x = Mathf.Min(510f, 510f / крутизна);
+        float x = 510f / крутизна;
+
+        // При достижении верхней границы сохраняем настраиваемую минимальную
+        // видимую длину красной линии, чтобы она не обрезалась слишком рано.
+        if (крутизна > 1f)
+            x = Mathf.Max(x, 510f * Mathf.Clamp01(минимальнаяВидимаяДлинаКраснойЛинии));
+
+        x = Mathf.Clamp(x, 0f, 510f);
         return new Vector2(x, y);
     }
 
