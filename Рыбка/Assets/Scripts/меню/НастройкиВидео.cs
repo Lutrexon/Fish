@@ -93,7 +93,6 @@ public class НастройкиВидео : MonoBehaviour
     private void Awake()
     {
         инстанс = this;
-        gameObject.name = "Видео";
         ПереименоватьКнопкуВидео(transform);
     }
 
