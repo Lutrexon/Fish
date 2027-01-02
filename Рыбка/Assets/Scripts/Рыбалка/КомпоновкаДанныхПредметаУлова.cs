@@ -3,9 +3,8 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Управляет только размерами окон названия и описания предмета.
-/// Не меняет график, цвета, позиции и компоновку остальных элементов карточки.
-/// Золотая рамка является внешним слоем, тёмная панель расположена внутри неё.
+/// Управляет размерами окон названия и описания предмета.
+/// Золотая рамка и тёмная панель центрируются относительно корня окна.
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
@@ -39,16 +38,12 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     private string последнийТекстНазвания;
     private string последнийТекстОписания;
 
-    private void OnValidate()
-    {
-        ПрименитьРазмерыОкон();
-    }
+    private void OnValidate() => ПрименитьРазмерыОкон();
 
     private void LateUpdate()
     {
         bool titleChanged = текстНазвания != null && текстНазвания.text != последнийТекстНазвания;
         bool descriptionChanged = текстОписания != null && текстОписания.text != последнийТекстОписания;
-
         if (titleChanged || descriptionChanged)
             ПрименитьРазмерыОкон();
     }
@@ -62,7 +57,6 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         НастроитьСлои(название, названиеРамка, названиеПанель);
         НастроитьСлои(описание, описаниеРамка, описаниеПанель);
 
-        // Пересчитать позиции после изменения размеров окон.
         НастройкаОтступовДанныхПредметаУлова spacing = GetComponent<НастройкаОтступовДанныхПредметаУлова>();
         if (spacing != null)
             spacing.ПрименитьОтступы();
@@ -103,8 +97,7 @@ public sealed class КомпоновкаДанныхПредметаУлова :
                 Mathf.Min(максимальнаяШиринаОписания, availableWidth));
 
             float textWidth = Mathf.Max(1f, width - внутренниеОтступыОписания - выступРамки * 2f);
-            float preferredHeight = текстОписания.GetPreferredValues(
-                текстОписания.text, textWidth, 0f).y;
+            float preferredHeight = текстОписания.GetPreferredValues(текстОписания.text, textWidth, 0f).y;
             height = Mathf.Max(минимальнаяВысотаОписания,
                 preferredHeight + внутренниеОтступыОписания + выступРамки * 2f);
         }
@@ -130,32 +123,19 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (окно == null || рамка == null || панель == null)
             return;
 
-        // Рамка и панель — соседние слои внутри окна.
-        // Последний sibling рисуется поверх остальных UI-элементов.
         if (рамка.parent != окно)
             рамка.SetParent(окно, false);
-
         if (панель.parent != окно)
             панель.SetParent(окно, false);
 
-        рамка.SetAsLastSibling();
-        рамка.anchorMin = Vector2.zero;
-        рамка.anchorMax = Vector2.one;
-        рамка.pivot = new Vector2(0.5f, 0.5f);
-        рамка.offsetMin = Vector2.zero;
-        рамка.offsetMax = Vector2.zero;
-        рамка.localScale = Vector3.one;
-        рамка.localRotation = Quaternion.identity;
-        рамка.anchoredPosition3D = Vector3.zero;
+        // Центровые anchors дают симметричное изменение ширины через Rect Tool.
+        // Рамка повторяет полный размер корня, панель — размер с внутренним отступом.
+        НастроитьЦентрированныйСлой(рамка, окно.rect.size);
+        НастроитьЦентрированныйСлой(панель,
+            new Vector2(Mathf.Max(0f, окно.rect.width - выступРамки * 2f),
+                        Mathf.Max(0f, окно.rect.height - выступРамки * 2f)));
 
-        панель.anchorMin = Vector2.zero;
-        панель.anchorMax = Vector2.one;
-        панель.pivot = new Vector2(0.5f, 0.5f);
-        панель.offsetMin = new Vector2(выступРамки, выступРамки);
-        панель.offsetMax = new Vector2(-выступРамки, -выступРамки);
-        панель.localScale = Vector3.one;
-        панель.localRotation = Quaternion.identity;
-        панель.anchoredPosition3D = Vector3.zero;
+        рамка.SetAsLastSibling();
 
         Image image = рамка.GetComponent<Image>();
         if (image != null && image.sprite != null)
@@ -170,5 +150,14 @@ public sealed class КомпоновкаДанныхПредметаУлова :
                 Debug.LogWarning($"У рамки {рамка.name} спрайт не содержит 9-slice Borders. Проверьте Sprite Editor.", рамка);
             }
         }
+    }
+
+    private static void НастроитьЦентрированныйСлой(RectTransform слой, Vector2 size)
+    {
+        слой.anchorMin = слой.anchorMax = new Vector2(0.5f, 0.5f);
+        слой.pivot = new Vector2(0.5f, 0.5f);
+        слой.anchoredPosition3D = Vector3.zero;
+        слой.sizeDelta = size;
+        // Намеренно не трогаем localScale и localRotation: ориентация панели сохраняется.
     }
 }
