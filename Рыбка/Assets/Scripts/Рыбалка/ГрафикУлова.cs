@@ -3,19 +3,20 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>Построение и очистка графика стоимости улова.</summary>
-public sealed class ГрафикУлова
+public sealed class ГрафикУлова : MonoBehaviour
 {
-    private readonly Transform графикParent;
-    private readonly GameObject префабТочки;
-    private readonly int количествоТочек;
-    private readonly Color красный, золотой, зелёный;
-    private readonly TMP_Text названиеUI;
+    [Header("Ссылки графика")]
+    public Transform графикParent;
+    public GameObject префабТочки;
 
-    public ГрафикУлова(Transform parent, GameObject prefab, int count, Color red, Color gold, Color green, TMP_Text title)
-    {
-        графикParent = parent; префабТочки = prefab; количествоТочек = count;
-        красный = red; золотой = gold; зелёный = green; названиеUI = title;
-    }
+    [Header("Параметры графика")]
+    [Min(2)] public int количествоТочек = 20;
+    public Color красный;
+    public Color золотой;
+    public Color зелёный;
+
+    [Header("Шрифт подписей")]
+    public TMP_Text названиеUI;
 
     public void Обновить(Предмет item, float цена)
     {
