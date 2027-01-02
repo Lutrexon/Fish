@@ -45,7 +45,7 @@ public class ИнвентарьУлова : MonoBehaviour
     [SerializeField] private float максимальнаяШиринаНазвания = 640f;
     [SerializeField] private float ширинаОписания = 700f;
     [SerializeField] private float максимальнаяШиринаРТС = 720f;
-    [SerializeField] private float отступМеждуБлоками = 30f;
+    [SerializeField] private float отступМеждуБлоками = 58f;
 
     private bool адаптивнаяВерсткаНастроена;
     private RectTransform кореньНазвания;
@@ -77,6 +77,12 @@ public class ИнвентарьУлова : MonoBehaviour
     public GameObject график;
     public Transform игрок;
     public bool звук;
+
+    private void Start()
+    {
+        НастроитьАдаптивнуюВерстку();
+        ОбновитьРазмерыАдаптивныхПанелей();
+    }
 
     private void Update()
     {
@@ -715,7 +721,16 @@ public class ИнвентарьУлова : MonoBehaviour
             element.preferredWidth = ширинаТекста;
             element.preferredHeight = высотаТекста;
             кореньНазвания.localScale = Vector3.one;
+            кореньНазвания.anchorMin = new Vector2(0.5f, 0.5f);
+            кореньНазвания.anchorMax = new Vector2(0.5f, 0.5f);
+            кореньНазвания.pivot = new Vector2(0.5f, 0.5f);
+            кореньНазвания.anchoredPosition = new Vector2(0f, 690f);
             кореньНазвания.sizeDelta = new Vector2(ширина, высотаНазвания);
+            фонНазвания.localScale = Vector3.one;
+            фонНазвания.anchorMin = new Vector2(0.5f, 0.5f);
+            фонНазвания.anchorMax = new Vector2(0.5f, 0.5f);
+            фонНазвания.pivot = new Vector2(0.5f, 0.5f);
+            фонНазвания.anchoredPosition = Vector2.zero;
             фонНазвания.sizeDelta = new Vector2(ширина, высотаНазвания);
             НастроитьРамку(рамкаНазвания, кореньНазвания);
             названиеUI.rectTransform.localScale = Vector3.one;
@@ -735,6 +750,9 @@ public class ИнвентарьУлова : MonoBehaviour
         if (кореньРТС != null)
         {
             кореньРТС.localScale = Vector3.one;
+            кореньРТС.anchorMin = new Vector2(0.5f, 0.5f);
+            кореньРТС.anchorMax = new Vector2(0.5f, 0.5f);
+            кореньРТС.pivot = new Vector2(0.5f, 0.5f);
             кореньРТС.sizeDelta = new Vector2(680f, высотаРТС);
             кореньРТС.anchoredPosition = new Vector2(0f, yРТС);
             if (рамкаРТС != null)
@@ -750,6 +768,9 @@ public class ИнвентарьУлова : MonoBehaviour
         if (кореньВеса != null)
         {
             кореньВеса.localScale = Vector3.one;
+            кореньВеса.anchorMin = new Vector2(0.5f, 0.5f);
+            кореньВеса.anchorMax = new Vector2(0.5f, 0.5f);
+            кореньВеса.pivot = new Vector2(0.5f, 0.5f);
             кореньВеса.sizeDelta = new Vector2(250f, высотаВеса);
             кореньВеса.anchoredPosition = new Vector2(0f, yВеса);
             if (содержимоеВеса != null)
@@ -807,6 +828,9 @@ public class ИнвентарьУлова : MonoBehaviour
         if (кореньОписания != null)
         {
             кореньОписания.localScale = Vector3.one;
+            кореньОписания.anchorMin = new Vector2(0.5f, 0.5f);
+            кореньОписания.anchorMax = new Vector2(0.5f, 0.5f);
+            кореньОписания.pivot = new Vector2(0.5f, 0.5f);
             кореньОписания.sizeDelta = new Vector2(ширинаОписание, высотаОписание);
             кореньОписания.anchoredPosition = new Vector2(0f, yОписание);
         }
