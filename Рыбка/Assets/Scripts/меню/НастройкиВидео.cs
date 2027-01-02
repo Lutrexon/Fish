@@ -440,11 +440,23 @@ public class НастройкиВидео : MonoBehaviour
 
     private static void ПрименитьПостобработку(int value)
     {
+        bool enabled = value == 1;
         foreach (MonoBehaviour behaviour in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
         {
-            if (behaviour == null || !behaviour.GetType().Name.Contains("Volume")) continue;
+            if (behaviour == null || behaviour.GetType().Name != "Volume") continue;
             if (behaviour.gameObject.scene.IsValid())
-                behaviour.enabled = value == 1;
+                behaviour.enabled = enabled;
+        }
+
+        foreach (Camera camera in Camera.allCameras)
+        {
+            foreach (MonoBehaviour component in camera.GetComponents<MonoBehaviour>())
+            {
+                if (component == null || component.GetType().Name != "UniversalAdditionalCameraData") continue;
+                PropertyInfo property = component.GetType().GetProperty("renderPostProcessing");
+                if (property != null && property.CanWrite)
+                    property.SetValue(component, enabled);
+            }
         }
     }
 
@@ -455,6 +467,8 @@ public class НастройкиВидео : MonoBehaviour
         {
             if (behaviour == null || !behaviour.GetType().Name.Contains("Volume") || !behaviour.gameObject.scene.IsValid()) continue;
             object profile = behaviour.GetType().GetProperty("profile")?.GetValue(behaviour);
+            if (profile == null)
+                profile = behaviour.GetType().GetProperty("sharedProfile")?.GetValue(behaviour);
             if (profile == null) continue;
             object components = profile.GetType().GetProperty("components")?.GetValue(profile);
             if (!(components is System.Collections.IEnumerable list)) continue;
