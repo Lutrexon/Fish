@@ -37,7 +37,7 @@ public sealed class ДанныеКарточкиУлова : MonoBehaviour
         if (вес != null)
             вес.text = fish
                 ? string.Format("{0:F2} {1}", itemWeight,
-                    ИнвентарьУлова.ВесЛокализация.GetLocalized(item.Вес,
+                    ВесЛокализация.GetLocalized(item.Вес,
                         ЯзыкСистемы.инстанс != null ? ЯзыкСистемы.инстанс.текущийЯзык : ЯзыкСистемы.Язык.Русский))
                 : " ";
 
@@ -70,21 +70,31 @@ public sealed class ДанныеКарточкиУлова : MonoBehaviour
         }
     }
 
-    public void ЗаполнитьСсылки(Image icon, TMP_Text title, TMP_Text description,
-        TMP_Text rarity, TMP_Text type, TMP_Text price, TMP_Text weight,
-        GameObject weightObject, ХранениеТекстаЦвет titleColor,
-        ХранениеТекстаЦвет descriptionColor, ХранениеТекстаЦвет weightColor)
+    private static class ВесЛокализация
     {
-        иконка = icon;
-        название = title;
-        описание = description;
-        редкость = rarity;
-        вид = type;
-        стоимость = price;
-        вес = weight;
-        весОбъект = weightObject;
-        цвет = titleColor;
-        цветОписания = descriptionColor;
-        цветВеса = weightColor;
+        public static string GetLocalized(Вес вес, ЯзыкСистемы.Язык язык)
+        {
+            switch (язык)
+            {
+                case ЯзыкСистемы.Язык.Русский:
+                    switch (вес)
+                    {
+                        case Вес.Гр: return "Гр";
+                        case Вес.Кг: return "Кг";
+                        case Вес.Цн: return "Цн";
+                        case Вес.Тн: return "т";
+                    }
+                    break;
+                case ЯзыкСистемы.Язык.English:
+                    switch (вес)
+                    {
+                        case Вес.Гр: return "g";
+                        case Вес.Кг: return "kg";
+                        case Вес.Цн: return "cwt";
+                        case Вес.Тн: return "t";
+                    }
+                    break;
+            }
+            return вес.ToString();
+        }
     }
-}

@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
 
 
 public class ИнвентарьУлова : MonoBehaviour
@@ -10,16 +8,9 @@ public class ИнвентарьУлова : MonoBehaviour
     [Header("Ссылки на управление")]
     [SerializeField] private МенюИгры менюИгры;
 
-    [Header("UI")]
+    [Header("Окно улова")]
     public GameObject панельУлова;
     public Animator панельAnimator;
-    public Image иконкаUI;
-    public TMP_Text названиеUI;
-    public TMP_Text описаниеUI;
-    public TMP_Text редкость;
-    public TMP_Text вид;
-    public TMP_Text стоимость;
-    public TMP_Text вес;
 
     [Header("Список предметов")]
     public List<Предмет> пойманныеПредметы = new List<Предмет>();
@@ -28,9 +19,6 @@ public class ИнвентарьУлова : MonoBehaviour
     public УправлениеПоплавком управление;
     public СтопДляИнвентаря стоп;
     public ВизуалДляПролистывания визуал;
-    public ХранениеТекстаЦвет цвет;
-    public ХранениеТекстаЦвет описание;
-    public ХранениеТекстаЦвет весомость;
     public Удочка удочка;
 
     [Header("Полученные данные по поимке")]
@@ -49,44 +37,19 @@ public class ИнвентарьУлова : MonoBehaviour
     private void СоздатьПодсистемы()
     {
         if (данныеКарточки == null)
-        {
             данныеКарточки = GetComponent<ДанныеКарточкиУлова>();
-            if (данныеКарточки == null)
-            {
-                данныеКарточки = gameObject.AddComponent<ДанныеКарточкиУлова>();
-                данныеКарточки.ЗаполнитьСсылки(иконкаUI, названиеUI, описаниеUI,
-                    редкость, вид, стоимость, вес, весобъект, цвет, описание, весомость);
-            }
-        }
 
         if (графикУлова == null)
-        {
             графикУлова = GetComponent<ГрафикУлова>();
-            if (графикУлова == null)
-            {
-                графикУлова = gameObject.AddComponent<ГрафикУлова>();
-                графикУлова.графикParent = графикParent;
-                графикУлова.префабТочки = префабТочки;
-                графикУлова.количествоТочек = количествоТочек;
-                графикУлова.красный = красный;
-                графикУлова.золотой = золотой;
-                графикУлова.зелёный = зелёный;
-                графикУлова.названиеUI = названиеUI;
-            }
-        }
+
+        if (данныеКарточки == null || графикУлова == null)
+            Debug.LogError("На объекте РыбалкаОкно должны быть компоненты ДанныеКарточкиУлова и ГрафикУлова.", this);
     }
 
-    [Header("График")]
-    public Transform графикParent; // пустой объект на панели для линий
-    public GameObject префабТочки; // маленькая UI Image или Sprite для точек
-    public int количествоТочек = 20; // сколько точек строим
     [Header("Система рекордов")]
     public ЗаписьРекордов записьРекордов;
 
-    public Color красный;
-    public Color золотой;
-    public Color зелёный;
-    public GameObject весобъект;
+    [Header("Отображение графика")]
     public GameObject график;
     public Transform игрок;
     public bool звук;
@@ -237,36 +200,7 @@ public class ИнвентарьУлова : MonoBehaviour
 
 
 
-    public static class ВесЛокализация
-    {
-        public static string GetLocalized(Вес вес, ЯзыкСистемы.Язык язык)
-        {
-            switch (язык)
-            {
-                case ЯзыкСистемы.Язык.Русский:
-                    switch (вес)
-                    {
-                        case Вес.Гр: return "Гр";
-                        case Вес.Кг: return "Кг";
-                        case Вес.Цн: return "Цн";
-                        case Вес.Тн: return "т";
-                    }
-                    break;
 
-                case ЯзыкСистемы.Язык.English:
-                    switch (вес)
-                    {
-                        case Вес.Гр: return "g";
-                        case Вес.Кг: return "kg";
-                        case Вес.Цн: return "cwt";
-                        case Вес.Тн: return "t";
-                    }
-                    break;
-            }
-
-            return вес.ToString(); // на всякий случай
-        }
-    }
 
     
 
