@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v8";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v9";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -218,13 +218,15 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(serialized, "описаниеПанель", descriptionPanel);
         Назначить(serialized, "описаниеРамка", descriptionFrame);
         Назначить(serialized, "текстОписания", НайтиTMP(descriptionPanel));
-        Назначить(serialized, "размерНазвание", new Vector2(360f, 54f));
-        Назначить(serialized, "минимальнаяШиринаНазвания", 270f);
+        Назначить(serialized, "размерНазвание", new Vector2(254.7096f, 50f));
+        Назначить(serialized, "минимальнаяШиринаНазвания", 254.7096f);
         Назначить(serialized, "максимальнаяШиринаНазвания", 472f);
         Назначить(serialized, "размерОписание", new Vector2(400f, 72f));
         Назначить(serialized, "минимальнаяВысотаОписания", 72f);
         Назначить(serialized, "внутренниеОтступыОписания", 26f);
         Назначить(serialized, "выступРамки", 3f);
+        Назначить(serialized, "минимальнаяШиринаОписания", 400f);
+        Назначить(serialized, "максимальнаяШиринаОписания", 680f);
         serialized.ApplyModifiedPropertiesWithoutUndo();
         ПодготовитьРамку(titleFrame);
         ПодготовитьРамку(descriptionFrame);
