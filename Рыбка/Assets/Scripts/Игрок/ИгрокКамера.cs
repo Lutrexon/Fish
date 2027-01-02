@@ -20,7 +20,7 @@ public class ИгрокКамера : MonoBehaviour
 
     public static void УстановитьЧувствительностьМыши(float множитель)
     {
-        множительЧувствительностиМыши = Mathf.Clamp(mножитель, 0.1f, 3f);
+        множительЧувствительностиМыши = Mathf.Clamp(множитель, 0.1f, 3f);
     }
 
     public static bool ВращениеЗаблокировано =>
