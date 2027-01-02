@@ -109,9 +109,8 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
         НастроитьРазмер(icon as RectTransform, new Vector2(72f, 72f));
-        НастроитьРазмер(iconBackground as RectTransform, new Vector2(72f, 72f));
-        НастроитьРамку(iconFrame as RectTransform, new Vector2(78f, 78f));
-        НастроитьРазмер(iconImage as RectTransform, new Vector2(64f, 64f));
+        НастроитьСлотИконки(icon as RectTransform, iconFrame as RectTransform,
+            iconBackground as RectTransform, iconImage as RectTransform);
         НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 54f));
         НастроитьРамку(weightFrame as RectTransform, new Vector2(152f, 46f));
 
@@ -207,6 +206,45 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         return true;
+    }
+
+    private static void НастроитьСлотИконки(RectTransform slot, RectTransform frame,
+        RectTransform background, RectTransform itemImage)
+    {
+        if (slot == null || frame == null || background == null || itemImage == null)
+            return;
+
+        if (frame.parent != slot) frame.SetParent(slot, false);
+        if (background.parent != frame) background.SetParent(frame, false);
+        if (itemImage.parent != background) itemImage.SetParent(background, false);
+
+        НастроитьРастягиваемыйСлой(frame, 0f);
+        НастроитьРастягиваемыйСлой(background, 3f);
+        НастроитьРастягиваемыйСлой(itemImage, 5f);
+
+        Image frameImage = frame.GetComponent<Image>();
+        if (frameImage != null && frameImage.sprite != null && frameImage.sprite.border.sqrMagnitude > 0f)
+            frameImage.type = Image.Type.Sliced;
+
+        Image icon = itemImage.GetComponent<Image>();
+        if (icon != null)
+        {
+            Undo.RecordObject(icon, "Сохранить пропорции иконки");
+            icon.preserveAspect = true;
+        }
+    }
+
+    private static void НастроитьРастягиваемыйСлой(RectTransform rect, float inset)
+    {
+        Undo.RecordObject(rect, "Растянуть слой карточки улова");
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = new Vector2(inset, inset);
+        rect.offsetMax = new Vector2(-inset, -inset);
+        rect.localScale = Vector3.one;
+        rect.localRotation = Quaternion.identity;
+        rect.anchoredPosition3D = Vector3.zero;
     }
 
     private static void ПодготовитьРамку(Transform frame)
