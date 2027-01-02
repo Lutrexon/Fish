@@ -117,7 +117,10 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (image != null && image.sprite != null)
         {
             if (image.sprite.border.sqrMagnitude > 0f)
+            {
                 image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = 1f;
+            }
             else
                 Debug.LogWarning($"У рамки {рамка.name} спрайт не содержит 9-slice Borders. Проверьте Sprite Editor.", рамка);
         }
