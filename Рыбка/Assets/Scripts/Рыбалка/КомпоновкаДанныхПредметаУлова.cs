@@ -128,8 +128,18 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (панель.parent != окно)
             панель.SetParent(окно, false);
 
-        // Центровые anchors дают симметричное изменение ширины через Rect Tool.
-        // Рамка повторяет полный размер корня, панель — размер с внутренним отступом.
+        // Панель и рамка — декоративные слои одного окна. Родительский
+        // HorizontalLayoutGroup не должен раскладывать их как обычных детей.
+        ИсключитьИзАвторазметки(панель);
+        ИсключитьИзАвторазметки(рамка);
+
+        // Масштаб рамки определяет её фактический размер. Панели задаём тот же
+        // масштаб, чтобы края совпадали и при scale рамки, отличном от единицы.
+        панель.localScale = рамка.localScale;
+        панель.localRotation = рамка.localRotation;
+
+        // Центрируем оба слоя в одной системе координат; панель немного меньше,
+        // чтобы золотой контур оставался видимым со всех сторон.
         НастроитьЦентрированныйСлой(рамка, окно.rect.size);
         НастроитьЦентрированныйСлой(панель,
             new Vector2(Mathf.Max(0f, окно.rect.width - выступРамки * 2f),
@@ -152,12 +162,19 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         }
     }
 
+    private static void ИсключитьИзАвторазметки(RectTransform слой)
+    {
+        LayoutElement element = слой.GetComponent<LayoutElement>();
+        if (element == null)
+            element = слой.gameObject.AddComponent<LayoutElement>();
+        element.ignoreLayout = true;
+    }
+
     private static void НастроитьЦентрированныйСлой(RectTransform слой, Vector2 size)
     {
         слой.anchorMin = слой.anchorMax = new Vector2(0.5f, 0.5f);
         слой.pivot = new Vector2(0.5f, 0.5f);
         слой.anchoredPosition3D = Vector3.zero;
         слой.sizeDelta = size;
-        // Намеренно не трогаем localScale и localRotation: ориентация панели сохраняется.
     }
 }
