@@ -184,7 +184,12 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         serialized.ApplyModifiedPropertiesWithoutUndo();
         ПодготовитьРамку(titleFrame);
         ПодготовитьРамку(descriptionFrame);
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(title as RectTransform);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(description as RectTransform);
+        Canvas.ForceUpdateCanvases();
         sizeComponent.ПрименитьРазмерыОкон();
+        Canvas.ForceUpdateCanvases();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
