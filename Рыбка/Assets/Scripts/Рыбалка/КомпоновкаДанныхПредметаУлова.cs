@@ -16,8 +16,8 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private RectTransform названиеПанель;
     [SerializeField] private RectTransform названиеРамка;
     [SerializeField] private TMP_Text текстНазвания;
-    [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 54f);
-    [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 270f;
+    [SerializeField] private Vector2 размерНазвание = new Vector2(254.7096f, 50f);
+    [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 254.7096f;
     [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
     [SerializeField, Min(0f)] private float горизонтальныеОтступыНазвания = 38f;
 
@@ -29,6 +29,9 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private Vector2 размерОписание = new Vector2(400f, 72f);
     [SerializeField, Min(1f)] private float минимальнаяВысотаОписания = 72f;
     [SerializeField, Min(0f)] private float внутренниеОтступыОписания = 26f;
+    [SerializeField, Min(1f)] private float минимальнаяШиринаОписания = 400f;
+    [SerializeField, Min(1f)] private float максимальнаяШиринаОписания = 680f;
+    [SerializeField, Min(0f)] private float безопасныйОтступДоКраёв = 48f;
 
     [Header("Толщина рамки")]
     [SerializeField, Range(2f, 4f)] private float выступРамки = 3f;
@@ -58,6 +61,11 @@ public sealed class КомпоновкаДанныхПредметаУлова :
 
         НастроитьСлои(название, названиеРамка, названиеПанель);
         НастроитьСлои(описание, описаниеРамка, описаниеПанель);
+
+        // Пересчитать позиции после изменения размеров окон.
+        НастройкаОтступовДанныхПредметаУлова spacing = GetComponent<НастройкаОтступовДанныхПредметаУлова>();
+        if (spacing != null)
+            spacing.ПрименитьОтступы();
     }
 
     private void ОбновитьРазмерНазвания()
@@ -82,20 +90,39 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (описание == null)
             return;
 
-        float width = размерОписание.x;
+        float availableWidth = ПолучитьДоступнуюШиринуОписания();
+        float width = Mathf.Clamp(размерОписание.x, минимальнаяШиринаОписания,
+            Mathf.Min(максимальнаяШиринаОписания, availableWidth));
         float height = Mathf.Max(размерОписание.y, минимальнаяВысотаОписания);
 
         if (текстОписания != null && !string.IsNullOrEmpty(текстОписания.text))
         {
-            float availableWidth = Mathf.Max(1f, width - выступРамки * 2f - 24f);
+            float naturalWidth = текстОписания.GetPreferredValues(текстОписания.text, 0f, 0f).x
+                + внутренниеОтступыОписания + выступРамки * 2f;
+            width = Mathf.Clamp(naturalWidth, минимальнаяШиринаОписания,
+                Mathf.Min(максимальнаяШиринаОписания, availableWidth));
+
+            float textWidth = Mathf.Max(1f, width - внутренниеОтступыОписания - выступРамки * 2f);
             float preferredHeight = текстОписания.GetPreferredValues(
-                текстОписания.text, availableWidth, 0f).y;
+                текстОписания.text, textWidth, 0f).y;
             height = Mathf.Max(минимальнаяВысотаОписания,
-                preferredHeight + внутренниеОтступыОписания);
+                preferredHeight + внутренниеОтступыОписания + выступРамки * 2f);
         }
 
         описание.sizeDelta = new Vector2(width, height);
         последнийТекстОписания = текстОписания != null ? текстОписания.text : null;
+    }
+
+    private float ПолучитьДоступнуюШиринуОписания()
+    {
+        Canvas canvas = описание != null ? описание.GetComponentInParent<Canvas>() : null;
+        RectTransform canvasRect = canvas != null ? canvas.transform as RectTransform : null;
+        if (canvasRect == null)
+            return максимальнаяШиринаОписания;
+
+        float scale = Mathf.Max(0.0001f, canvasRect.lossyScale.x);
+        return Mathf.Max(минимальнаяШиринаОписания,
+            canvasRect.rect.width - безопасныйОтступДоКраёв * 2f / scale);
     }
 
     private void НастроитьСлои(RectTransform окно, RectTransform рамка, RectTransform панель)
