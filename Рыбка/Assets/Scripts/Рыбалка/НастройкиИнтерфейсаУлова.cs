@@ -41,6 +41,12 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     [SerializeField, Min(0f)] private float отступДоРТС = 184f;
     [SerializeField, Min(0f)] private float отступДоВеса = 248f;
 
+    [Header("Положение описания для предметов без веса")]
+    [SerializeField, Min(0f)] private float отступМеждуРТСИОписанием = 10f;
+
+    private Vector3 исходнаяПозицияОписания;
+    private bool исходнаяПозицияОписанияСохранена;
+
     private void OnEnable() => ПрименитьНастройки();
 
     private void OnValidate()
@@ -52,9 +58,55 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     [ContextMenu("Применить настройки интерфейса улова")]
     public void ПрименитьНастройки()
     {
+        СохранитьИсходнуюПозициюОписания();
         ОбеспечитьРазмерыПоУмолчанию();
         ПрименитьРазмерыРамок();
         ПрименитьОтступы();
+    }
+
+    /// <summary>
+    /// Для предметов без веса поднимает контейнер описания почти вплотную к RTS.
+    /// Для рыбы возвращает описание в исходное положение карточки.
+    /// </summary>
+    public void ПрименитьПоложениеОписания(bool этоРыба)
+    {
+        if (описание == null || панельХарактеристик == null)
+            return;
+
+        СохранитьИсходнуюПозициюОписания();
+
+        if (этоРыба)
+        {
+            описание.localPosition = исходнаяПозицияОписания;
+            return;
+        }
+
+        Vector3[] descriptionCorners = new Vector3[4];
+        Vector3[] rtsCorners = new Vector3[4];
+        описание.GetWorldCorners(descriptionCorners);
+        панельХарактеристик.GetWorldCorners(rtsCorners);
+
+        float descriptionTop = Mathf.Max(
+            Mathf.Max(descriptionCorners[0].y, descriptionCorners[1].y),
+            Mathf.Max(descriptionCorners[2].y, descriptionCorners[3].y));
+        float rtsBottom = Mathf.Min(
+            Mathf.Min(rtsCorners[0].y, rtsCorners[1].y),
+            Mathf.Min(rtsCorners[2].y, rtsCorners[3].y));
+
+        float worldGap = Mathf.Max(0f, отступМеждуРТСИОписанием) *
+            Mathf.Max(0.0001f, описание.lossyScale.y);
+        Vector3 position = описание.position;
+        position.y += rtsBottom - worldGap - descriptionTop;
+        описание.position = position;
+    }
+
+    private void СохранитьИсходнуюПозициюОписания()
+    {
+        if (исходнаяПозицияОписанияСохранена || описание == null)
+            return;
+
+        исходнаяПозицияОписания = описание.localPosition;
+        исходнаяПозицияОписанияСохранена = true;
     }
 
     private void ОбеспечитьРазмерыПоУмолчанию()
