@@ -116,7 +116,8 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
         НастроитьRect(iconContainer as RectTransform, Vector2.zero, new Vector2(150f, 150f));
         НастроитьRect(iconBackground as RectTransform, Vector2.zero, new Vector2(140f, 140f));
-        НастроитьRect(iconFrame as RectTransform, Vector2.zero, new Vector2(148f, 148f));
+        НастроитьRect(iconFrame as RectTransform, Vector2.zero, new Vector2(148f / 0.59f, 148f / 0.59f));
+        if (iconFrame != null) iconFrame.localScale = Vector3.one * 0.59f;
         НастроитьRect(icon as RectTransform, Vector2.zero, new Vector2(112f, 112f));
         if (iconBackground != null) iconBackground.SetAsFirstSibling();
         if (iconFrame != null) iconFrame.SetAsLastSibling();
@@ -261,7 +262,7 @@ public static class ПрименитьКомпоновкуОкнаУлова
         frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
         frame.pivot = panel.pivot;
         frame.anchoredPosition = panel.anchoredPosition;
-        frame.sizeDelta = panel.sizeDelta;
+        frame.sizeDelta = panel.sizeDelta / 0.59f;
         frame.localScale = Vector3.one * 0.59f;
         frame.localRotation = Quaternion.identity;
     }
