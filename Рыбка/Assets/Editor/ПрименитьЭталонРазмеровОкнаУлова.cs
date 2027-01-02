@@ -97,17 +97,18 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             return false;
 
         Undo.RecordObject(main, "Компоновка центральной колонки улова");
-        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 260f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
-        НастроитьПозицию(title as RectTransform, new Vector2(0f, -28f));
-        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -103f));
-        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -175f));
-        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -235f));
+        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 256f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
+        НастроитьПозицию(title as RectTransform, new Vector2(0f, -25f));
+        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -100f));
+        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -172f));
+        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -232f));
         if (descriptionContainer != null)
-            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 78f));
+            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 82f));
 
         // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
         НастроитьРазмер(icon as RectTransform, new Vector2(72f, 72f));
         НастроитьРазмер(iconBackground as RectTransform, new Vector2(72f, 72f));
+        НастроитьРамку(iconFrame as RectTransform, new Vector2(78f, 78f));
         НастроитьРазмер(iconImage as RectTransform, new Vector2(64f, 64f));
         НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 56f));
         НастроитьРамку(weightFrame as RectTransform, new Vector2(148f, 48f));
