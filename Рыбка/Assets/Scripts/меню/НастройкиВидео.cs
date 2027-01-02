@@ -173,6 +173,7 @@ public class НастройкиВидео : MonoBehaviour
             Image image = объект.GetComponent<Image>();
             image.color = new Color(0.12f, 0.25f, 0.29f, 0.95f);
             Button button = объект.GetComponent<Button>();
+            button.targetGraphic = image;
             int индекс = i;
             button.onClick.AddListener(() => ПоказатьВкладку(индекс));
 
@@ -185,6 +186,7 @@ public class НастройкиВидео : MonoBehaviour
             текстRect.offsetMax = new Vector2(-4, -2);
             TMP_Text текст = текстОбъект.GetComponent<TMP_Text>();
             текст.alignment = TextAlignmentOptions.Center;
+            текст.raycastTarget = false;
             текст.fontSize = 14;
             текст.color = Color.white;
             if (шаблонDropdown.captionText != null)
