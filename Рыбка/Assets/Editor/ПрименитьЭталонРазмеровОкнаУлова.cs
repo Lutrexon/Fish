@@ -146,6 +146,13 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         // Внутренние отступы title/description. Размеры самих окон меняет только компонент на Данные предмета.
         НастроитьОтступы(titlePanel, new RectOffset(16, 16, 6, 6));
+        LayoutElement titleSize = titlePanel.GetComponent<LayoutElement>();
+        if (titleSize == null)
+            titleSize = Undo.AddComponent<LayoutElement>(titlePanel.gameObject);
+        Undo.RecordObject(titleSize, "Зафиксировать минимальную высоту заголовка");
+        titleSize.minHeight = 52f;
+        titleSize.preferredHeight = 52f;
+        titleSize.flexibleHeight = 0f;
         НастроитьОтступы(descriptionPanel, new RectOffset(13, 13, 10, 10));
         LayoutElement descriptionSize = descriptionPanel.GetComponent<LayoutElement>();
         if (descriptionSize == null)
