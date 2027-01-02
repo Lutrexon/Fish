@@ -144,6 +144,13 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         // Внутренние отступы title/description. Размеры самих окон меняет только компонент на Данные предмета.
         НастроитьОтступы(titlePanel, new RectOffset(16, 16, 6, 6));
         НастроитьОтступы(descriptionPanel, new RectOffset(13, 13, 10, 10));
+        LayoutElement descriptionSize = descriptionPanel.GetComponent<LayoutElement>();
+        if (descriptionSize == null)
+            descriptionSize = Undo.AddComponent<LayoutElement>(descriptionPanel.gameObject);
+        Undo.RecordObject(descriptionSize, "Задать минимальную высоту описания");
+        descriptionSize.minHeight = 70f;
+        descriptionSize.preferredHeight = -1f;
+        descriptionSize.flexibleHeight = 0f;
 
         НастроитьTMP(НайтиTMP(titlePanel), 26f, true, false, TextAlignmentOptions.Center, new Vector4(16f, 6f, 16f, 6f));
         НастроитьTMP(НайтиTMP(rts, "Редкость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
@@ -242,7 +249,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         text.fontSize = size;
         text.enableAutoSizing = false;
         text.fontWeight = bold ? FontWeight.Bold : FontWeight.Regular;
-        text.textWrappingMode = wrapping ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        text.enableWordWrapping = wrapping;
         text.alignment = alignment;
         text.overflowMode = TextOverflowModes.Overflow;
         text.margin = margin;
