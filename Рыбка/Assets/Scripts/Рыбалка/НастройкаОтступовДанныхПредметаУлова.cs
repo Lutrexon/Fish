@@ -63,14 +63,17 @@ public sealed class НастройкаОтступовДанныхПредмет
         RectTransform[] all = transform.root.GetComponentsInChildren<RectTransform>(true);
         foreach (RectTransform rect in all)
         {
-            if (rect.name == "Ваш улов")
+            // В сцене заголовок называется «Ваш улов надпись ...», а TMP-текст
+            // локализуется и содержит двоеточие («Ваш улов:»).
+            if (rect.name.StartsWith("Ваш улов надпись", System.StringComparison.OrdinalIgnoreCase))
             {
                 вашУлов = rect;
                 return;
             }
 
             TMP_Text text = rect.GetComponent<TMP_Text>();
-            if (text != null && text.text == "Ваш улов")
+            if (text != null && !string.IsNullOrWhiteSpace(text.text) &&
+                text.text.Trim().StartsWith("Ваш улов", System.StringComparison.OrdinalIgnoreCase))
             {
                 вашУлов = rect;
                 return;
