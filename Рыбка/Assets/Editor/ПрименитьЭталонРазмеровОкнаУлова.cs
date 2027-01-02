@@ -142,7 +142,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         // Вес: компактная плашка, а не растянутая полоса.
         НастроитьРазмер(weight as RectTransform, new Vector2(148f, 48f));
         НастроитьРазмер(weightPanel as RectTransform, new Vector2(142f, 42f));
-        НастроитьРазмер(weightText as RectTransform, new Vector2(132f, 36f));
+        НастроитьРазмер(weightText as RectTransform, new Vector2(126f, 30f));
 
         // Внутренние отступы title/description. Размеры самих окон меняет только компонент на Данные предмета.
         НастроитьОтступы(titlePanel, new RectOffset(16, 16, 6, 6));
@@ -159,7 +159,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьTMP(НайтиTMP(rts, "Редкость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Стоимость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Тип"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(weight), 22f, false, false, TextAlignmentOptions.Center, new Vector4(8f, 6f, 8f, 6f));
+        НастроитьTMP(НайтиTMP(weight), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(descriptionPanel), 19f, false, true, TextAlignmentOptions.Center, Vector4.zero);
 
         Image iconComponent = iconImage != null ? iconImage.GetComponent<Image>() : null;
