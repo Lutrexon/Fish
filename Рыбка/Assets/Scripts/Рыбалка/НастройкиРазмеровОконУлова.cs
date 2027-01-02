@@ -204,7 +204,9 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
             текстОписания.enableWordWrapping = true;
             текстОписания.overflowMode = TextOverflowModes.Ellipsis;
             float textPadding = Mathf.Max(0f, внутреннийОтступТекстаОписания);
-            текстОписания.margin = new Vector4(textPadding, textPadding, textPadding, textPadding);
+            Vector4 textMargin = new Vector4(textPadding, textPadding, textPadding, textPadding);
+            // Измеряем чистый текст без TMP margin, чтобы не учитывать отступ дважды.
+            текстОписания.margin = Vector4.zero;
             if (!string.IsNullOrEmpty(текстОписания.text))
             {
                 float totalHorizontalPadding = внутренниеОтступыОписания + textPadding * 2f;
@@ -215,6 +217,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
                 height = текстОписания.GetPreferredValues(текстОписания.text, contentWidth, 0f).y
                     + totalVerticalPadding;
             }
+            текстОписания.margin = textMargin;
         }
 
         float maxHeight = Mathf.Max(1f, Mathf.Min(максимальнаяВысотаОписания,
