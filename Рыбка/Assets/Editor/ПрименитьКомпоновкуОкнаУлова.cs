@@ -63,7 +63,7 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
         Transform title = НайтиДочерний(fishing, "Название улова");
         Transform titlePanel = НайтиДочерний(title, "Panel");
-        Transform titleFrame = НайтиДочерний(fishing, "Рамка (Название улова)");
+        Transform titleFrame = НайтиДочернийПоНачалу(fishing, "Рамка (Название");
 
         Transform iconBackground = НайтиДочернийПоНачалу(fishing, "Фон иконки");
         Transform iconFrame = НайтиДочернийПоНачалу(fishing, "Рамка (Фон иконки");
