@@ -178,6 +178,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(serialized, "название", title);
         Назначить(serialized, "названиеПанель", titlePanel);
         Назначить(serialized, "названиеРамка", titleFrame);
+        Назначить(serialized, "текстНазвания", НайтиTMP(titlePanel));
         Назначить(serialized, "описание", description);
         Назначить(serialized, "описаниеПанель", descriptionPanel);
         Назначить(serialized, "описаниеРамка", descriptionFrame);
