@@ -40,6 +40,8 @@ public sealed class ГрафикУлова : MonoBehaviour
     [SerializeField] private bool предпросмотрНастроекВPlayMode;
     [SerializeField, Range(0.05f, 0.98f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
     [SerializeField, Range(0.05f, 0.98f)] private float высотаЗелёнойЛинииПредпросмотра = 0.78f;
+    [SerializeField, Min(0.1f)] private float толщинаКраснойЛинии = 5f;
+    [SerializeField, Min(0.1f)] private float толщинаЗелёнойЛинии = 6f;
 
     // Последние реальные данные и снимок настроек для живого предпросмотра.
     [System.NonSerialized] private Предмет последнийПредмет;
@@ -98,6 +100,8 @@ public sealed class ГрафикУлова : MonoBehaviour
             hash = hash * 31 + толщинаГоризонтальнойОси.GetHashCode();
             hash = hash * 31 + высотаКраснойЛинииПредпросмотра.GetHashCode();
             hash = hash * 31 + высотаЗелёнойЛинииПредпросмотра.GetHashCode();
+            hash = hash * 31 + толщинаКраснойЛинии.GetHashCode();
+            hash = hash * 31 + толщинаЗелёнойЛинии.GetHashCode();
             hash = hash * 31 + (текстМаксимумаСлева ?? "").GetHashCode();
             hash = hash * 31 + (текстМинимумаСлева ?? "").GetHashCode();
             hash = hash * 31 + (текстМаксимумаСправа ?? "").GetHashCode();
@@ -122,12 +126,12 @@ public sealed class ГрафикУлова : MonoBehaviour
         Color верхняяГраница = Color.Lerp(красный, new Color(1f, 0.16f, 0.08f, 1f), 0.4f);
         верхняяГраница.a = 1f;
         float краснаяВысота = Mathf.Clamp01(высотаКраснойЛинииПредпросмотра) * 400f;
-        НарисоватьЛоманую(краснаяВысота, верхняяГраница, 5f, false);
+        НарисоватьЛоманую(краснаяВысота, верхняяГраница, толщинаКраснойЛинии, false);
 
         float зелёнаяВысота = Mathf.Clamp01(высотаЗелёнойЛинииПредпросмотра) * 400f;
         Color цветЛинии = Color.Lerp(зелёный, new Color(0.58f, 1f, 0.12f, 1f), 0.4f);
         цветЛинии.a = 1f;
-        НарисоватьЛоманую(зелёнаяВысота, цветЛинии, 6f, true);
+        НарисоватьЛоманую(зелёнаяВысота, цветЛинии, толщинаЗелёнойЛинии, true);
 
         последнийХэшНастроек = хэш;
         предпросмотрНарисован = true;
@@ -166,7 +170,7 @@ private void НарисоватьЛиниюМаксСтоимость()
     {
         Color верхняяГраница = Color.Lerp(красный, new Color(1f, 0.16f, 0.08f, 1f), 0.4f);
         верхняяГраница.a = 1f;
-        НарисоватьЛоманую(400f, верхняяГраница, 5f, false);
+        НарисоватьЛоманую(400f, верхняяГраница, толщинаКраснойЛинии, false);
     }
 
 private void НарисоватьЛиниюЦенаПредмета(float цена, Предмет item)
@@ -175,7 +179,7 @@ private void НарисоватьЛиниюЦенаПредмета(float цен
         float высота = Mathf.Lerp(2f, 400f, tЦена);
         Color цветЛинии = Color.Lerp(зелёный, new Color(0.58f, 1f, 0.12f, 1f), 0.4f);
         цветЛинии.a = 1f;
-        НарисоватьЛоманую(высота, цветЛинии, 6f, true);
+        НарисоватьЛоманую(высота, цветЛинии, толщинаЗелёнойЛинии, true);
     }
 
 private void СоздатьТочку(float x, float y, Color color)
