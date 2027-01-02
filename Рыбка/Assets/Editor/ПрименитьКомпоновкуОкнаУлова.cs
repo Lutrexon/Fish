@@ -60,18 +60,18 @@ public static class ПрименитьКомпоновкуОкнаУлова
             return false;
 
         GameObject[] roots = scene.GetRootGameObjects();
-        НастройкиИнтерфейсаУлова settings = null;
+        НастройкиРазмеровОконУлова settings = null;
 
         foreach (GameObject root in roots)
         {
-            settings = root.GetComponentInChildren<НастройкиИнтерфейсаУлова>(true);
+            settings = root.GetComponentInChildren<НастройкиРазмеровОконУлова>(true);
             if (settings != null)
                 break;
         }
 
         if (settings == null)
         {
-            Debug.LogWarning("Не найден компонент НастройкиИнтерфейсаУлова на объекте «Данные предмета».");
+            Debug.LogWarning("Не найден компонент НастройкиРазмеровОконУлова на объекте «Данные предмета».");
             return false;
         }
 

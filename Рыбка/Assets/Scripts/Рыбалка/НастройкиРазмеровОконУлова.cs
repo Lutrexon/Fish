@@ -1,0 +1,300 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Отдельная настройка размеров окон названия и описания карточки улова.
+/// Содержит адаптивное изменение размеров и тестовый предпросмотр описания в Play Mode.
+/// </summary>
+[ExecuteAlways]
+[DisallowMultipleComponent]
+public sealed class НастройкиРазмеровОконУлова : MonoBehaviour
+{
+    [Header("Ссылки на окна")]
+    [SerializeField, HideInInspector] private RectTransform основнойКонтейнер;
+    [SerializeField, HideInInspector] private RectTransform название;
+    [SerializeField, HideInInspector] private RectTransform панельНазвания;
+    [SerializeField, HideInInspector] private TMP_Text текстНазвания;
+    [SerializeField, HideInInspector] private RectTransform контейнерОписания;
+    [SerializeField, HideInInspector] private RectTransform описание;
+    [SerializeField, HideInInspector] private RectTransform панельОписания;
+    [SerializeField, HideInInspector] private RectTransform рамкаОписания;
+    [SerializeField, HideInInspector] private TMP_Text текстОписания;
+
+    [Header("Размер названия предмета")]
+    [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 254.7f;
+    [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
+    [SerializeField, Min(1f)] private float минимальнаяВысотаНазвания = 50f;
+    [SerializeField, Min(1f)] private float максимальнаяВысотаНазвания = 96f;
+    [SerializeField, Min(0f)] private float внутренниеОтступыНазвания = 24f;
+
+    [Header("Размер описания")]
+    [SerializeField, Min(1f)] private float минимальнаяШиринаОписания = 400f;
+    [SerializeField, Min(1f)] private float максимальнаяШиринаОписания = 680f;
+    [SerializeField, Min(1f)] private float минимальнаяВысотаОписания = 72f;
+    [SerializeField, Min(1f)] private float максимальнаяВысотаОписания = 150f;
+    [SerializeField, Min(0f)] private float внутренниеОтступыОписания = 26f;
+    [SerializeField, Min(0f)] private float отступДоКнопкиОК = 18f;
+    [SerializeField, Min(0f)] private float безопасныйОтступДоКраёв = 48f;
+
+    [Header("Предпросмотр длинного описания в Play Mode")]
+    [SerializeField] private bool включитьПредпросмотр;
+    [SerializeField, TextArea(4, 12)] private string тестовоеОписание =
+        "Это тестовое описание предмета. Оно специально сделано длинным, чтобы проверить, как карточка увеличивает ширину, переносит строки и растёт по высоте.\n\nИзменяйте текст и пределы размера прямо в Inspector во время Play Mode. Рамка должна оставаться вокруг панели, не выступать за её края и не приближаться к кнопке ОК.";
+
+    private string последнийТекстНазвания;
+    private string последнийТекстОписания;
+    private string исходноеОписаниеПредпросмотра;
+    private bool предпросмотрПрименён;
+
+    private void OnEnable()
+    {
+        НайтиСсылки();
+        ПрименитьНастройки();
+    }
+
+    private void OnDisable()
+    {
+        ВосстановитьОписаниеПослеПредпросмотра();
+    }
+
+    private void OnValidate()
+    {
+        if (!isActiveAndEnabled) return;
+        НайтиСсылки();
+        ОбновитьПредпросмотр();
+        ПрименитьНастройки();
+    }
+
+    private void LateUpdate()
+    {
+        ОбновитьПредпросмотр();
+        bool titleChanged = текстНазвания != null && текстНазвания.text != последнийТекстНазвания;
+        bool descriptionChanged = текстОписания != null && текстОписания.text != последнийТекстОписания;
+        if (titleChanged || descriptionChanged)
+            ПрименитьНастройки();
+    }
+
+    [ContextMenu("Применить настройки размеров окон")]
+    public void ПрименитьНастройки()
+    {
+        НайтиСсылки();
+        ОбновитьРазмерНазвания();
+        ОбновитьРазмерОписания();
+        последнийТекстНазвания = текстНазвания != null ? текстНазвания.text : null;
+        последнийТекстОписания = текстОписания != null ? текстОписания.text : null;
+    }
+
+    private void НайтиСсылки()
+    {
+        if (основнойКонтейнер == null) основнойКонтейнер = Найти("Основная группа");
+        if (название == null) название = Найти("Название улова");
+        if (контейнерОписания == null) контейнерОписания = Найти("Контейнер описания");
+        if (описание == null) описание = Найти("Описание улова");
+        if (панельНазвания == null) панельНазвания = НайтиДочернийЭлемент(название, "Panel");
+        if (панельОписания == null) панельОписания = НайтиДочернийЭлемент(описание, "Panel");
+        if (рамкаОписания == null) рамкаОписания = НайтиДочернююРамку(описание);
+        if (текстНазвания == null && панельНазвания != null)
+            текстНазвания = панельНазвания.GetComponentInChildren<TMP_Text>(true);
+        if (текстОписания == null && панельОписания != null)
+            текстОписания = панельОписания.GetComponentInChildren<TMP_Text>(true);
+    }
+
+    private RectTransform Найти(string exactName)
+    {
+        RectTransform[] all = transform.root.GetComponentsInChildren<RectTransform>(true);
+        foreach (RectTransform rect in all)
+            if (rect.name == exactName) return rect;
+        return null;
+    }
+
+    private static RectTransform НайтиДочернийЭлемент(RectTransform root, string exactName)
+    {
+        if (root == null) return null;
+        RectTransform[] all = root.GetComponentsInChildren<RectTransform>(true);
+        foreach (RectTransform rect in all)
+            if (rect != root && rect.name == exactName) return rect;
+        return null;
+    }
+
+    private static RectTransform НайтиДочернююРамку(RectTransform root)
+    {
+        if (root == null) return null;
+        RectTransform[] all = root.GetComponentsInChildren<RectTransform>(true);
+        foreach (RectTransform rect in all)
+            if (rect != root && rect.name.ToLowerInvariant().Contains("рамка"))
+                return rect;
+        return null;
+    }
+
+    private void ОбновитьРазмерНазвания()
+    {
+        if (название == null) return;
+        float maxWidth = Mathf.Max(1f, максимальнаяШиринаНазвания);
+        float minWidth = Mathf.Min(минимальнаяШиринаНазвания, maxWidth);
+        float width = minWidth;
+        float height = минимальнаяВысотаНазвания;
+
+        if (текстНазвания != null && !string.IsNullOrEmpty(текстНазвания.text))
+        {
+            Vector2 natural = текстНазвания.GetPreferredValues(текстНазвания.text, 0f, 0f);
+            width = Mathf.Clamp(natural.x + внутренниеОтступыНазвания, minWidth, maxWidth);
+            float contentWidth = Mathf.Max(1f, width - внутренниеОтступыНазвания);
+            height = текстНазвания.GetPreferredValues(текстНазвания.text, contentWidth, 0f).y
+                + внутренниеОтступыНазвания;
+        }
+
+        float maxHeight = Mathf.Max(1f, максимальнаяВысотаНазвания);
+        float minHeight = Mathf.Min(минимальнаяВысотаНазвания, maxHeight);
+        height = Mathf.Clamp(height, minHeight, maxHeight);
+        Vector2 size = new Vector2(width, height);
+        название.sizeDelta = size;
+        if (панельНазвания != null)
+            ПодогнатьСлой(панельНазвания, new Vector2(
+                Mathf.Max(1f, width - внутренниеОтступыНазвания),
+                Mathf.Max(1f, height - внутренниеОтступыНазвания)), false);
+    }
+
+    private void ОбновитьРазмерОписания()
+    {
+        if (описание == null) return;
+        float availableWidth = ПолучитьДоступнуюШиринуОписания();
+        float maxWidth = Mathf.Max(1f, Mathf.Min(максимальнаяШиринаОписания, availableWidth));
+        float minWidth = Mathf.Min(минимальнаяШиринаОписания, maxWidth);
+        float width = minWidth;
+        float height = минимальнаяВысотаОписания;
+
+        if (текстОписания != null)
+        {
+            текстОписания.enableWordWrapping = true;
+            текстОписания.overflowMode = TextOverflowModes.Ellipsis;
+            if (!string.IsNullOrEmpty(текстОписания.text))
+            {
+                Vector2 natural = текстОписания.GetPreferredValues(текстОписания.text, 0f, 0f);
+                width = Mathf.Clamp(natural.x + внутренниеОтступыОписания, minWidth, maxWidth);
+                float contentWidth = Mathf.Max(1f, width - внутренниеОтступыОписания);
+                height = текстОписания.GetPreferredValues(текстОписания.text, contentWidth, 0f).y
+                    + внутренниеОтступыОписания;
+            }
+        }
+
+        float maxHeight = Mathf.Max(1f, Mathf.Min(максимальнаяВысотаОписания,
+            ПолучитьДоступнуюВысотуОписания()));
+        float minHeight = Mathf.Min(минимальнаяВысотаОписания, maxHeight);
+        height = Mathf.Clamp(height, minHeight, maxHeight);
+
+        Vector2 size = new Vector2(width, height);
+        описание.sizeDelta = size;
+        if (контейнерОписания != null) контейнерОписания.sizeDelta = size;
+
+        ИсключитьИзАвторазметки(рамкаОписания);
+        ИсключитьИзАвторазметки(панельОписания);
+        ПодогнатьСлой(рамкаОписания, size, true);
+        ПодогнатьСлой(панельОписания, new Vector2(
+            Mathf.Max(1f, width - внутренниеОтступыОписания),
+            Mathf.Max(1f, height - внутренниеОтступыОписания)), false);
+        if (рамкаОписания != null) рамкаОписания.SetAsLastSibling();
+    }
+
+    private float ПолучитьДоступнуюШиринуОписания()
+    {
+        RectTransform reference = основнойКонтейнер;
+        if (reference == null)
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            reference = canvas != null ? canvas.transform as RectTransform : null;
+        }
+        if (reference == null) return максимальнаяШиринаОписания;
+        float scale = Mathf.Max(0.0001f, reference.lossyScale.x);
+        return Mathf.Max(1f, reference.rect.width - безопасныйОтступДоКраёв * 2f / scale);
+    }
+
+    private float ПолучитьДоступнуюВысотуОписания()
+    {
+        float limit = максимальнаяВысотаОписания;
+        if (описание == null) return limit;
+        RectTransform parent = описание.parent as RectTransform;
+        if (parent == null) return limit;
+
+        float topY = parent.InverseTransformPoint(описание.position).y;
+        float nearestButtonTop = float.NegativeInfinity;
+        Button[] buttons = transform.root.GetComponentsInChildren<Button>(true);
+        foreach (Button button in buttons)
+        {
+            if (button == null) continue;
+            string objectName = button.name.ToLowerInvariant();
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+            string labelText = label != null ? label.text.Trim().ToLowerInvariant() : string.Empty;
+            if (!(objectName.Contains("ок") || objectName.Contains("ok") ||
+                  labelText == "ок" || labelText == "ok"))
+                continue;
+
+            RectTransform buttonRect = button.transform as RectTransform;
+            if (buttonRect == null) continue;
+            Vector3[] corners = new Vector3[4];
+            buttonRect.GetWorldCorners(corners);
+            float buttonTop = parent.InverseTransformPoint(corners[1]).y;
+            if (buttonTop < topY && buttonTop > nearestButtonTop)
+                nearestButtonTop = buttonTop;
+        }
+
+        if (!float.IsNegativeInfinity(nearestButtonTop))
+            limit = Mathf.Min(limit, topY - nearestButtonTop - отступДоКнопкиОК);
+        return Mathf.Max(1f, limit);
+    }
+
+    private static void ИсключитьИзАвторазметки(RectTransform layer)
+    {
+        if (layer == null) return;
+        LayoutElement element = layer.GetComponent<LayoutElement>();
+        if (element == null) element = layer.gameObject.AddComponent<LayoutElement>();
+        element.ignoreLayout = true;
+    }
+
+    private static void ПодогнатьСлой(RectTransform layer, Vector2 visibleSize, bool frame)
+    {
+        if (layer == null) return;
+        layer.anchorMin = layer.anchorMax = new Vector2(0.5f, 0.5f);
+        layer.pivot = new Vector2(0.5f, 0.5f);
+        layer.anchoredPosition3D = Vector3.zero;
+        layer.localRotation = Quaternion.identity;
+        if (frame)
+        {
+            float sx = Mathf.Max(0.0001f, Mathf.Abs(layer.localScale.x));
+            float sy = Mathf.Max(0.0001f, Mathf.Abs(layer.localScale.y));
+            layer.sizeDelta = new Vector2(visibleSize.x / sx, visibleSize.y / sy);
+        }
+        else
+        {
+            layer.localScale = Vector3.one;
+            layer.sizeDelta = visibleSize;
+        }
+    }
+
+    private void ОбновитьПредпросмотр()
+    {
+        if (текстОписания == null) return;
+        if (включитьПредпросмотр && Application.isPlaying)
+        {
+            if (!предпросмотрПрименён)
+            {
+                исходноеОписаниеПредпросмотра = текстОписания.text;
+                предпросмотрПрименён = true;
+            }
+            if (текстОписания.text != тестовоеОписание)
+                текстОписания.text = тестовоеОписание;
+        }
+        else
+        {
+            ВосстановитьОписаниеПослеПредпросмотра();
+        }
+    }
+
+    private void ВосстановитьОписаниеПослеПредпросмотра()
+    {
+        if (!предпросмотрПрименён) return;
+        if (текстОписания != null) текстОписания.text = исходноеОписаниеПредпросмотра;
+        предпросмотрПрименён = false;
+        исходноеОписаниеПредпросмотра = null;
+    }
+}

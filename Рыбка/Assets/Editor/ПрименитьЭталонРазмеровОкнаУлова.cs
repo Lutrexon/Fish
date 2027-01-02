@@ -11,7 +11,7 @@ using TMPro;
 /// Одноразовая настройка размеров центральной карточки и читаемости TMP.
 /// Не меняет цвета, внешний вид графика или глобальные Canvas Scaler.
 /// Размеры окон названия и описания принадлежат компоненту
-/// НастройкиИнтерфейсаУлова на объекте «Данные предмета».
+/// НастройкиРазмеровОконУлова и НастройкиИнтерфейсаУлова на объекте «Данные предмета».
 /// </summary>
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
@@ -205,46 +205,67 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             iconComponent.preserveAspect = true;
         }
 
-        // Все ссылки и параметры карточки теперь принадлежат единому компоненту.
-        НастройкиИнтерфейсаУлова settingsComponent =
+        // Настройки рамок и отступов остаются в отдельном компоненте интерфейса.
+        НастройкиИнтерфейсаУлова interfaceSettings =
             dataRoot.GetComponent<НастройкиИнтерфейсаУлова>();
-        if (settingsComponent == null)
-            settingsComponent = Undo.AddComponent<НастройкиИнтерфейсаУлова>(dataRoot.gameObject);
-
-        if (settingsComponent == null)
+        if (interfaceSettings == null)
+            interfaceSettings = Undo.AddComponent<НастройкиИнтерфейсаУлова>(dataRoot.gameObject);
+        if (interfaceSettings == null)
         {
             Debug.LogError("Не удалось создать НастройкиИнтерфейсаУлова на объекте «Данные предмета».", dataRoot);
             return false;
         }
 
-        SerializedObject settingsSerialized = new SerializedObject(settingsComponent);
-        Назначить(settingsSerialized, "основнойКонтейнер", main as RectTransform);
-        Назначить(settingsSerialized, "контейнерОписания", descriptionContainer as RectTransform);
-        Назначить(settingsSerialized, "название", title as RectTransform);
-        Назначить(settingsSerialized, "иконка", icon as RectTransform);
-        Назначить(settingsSerialized, "панельХарактеристик", rts as RectTransform);
-        Назначить(settingsSerialized, "вес", weight as RectTransform);
-        Назначить(settingsSerialized, "описание", description as RectTransform);
-        Назначить(settingsSerialized, "вашУлов", catchHeading as RectTransform);
-        Назначить(settingsSerialized, "рамкаНазвания", titleFrame as RectTransform);
-        Назначить(settingsSerialized, "рамкаИконки", iconFrame as RectTransform);
-        Назначить(settingsSerialized, "рамкаРТС", rtsFrame as RectTransform);
-        Назначить(settingsSerialized, "рамкаВеса", weightFrame as RectTransform);
-        Назначить(settingsSerialized, "рамкаОписания", descriptionFrame as RectTransform);
-        Назначить(settingsSerialized, "панельНазвания", titlePanel as RectTransform);
-        Назначить(settingsSerialized, "панельИконки", iconBackground as RectTransform);
-        Назначить(settingsSerialized, "панельВеса", weightPanel as RectTransform);
-        Назначить(settingsSerialized, "панельОписания", descriptionPanel as RectTransform);
-        Назначить(settingsSerialized, "размерРамкиНазвания", new Vector2(560f, 96f));
-        Назначить(settingsSerialized, "размерРамкиИконки", new Vector2(150f, 150f));
-        Назначить(settingsSerialized, "размерРамкиРТС", new Vector2(720f, 72f));
-        Назначить(settingsSerialized, "размерРамкиВеса", new Vector2(360f, 72f));
-        Назначить(settingsSerialized, "минимальнаяШиринаОписания", 400f);
-        Назначить(settingsSerialized, "максимальнаяШиринаОписания", 680f);
-        Назначить(settingsSerialized, "минимальнаяВысотаОписания", 72f);
-        Назначить(settingsSerialized, "максимальнаяВысотаОписания", 150f);
-        Назначить(settingsSerialized, "внутренниеОтступыОписания", 26f);
-        settingsSerialized.ApplyModifiedPropertiesWithoutUndo();
+        SerializedObject interfaceSerialized = new SerializedObject(interfaceSettings);
+        Назначить(interfaceSerialized, "название", title);
+        Назначить(interfaceSerialized, "иконка", icon);
+        Назначить(interfaceSerialized, "панельХарактеристик", rts);
+        Назначить(interfaceSerialized, "вес", weight);
+        Назначить(interfaceSerialized, "вашУлов", catchHeading as RectTransform);
+        Назначить(interfaceSerialized, "рамкаНазвания", titleFrame);
+        Назначить(interfaceSerialized, "рамкаИконки", iconFrame);
+        Назначить(interfaceSerialized, "рамкаРТС", rtsFrame);
+        Назначить(interfaceSerialized, "рамкаВеса", weightFrame);
+        Назначить(interfaceSerialized, "панельНазвания", titlePanel);
+        Назначить(interfaceSerialized, "панельИконки", iconBackground);
+        Назначить(interfaceSerialized, "панельВеса", weightPanel);
+        Назначить(interfaceSerialized, "размерРамкиНазвания", new Vector2(560f, 96f));
+        Назначить(interfaceSerialized, "размерРамкиИконки", new Vector2(150f, 150f));
+        Назначить(interfaceSerialized, "размерРамкиРТС", new Vector2(720f, 72f));
+        Назначить(interfaceSerialized, "размерРамкиВеса", new Vector2(360f, 72f));
+        interfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // Адаптивные размеры двух текстовых окон настраиваются отдельным компонентом.
+        НастройкиРазмеровОконУлова windowSettings =
+            dataRoot.GetComponent<НастройкиРазмеровОконУлова>();
+        if (windowSettings == null)
+            windowSettings = Undo.AddComponent<НастройкиРазмеровОконУлова>(dataRoot.gameObject);
+        if (windowSettings == null)
+        {
+            Debug.LogError("Не удалось создать НастройкиРазмеровОконУлова на объекте «Данные предмета».", dataRoot);
+            return false;
+        }
+
+        SerializedObject windowSerialized = new SerializedObject(windowSettings);
+        Назначить(windowSerialized, "основнойКонтейнер", main as RectTransform);
+        Назначить(windowSerialized, "название", title as RectTransform);
+        Назначить(windowSerialized, "панельНазвания", titlePanel as RectTransform);
+        Назначить(windowSerialized, "текстНазвания", НайтиTMP(titlePanel));
+        Назначить(windowSerialized, "контейнерОписания", descriptionContainer as RectTransform);
+        Назначить(windowSerialized, "описание", description as RectTransform);
+        Назначить(windowSerialized, "панельОписания", descriptionPanel as RectTransform);
+        Назначить(windowSerialized, "рамкаОписания", descriptionFrame as RectTransform);
+        Назначить(windowSerialized, "текстОписания", НайтиTMP(descriptionPanel));
+        Назначить(windowSerialized, "минимальнаяШиринаНазвания", 254.7096f);
+        Назначить(windowSerialized, "максимальнаяШиринаНазвания", 472f);
+        Назначить(windowSerialized, "минимальнаяВысотаНазвания", 50f);
+        Назначить(windowSerialized, "максимальнаяВысотаНазвания", 96f);
+        Назначить(windowSerialized, "минимальнаяШиринаОписания", 400f);
+        Назначить(windowSerialized, "максимальнаяШиринаОписания", 680f);
+        Назначить(windowSerialized, "минимальнаяВысотаОписания", 72f);
+        Назначить(windowSerialized, "максимальнаяВысотаОписания", 150f);
+        Назначить(windowSerialized, "внутренниеОтступыОписания", 26f);
+        windowSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         ПодготовитьРамку(titleFrame);
         ПодготовитьРамку(descriptionFrame);
@@ -252,7 +273,8 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         LayoutRebuilder.ForceRebuildLayoutImmediate(title as RectTransform);
         LayoutRebuilder.ForceRebuildLayoutImmediate(description as RectTransform);
         Canvas.ForceUpdateCanvases();
-        settingsComponent.ПрименитьНастройки();
+        interfaceSettings.ПрименитьНастройки();
+        windowSettings.ПрименитьНастройки();
 
         Canvas.ForceUpdateCanvases();
 
