@@ -746,6 +746,10 @@ public class ИнвентарьУлова : MonoBehaviour
         НастроитьЭлементИконки(иконка as RectTransform, new Vector2(0f, yИконки), new Vector2(112f, 112f));
 
         float высотаРТС = 58f;
+        float желаемаяШиринаРТС = редкость.GetPreferredValues(редкость.text).x +
+            стоимость.GetPreferredValues(стоимость.text).x +
+            вид.GetPreferredValues(вид.text).x + 80f;
+        float ширинаРТС = Mathf.Clamp(желаемаяШиринаРТС, 420f, максимальнаяШиринаРТС);
         float yРТС = yИконки - размерИконки * 0.5f - отступМеждуБлоками - высотаРТС * 0.5f;
         if (кореньРТС != null)
         {
@@ -753,7 +757,7 @@ public class ИнвентарьУлова : MonoBehaviour
             кореньРТС.anchorMin = new Vector2(0.5f, 0.5f);
             кореньРТС.anchorMax = new Vector2(0.5f, 0.5f);
             кореньРТС.pivot = new Vector2(0.5f, 0.5f);
-            кореньРТС.sizeDelta = new Vector2(680f, высотаРТС);
+            кореньРТС.sizeDelta = new Vector2(ширинаРТС, высотаРТС);
             кореньРТС.anchoredPosition = new Vector2(0f, yРТС);
             if (рамкаРТС != null)
             {
