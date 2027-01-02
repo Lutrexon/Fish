@@ -7,35 +7,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-[InitializeOnLoad]
 public static class ПрименитьКомпоновкуОкнаУлова
 {
-    private static bool примененоВЭтойСессии;
-
-    static ПрименитьКомпоновкуОкнаУлова()
-    {
-        EditorSceneManager.sceneOpened += ПриОткрытииСцены;
-        EditorApplication.delayCall += ПрименитьКАктивнойСцене;
-    }
-
-    private static void ПриОткрытииСцены(Scene scene, OpenSceneMode mode)
-    {
-        if (ПодходящаяСцена(scene))
-            EditorApplication.delayCall += () => Применить(scene);
-    }
-
     [MenuItem("Fish/Применить компоновку окна улова")]
     private static void ПрименитьИзМеню()
     {
-        примененоВЭтойСессии = false;
         Применить(SceneManager.GetActiveScene());
-    }
-
-    private static void ПрименитьКАктивнойСцене()
-    {
-        Scene scene = SceneManager.GetActiveScene();
-        if (ПодходящаяСцена(scene))
-            Применить(scene);
     }
 
     private static bool ПодходящаяСцена(Scene scene)
@@ -46,7 +23,7 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
     private static void Применить(Scene scene)
     {
-        if (примененоВЭтойСессии || !ПодходящаяСцена(scene))
+        if (!ПодходящаяСцена(scene))
             return;
 
         Transform fishing = НайтиВГлубину(scene, "Рыбалка");
@@ -56,10 +33,11 @@ public static class ПрименитьКомпоновкуОкнаУлова
         // Один общий контейнер для всех данных предмета.
         Transform dataRoot = НайтиДочерний(fishing, "Данные предмета");
         if (dataRoot == null)
+        {
             dataRoot = СоздатьКонтейнер("Данные предмета", fishing);
-
-        НастроитьRect(dataRoot as RectTransform, Vector2.zero, new Vector2(820f, 780f));
-        dataRoot.localScale = Vector3.one * 1.5f;
+            НастроитьRect(dataRoot as RectTransform, Vector2.zero, new Vector2(820f, 780f));
+            dataRoot.localScale = Vector3.one * 1.5f;
+        }
 
         Transform title = НайтиДочерний(fishing, "Название улова");
         Transform titlePanel = НайтиДочерний(title, "Panel");
@@ -86,7 +64,7 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
         // Все элементы, относящиеся к карточке предмета, становятся потомками одного root.
         ПереместитьВКонтейнер(title, dataRoot);
-        ПереместитьВКонтейнер(titleFrame, dataRoot);
+        ПереместитьВКонтейнер(titleFrame, title);
         ПереместитьВКонтейнер(iconContainer, dataRoot);
         ПереместитьВКонтейнер(infoContainer, dataRoot);
         ПереместитьВКонтейнер(description, dataRoot);
@@ -126,7 +104,8 @@ public static class ПрименитьКомпоновкуОкнаУлова
         НастроитьRect(title as RectTransform, new Vector2(0f, 310f), new Vector2(560f, 96f));
         НастроитьRect(titlePanel as RectTransform, Vector2.zero, new Vector2(560f, 96f));
         НастроитьRect(НайтиTMPRect(titlePanel), Vector2.zero, new Vector2(520f, 64f));
-        НастроитьRect(titleFrame as RectTransform, new Vector2(0f, 310f), new Vector2(576f, 108f));
+        НастроитьРамкуПоКонтуру(titleFrame as RectTransform);
+        if (titleFrame != null) titleFrame.SetAsLastSibling();
         Отключить<ContentSizeFitter>(title);
         Отключить<HorizontalLayoutGroup>(title);
         if (titleFrame != null) titleFrame.SetAsFirstSibling();
@@ -141,12 +120,14 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
         НастроитьRect(infoContainer as RectTransform, new Vector2(0f, -60f), new Vector2(780f, 190f));
         НастроитьRect(rts as RectTransform, new Vector2(0f, 48f), new Vector2(720f, 72f));
-        НастроитьRect(rtsFrame as RectTransform, Vector2.zero, new Vector2(740f, 88f));
+        НастроитьРамкуПоКонтуру(rtsFrame as RectTransform);
+        if (rtsFrame != null) rtsFrame.SetAsLastSibling();
         НастроитьRect(weight as RectTransform, new Vector2(0f, -48f), new Vector2(360f, 72f));
         НастроитьRect(НайтиДочерний(weight, "Panel") as RectTransform,
             Vector2.zero, new Vector2(360f, 72f));
-        НастроитьRect(НайтиДочерний(weight, "Рамка (5)") as RectTransform,
-            Vector2.zero, new Vector2(372f, 84f));
+        НастроитьРамкуПоКонтуру(НайтиДочерний(weight, "Рамка (5)") as RectTransform);
+        Transform weightFrame = НайтиДочерний(weight, "Рамка (5)");
+        if (weightFrame != null) weightFrame.SetAsLastSibling();
         НастроитьRect(НайтиДочерний(weight, "Вес") as RectTransform,
             new Vector2(12f, 0f), new Vector2(270f, 52f));
 
@@ -166,7 +147,6 @@ public static class ПрименитьКомпоновкуОкнаУлова
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        примененоВЭтойСессии = true;
         Debug.Log("Окно «Ваш улов»: единый контейнер данных, Grid Layout Group (3 колонки) и масштаб 1.5 применены в Edit Mode.");
     }
 
@@ -252,6 +232,19 @@ public static class ПрименитьКомпоновкуОкнаУлова
         if (child == null || parent == null) return;
         Undo.RecordObject(child, "Переместить элемент окна улова");
         child.SetParent(parent, false);
+    }
+
+    private static void НастроитьРамкуПоКонтуру(RectTransform frame)
+    {
+        if (frame == null) return;
+        Undo.RecordObject(frame, "Совместить рамку с панелью");
+        frame.anchorMin = Vector2.zero;
+        frame.anchorMax = Vector2.one;
+        frame.pivot = new Vector2(0.5f, 0.5f);
+        frame.offsetMin = Vector2.zero;
+        frame.offsetMax = Vector2.zero;
+        frame.localScale = Vector3.one;
+        frame.localRotation = Quaternion.identity;
     }
 
     private static void НастроитьRect(RectTransform rect, Vector2 position, Vector2 size)
