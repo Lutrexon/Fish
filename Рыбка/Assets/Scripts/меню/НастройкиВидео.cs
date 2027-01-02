@@ -63,13 +63,13 @@ public class НастройкиВидео : MonoBehaviour
 
         foreach (ЛокализацияОбычногоТекста локализатор in страница.GetComponentsInChildren<ЛокализацияОбычногоТекста>(true))
         {
-            локализатор.русский = "Видео";
-            локализатор.english = "Video";
+            локализатор.русский = "Настройки видео";
+            локализатор.english = "Video Settings";
             локализатор.ОбновитьТекст();
         }
         TMP_Text заголовокСтраницы = страница.Find("Text (TMP)")?.GetComponent<TMP_Text>();
         if (заголовокСтраницы != null)
-            заголовокСтраницы.text = english ? "Video" : "Видео";
+            заголовокСтраницы.text = english ? "Video Settings" : "Настройки видео";
 
         foreach (Transform сосед in страница.parent)
         {
@@ -198,9 +198,19 @@ public class НастройкиВидео : MonoBehaviour
         Transform старыйРодитель = dropdown.transform.parent;
         dropdown.transform.SetParent(панель, false);
         dropdown.transform.localScale = Vector3.one;
-        dropdown.GetComponent<RectTransform>().sizeDelta = new Vector2(190, 38);
+        dropdown.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 44);
+        УвеличитьТекстDropdown(dropdown);
         if (старыйРодитель != null && старыйРодитель != панель)
             старыйРодитель.gameObject.SetActive(false);
+    }
+
+    private static void УвеличитьТекстDropdown(TMP_Dropdown dropdown)
+    {
+        if (dropdown == null) return;
+        if (dropdown.captionText != null)
+            dropdown.captionText.fontSize = 18;
+        if (dropdown.itemText != null)
+            dropdown.itemText.fontSize = 18;
     }
 
     private void НастроитьРазмерПанели()
@@ -314,8 +324,9 @@ public class НастройкиВидео : MonoBehaviour
             RectTransform rect = настройка.dropdown.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(190, 38);
-            rect.anchoredPosition = new Vector2((колонка == 0 ? -150f : 150f), 21f - строка * 91f);
+            rect.sizeDelta = new Vector2(220, 44);
+            УвеличитьТекстDropdown(настройка.dropdown);
+            rect.anchoredPosition = new Vector2((колонка == 0 ? -165f : 165f), 20f - строка * 100f);
             настройка.dropdown.ClearOptions();
             настройка.dropdown.AddOptions(new List<string>(настройка.вариантыРус));
             int сохранено = PlayerPrefs.GetInt(настройка.ключ, настройка.значениеПоУмолчанию);
@@ -328,7 +339,7 @@ public class НастройкиВидео : MonoBehaviour
                 настройка.применить?.Invoke(значение);
             });
 
-            TMP_Text подпись = СоздатьПодпись(настройка.русский, new Vector2(колонка == 0 ? -150f : 150f, 48f - строка * 91f));
+            TMP_Text подпись = СоздатьПодпись(настройка.русский, new Vector2(колонка == 0 ? -165f : 165f, 55f - строка * 100f));
             элементы.Add(подпись.gameObject);
             настройка.dropdown.gameObject.SetActive(false);
             настройки[i] = настройка;
@@ -369,11 +380,11 @@ public class НастройкиВидео : MonoBehaviour
         RectTransform rect = go.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(250, 24);
+        rect.sizeDelta = new Vector2(290, 30);
         rect.anchoredPosition = позиция;
         TMP_Text label = go.GetComponent<TMP_Text>();
         label.font = шаблонDropdown.captionText != null ? шаблонDropdown.captionText.font : TMP_Settings.defaultFontAsset;
-        label.fontSize = 16;
+        label.fontSize = 18;
         label.color = Color.white;
         label.alignment = TextAlignmentOptions.Center;
         label.text = текст;
@@ -383,7 +394,7 @@ public class НастройкиВидео : MonoBehaviour
     private void ОбновитьЛокализацию()
     {
         bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
-        if (заголовок != null) заголовок.text = english ? "Video" : "Видео";
+        if (заголовок != null) заголовок.text = english ? "Video Settings" : "Настройки видео";
         for (int i = 0; i < подписиВкладок.Count; i++)
             подписиВкладок[i].text = НазванияВкладок[i][english ? 1 : 0];
 
