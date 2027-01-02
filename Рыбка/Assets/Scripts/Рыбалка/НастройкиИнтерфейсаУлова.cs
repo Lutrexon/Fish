@@ -2,32 +2,31 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Только компоновка карточки: отступы и размеры рамок названия,
-/// иконки, панели характеристик (РТС) и веса.
-/// Адаптивные размеры текста и описание настраиваются отдельно.
+/// Настройки компоновки карточки улова.
+/// Все RectTransform назначаются явно через Inspector — поиск объектов по имени не используется.
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
 public sealed class НастройкиИнтерфейсаУлова : MonoBehaviour
 {
-    [Header("Элементы карточки")]
-    [SerializeField, HideInInspector] private RectTransform название;
-    [SerializeField, HideInInspector] private RectTransform иконка;
-    [SerializeField, HideInInspector] private RectTransform панельХарактеристик;
-    [SerializeField, HideInInspector] private RectTransform вес;
-    [SerializeField, HideInInspector] private RectTransform вашУлов;
+    [Header("Основные RectTransform карточки")]
+    [SerializeField] private RectTransform название;
+    [SerializeField] private RectTransform описание;
+    [SerializeField] private RectTransform панельХарактеристик;
+    [SerializeField] private RectTransform вес;
+    [SerializeField] private RectTransform контейнерИконки;
+    [SerializeField] private RectTransform фонИконкиПредмета;
+    [SerializeField] private RectTransform вашУлов;
 
-    [Header("Рамки и внутренние панели")]
-    [SerializeField, HideInInspector] private RectTransform рамкаНазвания;
-    [SerializeField, HideInInspector] private RectTransform рамкаИконки;
-    [SerializeField, HideInInspector] private RectTransform рамкаРТС;
-    [SerializeField, HideInInspector] private RectTransform рамкаВеса;
-    [SerializeField, HideInInspector] private RectTransform панельИконки;
-    [SerializeField, HideInInspector] private RectTransform панельВеса;
+    [Header("RectTransform рамок и внутренних панелей")]
+    [SerializeField] private RectTransform рамкаНазвания;
+    [SerializeField] private RectTransform рамкаИконки;
+    [SerializeField] private RectTransform рамкаРТС;
+    [SerializeField] private RectTransform рамкаВеса;
+    [SerializeField] private RectTransform панельВеса;
 
     [Header("Размер рамки названия")]
     [SerializeField] private Vector2 размерРамкиНазвания = new Vector2(560f, 96f);
-    [SerializeField, Min(0f)] private float внутреннийОтступНазвания = 8f;
 
     [Header("Размер рамки иконки")]
     [SerializeField] private Vector2 размерРамкиИконки = new Vector2(150f, 150f);
@@ -46,25 +45,17 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     [SerializeField, Min(0f)] private float отступДоРТС = 184f;
     [SerializeField, Min(0f)] private float отступДоВеса = 248f;
 
-    private void OnEnable()
-    {
-        НайтиСсылки();
-        ПрименитьНастройки();
-    }
+    private void OnEnable() => ПрименитьНастройки();
 
     private void OnValidate()
     {
         if (isActiveAndEnabled)
-        {
-            НайтиСсылки();
             ПрименитьНастройки();
-        }
     }
 
     [ContextMenu("Применить настройки интерфейса улова")]
     public void ПрименитьНастройки()
     {
-        НайтиСсылки();
         ОбеспечитьРазмерыПоУмолчанию();
         ПрименитьРазмерыРамок();
         ПрименитьОтступы();
@@ -82,79 +73,16 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
             размерРамкиВеса = new Vector2(360f, 72f);
     }
 
-    private void НайтиСсылки()
-    {
-        if (название == null) название = Найти("Название улова");
-        if (панельХарактеристик == null) панельХарактеристик = НайтиНачинающийся("Панель редкости");
-        if (вес == null) вес = Найти("Вес улова");
-        if (вашУлов == null) вашУлов = НайтиНачинающийся("Ваш улов надпись");
-
-        if (иконка == null)
-        {
-            RectTransform[] all = transform.root.GetComponentsInChildren<RectTransform>(true);
-            foreach (RectTransform rect in all)
-                if (rect.name == "Контейнер иконки" && rect.parent != null &&
-                    rect.parent.name == "Основная группа")
-                { иконка = rect; break; }
-        }
-
-        if (рамкаНазвания == null) рамкаНазвания = НайтиДочернююРамку(название);
-        if (рамкаИконки == null) рамкаИконки = НайтиДочернююРамку(иконка);
-        if (рамкаРТС == null) рамкаРТС = НайтиДочернююРамку(панельХарактеристик);
-        if (рамкаВеса == null) рамкаВеса = НайтиДочернююРамку(вес);
-
-        if (панельВеса == null) панельВеса = НайтиДочернийЭлемент(вес, "Panel");
-        if (панельИконки == null && иконка != null)
-        {
-            RectTransform[] all = иконка.GetComponentsInChildren<RectTransform>(true);
-            foreach (RectTransform rect in all)
-                if (rect.name == "Фон иконки предмета")
-                { панельИконки = rect; break; }
-        }
-    }
-
-    private RectTransform Найти(string exactName)
-    {
-        RectTransform[] all = transform.root.GetComponentsInChildren<RectTransform>(true);
-        foreach (RectTransform rect in all)
-            if (rect.name == exactName) return rect;
-        return null;
-    }
-
-    private RectTransform НайтиНачинающийся(string nameStart)
-    {
-        RectTransform[] all = transform.root.GetComponentsInChildren<RectTransform>(true);
-        foreach (RectTransform rect in all)
-            if (rect.name.StartsWith(nameStart, System.StringComparison.OrdinalIgnoreCase))
-                return rect;
-        return null;
-    }
-
-    private static RectTransform НайтиДочернийЭлемент(RectTransform root, string exactName)
-    {
-        if (root == null) return null;
-        RectTransform[] all = root.GetComponentsInChildren<RectTransform>(true);
-        foreach (RectTransform rect in all)
-            if (rect != root && rect.name == exactName) return rect;
-        return null;
-    }
-
-    private static RectTransform НайтиДочернююРамку(RectTransform root)
-    {
-        if (root == null) return null;
-        RectTransform[] all = root.GetComponentsInChildren<RectTransform>(true);
-        foreach (RectTransform rect in all)
-            if (rect != root && rect.name.ToLowerInvariant().Contains("рамка"))
-                return rect;
-        return null;
-    }
-
     private void ПрименитьРазмерыРамок()
     {
         ПрименитьРазмерЭлемента(название, рамкаНазвания, null,
             размерРамкиНазвания, 0f);
-        ПрименитьРазмерЭлемента(иконка, рамкаИконки, панельИконки,
+
+        // Размер слота и его рамки задаётся контейнером, а внутренний фон предмета
+        // получает размер с отступом отдельно. Само позиционирование фона — ниже.
+        ПрименитьРазмерЭлемента(контейнерИконки, рамкаИконки, фонИконкиПредмета,
             размерРамкиИконки, внутреннийОтступИконки);
+
         ПрименитьРазмерЭлемента(панельХарактеристик, рамкаРТС, null,
             размерРамкиРТС, 0f);
         ПрименитьРазмерЭлемента(вес, рамкаВеса, панельВеса,
@@ -205,13 +133,14 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
 
     private void ПрименитьОтступы()
     {
-        if (вашУлов == null) вашУлов = НайтиНачинающийся("Ваш улов надпись");
         if (вашУлов == null) return;
 
         float baseline = НижняяГраница(вашУлов);
         float scale = Mathf.Max(0.0001f, вашУлов.lossyScale.y);
         УстановитьВерхнююГраницу(название, baseline - отступДоНазвания * scale);
-        УстановитьВерхнююГраницу(иконка, baseline - отступДоИконки * scale);
+
+        // Двигаем именно фон предмета, а не слот-контейнер иконки.
+        УстановитьВерхнююГраницу(фонИконкиПредмета, baseline - отступДоИконки * scale);
         УстановитьВерхнююГраницу(панельХарактеристик, baseline - отступДоРТС * scale);
         УстановитьВерхнююГраницу(вес, baseline - отступДоВеса * scale);
     }

@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v10";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v11";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -218,7 +218,9 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         SerializedObject interfaceSerialized = new SerializedObject(interfaceSettings);
         Назначить(interfaceSerialized, "название", title);
-        Назначить(interfaceSerialized, "иконка", icon);
+        Назначить(interfaceSerialized, "контейнерИконки", icon);
+        Назначить(interfaceSerialized, "фонИконкиПредмета", iconBackground);
+        Назначить(interfaceSerialized, "описание", description as RectTransform);
         Назначить(interfaceSerialized, "панельХарактеристик", rts);
         Назначить(interfaceSerialized, "вес", weight);
         Назначить(interfaceSerialized, "вашУлов", catchHeading as RectTransform);
@@ -226,8 +228,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(interfaceSerialized, "рамкаИконки", iconFrame);
         Назначить(interfaceSerialized, "рамкаРТС", rtsFrame);
         Назначить(interfaceSerialized, "рамкаВеса", weightFrame);
-        Назначить(interfaceSerialized, "панельИконки", iconBackground);
-        Назначить(interfaceSerialized, "панельВеса", weightPanel);
+                Назначить(interfaceSerialized, "панельВеса", weightPanel);
         Назначить(interfaceSerialized, "размерРамкиНазвания", new Vector2(560f, 96f));
         Назначить(interfaceSerialized, "размерРамкиИконки", new Vector2(150f, 150f));
         Назначить(interfaceSerialized, "размерРамкиРТС", new Vector2(720f, 72f));
