@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>Построение и очистка графика стоимости улова.</summary>
 public sealed class ГрафикУлова
