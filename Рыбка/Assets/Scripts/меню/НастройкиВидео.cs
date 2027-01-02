@@ -38,7 +38,7 @@ public class НастройкиВидео : MonoBehaviour
 
     private static readonly string[][] НазванияВкладок =
     {
-        new[] { "Экран", "Screen" },
+        new[] { "Экран и управление", "Display & Controls" },
         new[] { "Графика", "Graphics" },
         new[] { "Производительность", "Performance" },
         new[] { "Эффекты", "Effects" }
@@ -115,6 +115,8 @@ public class НастройкиВидео : MonoBehaviour
             Debug.LogError("НастройкиВидео: не найдена Panel внутри раздела Видео.");
             return;
         }
+
+        НастроитьРазмерПанели();
 
         // Старый контейнер использовал LayoutGroup для двух прежних пунктов.
         // Новая сетка вкладок позиционирует элементы самостоятельно.
@@ -201,9 +203,25 @@ public class НастройкиВидео : MonoBehaviour
             старыйРодитель.gameObject.SetActive(false);
     }
 
+    private void НастроитьРазмерПанели()
+    {
+        RectTransform rect = панель.GetComponent<RectTransform>();
+        if (rect == null) return;
+
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(0f, 206f);
+        rect.offsetMax = new Vector2(0f, 206f);
+        Vector3 position = rect.localPosition;
+        position.z = 0f;
+        rect.localPosition = position;
+        rect.localEulerAngles = Vector3.zero;
+        rect.localScale = new Vector3(4.3882f, 4.3882f, 4.3882f);
+    }
+
     private void СоздатьВкладки()
     {
-        string[] имена = { "Экран", "Графика", "Производительность", "Эффекты" };
+        string[] имена = { "Экран и управление", "Графика", "Производительность", "Эффекты" };
         for (int i = 0; i < имена.Length; i++)
         {
             GameObject объект = new GameObject("Вкладка_" + имена[i], typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
@@ -243,6 +261,9 @@ public class НастройкиВидео : MonoBehaviour
 
     private void СоздатьНастройки()
     {
+        ДобавитьНастройку("ЧувствительностьМыши", "Чувствительность мыши", "Mouse sensitivity", 0,
+            new[] { "25%", "50%", "75%", "100%", "125%", "150%", "175%", "200%" },
+            new[] { "25%", "50%", "75%", "100%", "125%", "150%", "175%", "200%" }, 3, ПрименитьЧувствительностьМыши);
         ДобавитьНастройкуСуществующую(режимОкнаDropdown, 0, "Режим экрана", "Display mode",
             new[] { "Полноэкранный режим", "Оконный режим", "Без границ" },
             new[] { "Full screen mode", "Windowed mode", "Borderless" });
@@ -397,6 +418,7 @@ public class НастройкиВидео : MonoBehaviour
 
     public static void ПрименитьСохранённыеНастройки()
     {
+        ПрименитьЧувствительностьМыши(PlayerPrefs.GetInt("ЧувствительностьМыши", 3));
         ПрименитьТени(PlayerPrefs.GetInt("Тени", 2));
         ПрименитьОсвещение(PlayerPrefs.GetInt("Освещение", 1));
         ПрименитьРастительность(PlayerPrefs.GetInt("Растительность", 4));
@@ -406,6 +428,11 @@ public class НастройкиВидео : MonoBehaviour
         ПрименитьМасштабРендеринга(PlayerPrefs.GetInt("МасштабРендеринга", 2));
         ПрименитьПостобработку(PlayerPrefs.GetInt("Постобработка", 1));
         ПрименитьРазмытиеДвижения(PlayerPrefs.GetInt("РазмытиеДвижения", 0));
+    }
+
+    private static void ПрименитьЧувствительностьМыши(int value)
+    {
+        ИгрокКамера.УстановитьЧувствительностьМыши(0.25f * (Mathf.Clamp(value, 0, 7) + 1));
     }
 
     private static void ПрименитьТени(int value)
