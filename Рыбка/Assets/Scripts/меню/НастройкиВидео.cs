@@ -20,7 +20,6 @@ public class НастройкиВидео : MonoBehaviour
     private readonly List<Button> кнопкиВкладок = new List<Button>();
     private readonly List<TMP_Text> подписиВкладок = new List<TMP_Text>();
     private readonly List<Настройка> настройки = new List<Настройка>();
-    private TMP_Text заголовок;
     private int активнаяВкладка;
 
     private sealed class Настройка
@@ -56,6 +55,28 @@ public class НастройкиВидео : MonoBehaviour
         АвтоматическиПодключитьКРазделуВидео();
     }
 
+    private static void ПереименоватьКнопкуВидео(Transform страница)
+    {
+        if (страница == null || страница.parent == null) return;
+        bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
+
+        foreach (Transform сосед in страница.parent)
+        {
+            if (сосед == страница || сосед.name != "Графика") continue;
+            сосед.name = "Видео";
+
+            foreach (ЛокализацияОбычногоТекста локализатор in сосед.GetComponentsInChildren<ЛокализацияОбычногоТекста>(true))
+            {
+                локализатор.русский = "Видео\\n";
+                локализатор.english = "Video";
+                локализатор.ОбновитьТекст();
+            }
+
+            foreach (TMP_Text текст in сосед.GetComponentsInChildren<TMP_Text>(true))
+                текст.text = english ? "Video" : "Видео";
+        }
+    }
+
     private static void АвтоматическиПодключитьКРазделуВидео()
     {
         foreach (GameObject объект in Resources.FindObjectsOfTypeAll<GameObject>())
@@ -63,6 +84,7 @@ public class НастройкиВидео : MonoBehaviour
             if (объект == null || !объект.scene.IsValid()) continue;
             if (объект.name != "Гр" && объект.name != "Видео") continue;
             if (объект.transform.Find("Panel") == null) continue;
+            ПереименоватьКнопкуВидео(объект.transform);
             if (объект.GetComponent<НастройкиВидео>() == null)
                 объект.AddComponent<НастройкиВидео>();
         }
@@ -72,6 +94,7 @@ public class НастройкиВидео : MonoBehaviour
     {
         инстанс = this;
         gameObject.name = "Видео";
+        ПереименоватьКнопкуВидео(transform);
     }
 
     private void Start()
@@ -131,8 +154,6 @@ public class НастройкиВидео : MonoBehaviour
         }
 
         шаблонDropdown = качествоDropdown;
-        заголовок = transform.Find("Text (TMP)")?.GetComponent<TMP_Text>();
-
         ПереместитьСуществующийDropdown(качествоDropdown);
         ПереместитьСуществующийDropdown(режимОкнаDropdown);
 
@@ -323,7 +344,6 @@ public class НастройкиВидео : MonoBehaviour
     private void ОбновитьЛокализацию()
     {
         bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
-        if (заголовок != null) заголовок.text = english ? "Video" : "Видео";
         for (int i = 0; i < подписиВкладок.Count; i++)
             подписиВкладок[i].text = НазванияВкладок[i][english ? 1 : 0];
 
