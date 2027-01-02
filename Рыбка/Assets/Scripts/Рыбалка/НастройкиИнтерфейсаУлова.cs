@@ -11,25 +11,25 @@ using UnityEngine.UI;
 public sealed class НастройкиИнтерфейсаУлова : MonoBehaviour
 {
     [Header("Существующие контейнеры карточки")]
-    [SerializeField] private RectTransform основнойКонтейнер;
-    [SerializeField] private RectTransform контейнерОписания;
-    [SerializeField] private RectTransform название;
-    [SerializeField] private RectTransform иконка;
-    [SerializeField] private RectTransform панельХарактеристик;
-    [SerializeField] private RectTransform вес;
-    [SerializeField] private RectTransform описание;
-    [SerializeField] private RectTransform вашУлов;
+    [SerializeField, HideInInspector] private RectTransform основнойКонтейнер;
+    [SerializeField, HideInInspector] private RectTransform контейнерОписания;
+    [SerializeField, HideInInspector] private RectTransform название;
+    [SerializeField, HideInInspector] private RectTransform иконка;
+    [SerializeField, HideInInspector] private RectTransform панельХарактеристик;
+    [SerializeField, HideInInspector] private RectTransform вес;
+    [SerializeField, HideInInspector] private RectTransform описание;
+    [SerializeField, HideInInspector] private RectTransform вашУлов;
 
     [Header("Рамки и внутренние панели")]
-    [SerializeField] private RectTransform рамкаНазвания;
-    [SerializeField] private RectTransform рамкаИконки;
-    [SerializeField] private RectTransform рамкаРТС;
-    [SerializeField] private RectTransform рамкаВеса;
-    [SerializeField] private RectTransform рамкаОписания;
-    [SerializeField] private RectTransform панельНазвания;
-    [SerializeField] private RectTransform панельИконки;
-    [SerializeField] private RectTransform панельВеса;
-    [SerializeField] private RectTransform панельОписания;
+    [SerializeField, HideInInspector] private RectTransform рамкаНазвания;
+    [SerializeField, HideInInspector] private RectTransform рамкаИконки;
+    [SerializeField, HideInInspector] private RectTransform рамкаРТС;
+    [SerializeField, HideInInspector] private RectTransform рамкаВеса;
+    [SerializeField, HideInInspector] private RectTransform рамкаОписания;
+    [SerializeField, HideInInspector] private RectTransform панельНазвания;
+    [SerializeField, HideInInspector] private RectTransform панельИконки;
+    [SerializeField, HideInInspector] private RectTransform панельВеса;
+    [SerializeField, HideInInspector] private RectTransform панельОписания;
 
     [Header("Размер рамки названия")]
     [SerializeField] private Vector2 размерРамкиНазвания = new Vector2(560f, 96f);
@@ -104,10 +104,27 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     public void ПрименитьНастройки()
     {
         НайтиСсылки();
+        ОбеспечитьЗначенияПоУмолчанию();
         ПрименитьРазмерыРамок();
-        ОбновитьРазмерОписания();
         ПрименитьОтступы();
+        ОбновитьРазмерОписания();
         последнийТекстОписания = текстОписания != null ? текстОписания.text : null;
+    }
+
+    private void ОбеспечитьЗначенияПоУмолчанию()
+    {
+        if (размерРамкиНазвания.x <= 1f || размерРамкиНазвания.y <= 1f)
+            размерРамкиНазвания = new Vector2(560f, 96f);
+        if (размерРамкиИконки.x <= 1f || размерРамкиИконки.y <= 1f)
+            размерРамкиИконки = new Vector2(150f, 150f);
+        if (размерРамкиРТС.x <= 1f || размерРамкиРТС.y <= 1f)
+            размерРамкиРТС = new Vector2(720f, 72f);
+        if (размерРамкиВеса.x <= 1f || размерРамкиВеса.y <= 1f)
+            размерРамкиВеса = new Vector2(360f, 72f);
+        if (минимальнаяШиринаОписания <= 1f) минимальнаяШиринаОписания = 400f;
+        if (максимальнаяШиринаОписания <= 1f) максимальнаяШиринаОписания = 680f;
+        if (минимальнаяВысотаОписания <= 1f) минимальнаяВысотаОписания = 72f;
+        if (максимальнаяВысотаОписания <= 1f) максимальнаяВысотаОписания = 150f;
     }
 
     private void НайтиСсылки()

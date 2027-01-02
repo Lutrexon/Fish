@@ -16,24 +16,14 @@ public sealed class НастройкиИнтерфейсаУловаEditor : Edi
 
         if (changed)
         {
-            List<Object> undoObjects = new List<Object>();
-            string[] fields =
+            foreach (Object obj in targets)
             {
-                "основнойКонтейнер", "контейнерОписания", "название", "иконка",
-                "панельХарактеристик", "вес", "описание", "вашУлов",
-                "рамкаНазвания", "рамкаИконки", "рамкаРТС", "рамкаВеса",
-                "рамкаОписания", "панельНазвания", "панельИконки", "панельВеса",
-                "панельОписания"
-            };
-
-            foreach (string field in fields)
-            {
-                SerializedProperty property = serializedObject.FindProperty(field);
-                if (property != null && property.objectReferenceValue != null)
-                    undoObjects.Add(property.objectReferenceValue);
+                НастройкиИнтерфейсаУлова settings = obj as НастройкиИнтерфейсаУлова;
+                if (settings == null) continue;
+                RectTransform[] transforms = settings.GetComponentsInChildren<RectTransform>(true);
+                if (transforms.Length > 0)
+                    Undo.RecordObjects(transforms, "Изменить интерфейс улова");
             }
-            if (undoObjects.Count > 0)
-                Undo.RecordObjects(undoObjects.ToArray(), "Изменить интерфейс улова");
 
             serializedObject.ApplyModifiedProperties();
             foreach (Object obj in targets)
