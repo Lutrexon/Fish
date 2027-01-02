@@ -36,8 +36,26 @@ public sealed class ГрафикУлова : MonoBehaviour
     [Header("Шрифт подписей")]
     public TMP_Text названиеUI;
 
+    // Последние данные нужны, чтобы перестраивать график сразу при изменении
+    // настроек компонента в Inspector во время Play Mode.
+    [System.NonSerialized] private Предмет последнийПредмет;
+    [System.NonSerialized] private float последняяЦена;
+    [System.NonSerialized] private bool естьПоследниеДанные;
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying || !естьПоследниеДанные)
+            return;
+
+        Обновить(последнийПредмет, последняяЦена);
+    }
+
     public void Обновить(Предмет item, float цена)
     {
+        последнийПредмет = item;
+        последняяЦена = цена;
+        естьПоследниеДанные = item != null;
+
         Очистить();
         if (графикParent == null || префабТочки == null || item == null) return;
         НарисоватьСеткуГрафика();
