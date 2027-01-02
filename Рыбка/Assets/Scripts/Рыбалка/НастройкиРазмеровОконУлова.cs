@@ -27,6 +27,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
     [SerializeField, Min(1f)] private float минимальнаяВысотаНазвания = 72f;
     [SerializeField, Min(0f)] private float внутренниеОтступыНазвания = 24f;
+    [SerializeField, Min(0f)] private float внутреннийОтступТекстаНазвания = 12f;
     [SerializeField, Min(1f)] private float минимальныйШрифтНазвания = 18f;
     [SerializeField, Min(1f)] private float максимальныйШрифтНазвания = 26f;
 
@@ -179,6 +180,11 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
             float maxFont = Mathf.Max(минимальныйШрифтНазвания, максимальныйШрифтНазвания);
             текстНазвания.enableAutoSizing = false;
             текстНазвания.fontSize = maxFont;
+            float titleTextPadding = Mathf.Max(0f, внутреннийОтступТекстаНазвания);
+            Vector4 titleTextMargin = new Vector4(titleTextPadding, titleTextPadding,
+                titleTextPadding, titleTextPadding);
+            // Измеряем без TMP margin, а затем применяем безопасный внутренний отступ.
+            текстНазвания.margin = Vector4.zero;
             текстНазвания.enableWordWrapping = false;
             текстНазвания.overflowMode = TextOverflowModes.Ellipsis;
             текстНазвания.ForceMeshUpdate(true, true);
@@ -186,8 +192,9 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
             {
                 float preferredWidth = текстНазвания.GetPreferredValues(
                     текстНазвания.text, 0f, titleHeight).x;
-                width = Mathf.Clamp(preferredWidth + внутренниеОтступыНазвания, minWidth, maxWidth);
+                width = Mathf.Clamp(preferredWidth + внутренниеОтступыНазвания + titleTextPadding * 2f, minWidth, maxWidth);
             }
+            текстНазвания.margin = titleTextMargin;
             текстНазвания.fontSizeMin = minFont;
             текстНазвания.fontSizeMax = maxFont;
             текстНазвания.fontSize = maxFont;
