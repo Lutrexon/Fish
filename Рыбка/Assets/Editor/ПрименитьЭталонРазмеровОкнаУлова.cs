@@ -102,6 +102,8 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьПозицию(icon as RectTransform, new Vector2(0f, -100f));
         НастроитьПозицию(rts as RectTransform, new Vector2(0f, -172f));
         НастроитьПозицию(weight as RectTransform, new Vector2(0f, -232f));
+        НастроитьЦентрирование(titlePanel as RectTransform);
+        НастроитьЦентрирование(descriptionPanel as RectTransform);
         if (descriptionContainer != null)
             НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 82f));
 
@@ -214,6 +216,15 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         rect.pivot = pivot;
         rect.anchoredPosition = position;
         rect.sizeDelta = size;
+    }
+
+    private static void НастроитьЦентрирование(RectTransform rect)
+    {
+        if (rect == null) return;
+        Undo.RecordObject(rect, "Центрировать подложку внутри окна");
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
     }
 
     private static void НастроитьПозицию(RectTransform rect, Vector2 position)
