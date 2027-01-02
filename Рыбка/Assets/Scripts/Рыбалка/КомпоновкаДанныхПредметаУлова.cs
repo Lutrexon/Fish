@@ -103,14 +103,15 @@ public sealed class КомпоновкаДанныхПредметаУлова :
         if (окно == null || рамка == null || панель == null)
             return;
 
-        // Сохраняем существующие объекты и компоненты, меняем только связь двух визуальных слоёв.
+        // Рамка и панель — соседние слои внутри окна.
+        // Последний sibling рисуется поверх остальных UI-элементов.
         if (рамка.parent != окно)
             рамка.SetParent(окно, false);
 
-        if (панель.parent != рамка)
-            панель.SetParent(рамка, false);
+        if (панель.parent != окно)
+            панель.SetParent(окно, false);
 
-        рамка.SetAsFirstSibling();
+        рамка.SetAsLastSibling();
         рамка.anchorMin = Vector2.zero;
         рамка.anchorMax = Vector2.one;
         рамка.pivot = new Vector2(0.5f, 0.5f);
