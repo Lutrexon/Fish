@@ -36,6 +36,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
     [SerializeField, Min(1f)] private float минимальнаяВысотаОписания = 72f;
     [SerializeField, Min(1f)] private float максимальнаяВысотаОписания = 150f;
     [SerializeField, Min(0f)] private float внутренниеОтступыОписания = 26f;
+    [SerializeField, Min(0f)] private float внутреннийОтступТекстаОписания = 12f;
     [SerializeField, Min(0f)] private float отступДоКнопкиОК = 18f;
     [SerializeField, Min(0f)] private float безопасныйОтступДоКраёв = 48f;
     [SerializeField, Min(1f)] private float минимальныйШрифтОписания = 12f;
@@ -202,13 +203,17 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
             текстОписания.fontSizeMax = Mathf.Max(минимальныйШрифтОписания, максимальныйШрифтОписания);
             текстОписания.enableWordWrapping = true;
             текстОписания.overflowMode = TextOverflowModes.Ellipsis;
+            float textPadding = Mathf.Max(0f, внутреннийОтступТекстаОписания);
+            текстОписания.margin = new Vector4(textPadding, textPadding, textPadding, textPadding);
             if (!string.IsNullOrEmpty(текстОписания.text))
             {
+                float totalHorizontalPadding = внутренниеОтступыОписания + textPadding * 2f;
+                float totalVerticalPadding = внутренниеОтступыОписания + textPadding * 2f;
                 Vector2 natural = текстОписания.GetPreferredValues(текстОписания.text, 0f, 0f);
-                width = Mathf.Clamp(natural.x + внутренниеОтступыОписания, minWidth, maxWidth);
-                float contentWidth = Mathf.Max(1f, width - внутренниеОтступыОписания);
+                width = Mathf.Clamp(natural.x + totalHorizontalPadding, minWidth, maxWidth);
+                float contentWidth = Mathf.Max(1f, width - totalHorizontalPadding);
                 height = текстОписания.GetPreferredValues(текстОписания.text, contentWidth, 0f).y
-                    + внутренниеОтступыОписания;
+                    + totalVerticalPadding;
             }
         }
 
