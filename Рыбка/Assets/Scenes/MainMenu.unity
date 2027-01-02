@@ -6401,6 +6401,7 @@ GameObject:
   - component: {fileID: 627373554}
   - component: {fileID: 627373556}
   - component: {fileID: 627373555}
+  - component: {fileID: 987654321000000001}
   m_Layer: 5
   m_Name: "\u0413\u0440"
   m_TagString: Untagged
@@ -24021,3 +24022,18 @@ SceneRoots:
   - {fileID: 2133109549}
   - {fileID: 1434188140}
   - {fileID: 1434592147}
+
+--- !u!114 &987654321000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627373553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d1b3c7a6e2f4d0c9a5b7e1f3c6d8a20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  качествоDropdown: {fileID: 1596369680}
+  режимОкнаDropdown: {fileID: 2064746950}
