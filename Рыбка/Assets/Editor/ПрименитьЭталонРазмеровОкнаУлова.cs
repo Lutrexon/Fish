@@ -75,6 +75,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Transform main = Найти(dataRoot, "Основная группа");
         Transform descriptionContainer = Найти(dataRoot, "Контейнер описания");
         Transform title = Найти(fishing, "Название улова");
+        Transform catchHeading = НайтиПоНачалу(fishing, "Ваш улов надпись");
         Transform titlePanel = Найти(title, "Panel");
         Transform titleFrame = НайтиПоНачалу(title, "Рамка (Название");
         Transform icon = Найти(main, "Контейнер иконки");
@@ -247,6 +248,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             Назначить(spacingSerialized, "вес", weight);
             Назначить(spacingSerialized, "ртс", rts);
             Назначить(spacingSerialized, "иконка", icon);
+            Назначить(spacingSerialized, "вашУлов", catchHeading as RectTransform);
             Назначить(spacingSerialized, "название", title);
             spacingSerialized.ApplyModifiedPropertiesWithoutUndo();
             spacingComponent.ПрименитьОтступы();
