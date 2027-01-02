@@ -107,7 +107,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         if (descriptionContainer != null)
             НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 59f));
 
-        // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
+        // Слот предмета: около 72 px на экране при Reference Resolution 1920x1080.
         НастроитьРазмер(icon as RectTransform, new Vector2(80f, 80f));
         НастроитьСлотИконки(icon as RectTransform, iconFrame as RectTransform,
             iconBackground as RectTransform, iconImage as RectTransform);
@@ -140,8 +140,8 @@ public static class ПрименитьЭталонРазмеровОкнаУло
 
         // Вес: компактная плашка, а не растянутая полоса.
         НастроитьРазмер(weight as RectTransform, new Vector2(160f, 48f));
-        НастроитьРазмер(weightPanel as RectTransform, new Vector2(146f, 40f));
-        НастроитьРазмер(weightText as RectTransform, new Vector2(132f, 32f));
+        НастроитьРазмер(weightPanel as RectTransform, new Vector2(154f, 42f));
+        НастроитьРазмер(weightText as RectTransform, new Vector2(144f, 32f));
         НастроитьВнешнююПлашку(weight as RectTransform, weightFrame as RectTransform,
             weightPanel as RectTransform, weightText as RectTransform, 3f, 5f);
 
@@ -308,15 +308,15 @@ public static class ПрименитьЭталонРазмеровОкнаУло
     {
         if (target == null) return;
         RectTransform rect = target as RectTransform;
-        if (rect != null) НастроитьРазмер(rect, new Vector2(width, 44f));
+        if (rect != null) НастроитьРазмер(rect, new Vector2(width, 40f));
         LayoutElement element = target.GetComponent<LayoutElement>();
         if (element == null) element = Undo.AddComponent<LayoutElement>(target.gameObject);
         Undo.RecordObject(element, "Задать размер элемента РТС");
         element.minWidth = width;
         element.preferredWidth = width;
         element.flexibleWidth = 0f;
-        element.minHeight = 44f;
-        element.preferredHeight = 44f;
+        element.minHeight = 40f;
+        element.preferredHeight = 40f;
         element.flexibleHeight = 0f;
     }
 
