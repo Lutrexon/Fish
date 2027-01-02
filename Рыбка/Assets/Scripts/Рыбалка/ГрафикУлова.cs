@@ -38,7 +38,7 @@ public sealed class ГрафикУлова : MonoBehaviour
 
     [Header("Предпросмотр настройки графика в Play Mode")]
     [SerializeField] private bool предпросмотрНастроекВPlayMode;
-    [SerializeField, Min(0.05f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
+    [SerializeField, Range(0.05f, 1f)] private float высотаКраснойЛинииПредпросмотра = 0.88f;
     [SerializeField, Range(0.05f, 0.98f)] private float высотаЗелёнойЛинииПредпросмотра = 0.78f;
     [SerializeField, Min(0.1f)] private float толщинаКраснойЛинии = 5f;
     [SerializeField, Min(0.1f)] private float толщинаЗелёнойЛинии = 6f;
@@ -166,17 +166,22 @@ private void НарисоватьЛиниюМинСтоимость()
         НарисоватьОтрезок(Vector2.zero, new Vector2(510f, 0f), золотой, 3.5f, false);
     }
 
-private void НарисоватьЛиниюМаксСтоимость()
+private float ПолучитьВысотуКраснойЛинии()
+    {
+        return Mathf.Clamp01(высотаКраснойЛинииПредпросмотра) * 400f;
+    }
+
+    private void НарисоватьЛиниюМаксСтоимость()
     {
         Color верхняяГраница = Color.Lerp(красный, new Color(1f, 0.16f, 0.08f, 1f), 0.4f);
         верхняяГраница.a = 1f;
-        НарисоватьЛоманую(400f, верхняяГраница, толщинаКраснойЛинии, false, false);
+        НарисоватьЛоманую(ПолучитьВысотуКраснойЛинии(), верхняяГраница, толщинаКраснойЛинии, false, false);
     }
 
 private void НарисоватьЛиниюЦенаПредмета(float цена, Предмет item)
     {
         float tЦена = Mathf.InverseLerp(item.МинСтоимость, item.МаксСтоимость, цена);
-        float высота = Mathf.Lerp(2f, 400f, tЦена);
+        float высота = Mathf.Lerp(2f, ПолучитьВысотуКраснойЛинии(), tЦена);
         Color цветЛинии = Color.Lerp(зелёный, new Color(0.58f, 1f, 0.12f, 1f), 0.4f);
         цветЛинии.a = 1f;
         НарисоватьЛоманую(высота, цветЛинии, толщинаЗелёнойЛинии, true, false);
