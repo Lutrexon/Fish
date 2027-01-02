@@ -198,7 +198,7 @@ public class НастройкиВидео : MonoBehaviour
             new[] { "Low", "High", "Ultra" });
 
         ДобавитьНастройку("Тени", "Качество теней", "Shadow quality", 1,
-            new[] { "Выключены", "Жёсткие", "Все" }, new[] { "Off", "Hard", "All" }, 1, ПрименитьТени);
+            new[] { "Выключены", "Низкое", "Среднее", "Высокое" }, new[] { "Off", "Low", "Medium", "High" }, 2, ПрименитьТени);
         ДобавитьНастройку("Освещение", "Качество освещения", "Lighting quality", 1,
             new[] { "Низкое", "Среднее", "Высокое" }, new[] { "Low", "Medium", "High" }, 1, ПрименитьОсвещение);
         ДобавитьНастройку("Растительность", "Плотность растительности", "Vegetation density", 1,
@@ -343,7 +343,7 @@ public class НастройкиВидео : MonoBehaviour
 
     public static void ПрименитьСохранённыеНастройки()
     {
-        ПрименитьТени(PlayerPrefs.GetInt("Тени", 1));
+        ПрименитьТени(PlayerPrefs.GetInt("Тени", 2));
         ПрименитьОсвещение(PlayerPrefs.GetInt("Освещение", 1));
         ПрименитьРастительность(PlayerPrefs.GetInt("Растительность", 4));
         ПрименитьFPS(PlayerPrefs.GetInt("ОграничениеFPS", 1));
@@ -356,12 +356,40 @@ public class НастройкиВидео : MonoBehaviour
 
     private static void ПрименитьТени(int value)
     {
-        QualitySettings.shadows = value == 0 ? ShadowQuality.Disable : value == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;
+        if (value <= 0)
+        {
+            QualitySettings.shadows = ShadowQuality.Disable;
+            return;
+        }
+
+        QualitySettings.shadows = value == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;
+        QualitySettings.shadowResolution = value == 1 ? ShadowResolution.Low : value == 2 ? ShadowResolution.Medium : ShadowResolution.VeryHigh;
     }
 
     private static void ПрименитьОсвещение(int value)
     {
         QualitySettings.pixelLightCount = value == 0 ? 1 : value == 1 ? 2 : 4;
+        try
+        {
+            object pipeline = ПолучитьАктивныйRenderPipeline();
+            if (pipeline == null) return;
+            PropertyInfo mode = pipeline.GetType().GetProperty("additionalLightsRenderingMode");
+            if (mode != null && mode.CanWrite && mode.PropertyType.IsEnum)
+            {
+                string режим = value == 0 ? "PerVertex" : "PerPixel";
+                mode.SetValue(pipeline, Enum.Parse(mode.PropertyType, режим));
+            }
+            PropertyInfo count = pipeline.GetType().GetProperty("maxAdditionalLightsCount");
+            if (count != null && count.CanWrite)
+                count.SetValue(pipeline, value == 0 ? 0 : value == 1 ? 2 : 4);
+        }
+        catch (Exception e) { Debug.LogWarning("Не удалось изменить качество дополнительного освещения: " + e.Message); }
+    }
+
+    private static object ПолучитьАктивныйRenderPipeline()
+    {
+        PropertyInfo property = typeof(GraphicsSettings).GetProperty("currentRenderPipeline", BindingFlags.Public | BindingFlags.Static);
+        return property?.GetValue(null);
     }
 
     private static void ПрименитьРастительность(int value)
@@ -402,8 +430,7 @@ public class НастройкиВидео : MonoBehaviour
         float[] scales = { 0.5f, 0.75f, 1f, 1.25f };
         try
         {
-            PropertyInfo pipelineProperty = typeof(GraphicsSettings).GetProperty("currentRenderPipeline", BindingFlags.Public | BindingFlags.Static);
-            object pipeline = pipelineProperty?.GetValue(null);
+            object pipeline = ПолучитьАктивныйRenderPipeline();
             PropertyInfo scaleProperty = pipeline?.GetType().GetProperty("renderScale");
             if (scaleProperty != null && scaleProperty.CanWrite)
                 scaleProperty.SetValue(pipeline, scales[Mathf.Clamp(value, 0, scales.Length - 1)]);
