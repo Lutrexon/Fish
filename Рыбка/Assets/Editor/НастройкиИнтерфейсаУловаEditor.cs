@@ -43,7 +43,11 @@ public sealed class НастройкиИнтерфейсаУловаEditor : Edi
             foreach (Object obj in targets)
             {
                 НастройкиИнтерфейсаУлова settings = obj as НастройкиИнтерфейсаУлова;
-                if (settings != null) settings.ПрименитьНастройки();
+                if (settings == null) continue;
+                RectTransform[] transforms = settings.GetComponentsInChildren<RectTransform>(true);
+                if (transforms.Length > 0)
+                    Undo.RecordObjects(transforms, "Применить настройки интерфейса улова");
+                settings.ПрименитьНастройки();
             }
         }
     }
