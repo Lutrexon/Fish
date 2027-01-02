@@ -1,0 +1,397 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Rendering;
+
+public class НастройкиВидео : MonoBehaviour
+{
+    public TMP_Dropdown качествоDropdown;
+    public TMP_Dropdown режимОкнаDropdown;
+
+    private static НастройкиВидео инстанс;
+    private Transform панель;
+    private TMP_Dropdown шаблонDropdown;
+    private readonly List<GameObject> элементы = new List<GameObject>();
+    private readonly List<Button> кнопкиВкладок = new List<Button>();
+    private readonly List<TMP_Text> подписиВкладок = new List<TMP_Text>();
+    private readonly List<Настройка> настройки = new List<Настройка>();
+    private TMP_Text заголовок;
+    private int активнаяВкладка;
+
+    private sealed class Настройка
+    {
+        public string ключ;
+        public string русский;
+        public string english;
+        public string[] вариантыРус;
+        public string[] вариантыEng;
+        public int вкладка;
+        public TMP_Dropdown dropdown;
+        public Action<int> применить;
+        public int значениеПоУмолчанию;
+    }
+
+    private static readonly string[][] НазванияВкладок =
+    {
+        new[] { "Экран", "Screen" },
+        new[] { "Графика", "Graphics" },
+        new[] { "Производительность", "Performance" },
+        new[] { "Эффекты", "Effects" }
+    };
+
+    private void Awake()
+    {
+        инстанс = this;
+    }
+
+    private void Start()
+    {
+        панель = transform.Find("Panel");
+        if (панель == null)
+        {
+            Debug.LogError("НастройкиВидео: не найдена Panel внутри раздела Видео.");
+            return;
+        }
+
+        if (качествоDropdown == null || режимОкнаDropdown == null)
+        {
+            TMP_Dropdown[] найденные = панель.GetComponentsInChildren<TMP_Dropdown>(true);
+            if (качествоDropdown == null && найденные.Length > 0) качествоDropdown = найденные[0];
+            if (режимОкнаDropdown == null && найденные.Length > 1) режимОкнаDropdown = найденные[1];
+        }
+
+        if (качествоDropdown == null || режимОкнаDropdown == null)
+        {
+            Debug.LogError("НастройкиВидео: не найдены существующие списки качества и режима экрана.");
+            return;
+        }
+
+        шаблонDropdown = качествоDropdown;
+        заголовок = transform.Find("Text (TMP)")?.GetComponent<TMP_Text>();
+
+        ПереместитьСуществующийDropdown(качествоDropdown);
+        ПереместитьСуществующийDropdown(режимОкнаDropdown);
+
+        СоздатьВкладки();
+        СоздатьНастройки();
+        ОбновитьЛокализацию();
+        ПоказатьВкладку(0);
+
+        ЯзыкСистемы.ЯзыкСменён += ОбновитьЛокализацию;
+        StartCoroutine(ПодключитьПовторноеПрименениеКачества());
+    }
+
+    private IEnumerator ПодключитьПовторноеПрименениеКачества()
+    {
+        yield return null;
+        if (качествоDropdown != null)
+            качествоDropdown.onValueChanged.AddListener(_ => ПрименитьСохранённыеНастройки());
+        ПрименитьСохранённыеНастройки();
+    }
+
+    private void OnDestroy()
+    {
+        ЯзыкСистемы.ЯзыкСменён -= ОбновитьЛокализацию;
+        if (инстанс == this) инстанс = null;
+    }
+
+    private void ПереместитьСуществующийDropdown(TMP_Dropdown dropdown)
+    {
+        Transform старыйРодитель = dropdown.transform.parent;
+        dropdown.transform.SetParent(панель, false);
+        dropdown.transform.localScale = Vector3.one;
+        dropdown.GetComponent<RectTransform>().sizeDelta = new Vector2(190, 38);
+        if (старыйРодитель != null && старыйРодитель != панель)
+            старыйРодитель.gameObject.SetActive(false);
+    }
+
+    private void СоздатьВкладки()
+    {
+        string[] имена = { "Экран", "Графика", "Производительность", "Эффекты" };
+        for (int i = 0; i < имена.Length; i++)
+        {
+            GameObject объект = new GameObject("Вкладка_" + имена[i], typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            объект.transform.SetParent(панель, false);
+            RectTransform rect = объект.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(142, 38);
+            rect.anchoredPosition = new Vector2((i - 1.5f) * 150f, 119f);
+
+            Image image = объект.GetComponent<Image>();
+            image.color = new Color(0.12f, 0.25f, 0.29f, 0.95f);
+            Button button = объект.GetComponent<Button>();
+            int индекс = i;
+            button.onClick.AddListener(() => ПоказатьВкладку(индекс));
+
+            GameObject текстОбъект = new GameObject("Название", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            текстОбъект.transform.SetParent(объект.transform, false);
+            RectTransform текстRect = текстОбъект.GetComponent<RectTransform>();
+            текстRect.anchorMin = Vector2.zero;
+            текстRect.anchorMax = Vector2.one;
+            текстRect.offsetMin = new Vector2(4, 2);
+            текстRect.offsetMax = new Vector2(-4, -2);
+            TMP_Text текст = текстОбъект.GetComponent<TMP_Text>();
+            текст.alignment = TextAlignmentOptions.Center;
+            текст.fontSize = 18;
+            текст.color = Color.white;
+            if (шаблонDropdown.captionText != null)
+                текст.font = шаблонDropdown.captionText.font;
+            кнопкиВкладок.Add(button);
+            подписиВкладок.Add(текст);
+            элементы.Add(объект);
+        }
+    }
+
+    private void СоздатьНастройки()
+    {
+        ДобавитьНастройкуСуществующую(режимОкнаDropdown, 0, "Режим экрана", "Display mode",
+            new[] { "Полноэкранный", "Оконный", "Без рамок" },
+            new[] { "Fullscreen", "Windowed", "Borderless" });
+        ДобавитьНастройкуСуществующую(качествоDropdown, 1, "Общее качество", "Overall quality",
+            new[] { "Меньше", "Больше", "Экстра" },
+            new[] { "Low", "High", "Ultra" });
+
+        ДобавитьНастройку("Тени", "Качество теней", "Shadow quality", 1,
+            new[] { "Выключены", "Жёсткие", "Все" }, new[] { "Off", "Hard", "All" }, 1, ПрименитьТени);
+        ДобавитьНастройку("Освещение", "Качество освещения", "Lighting quality", 1,
+            new[] { "Низкое", "Среднее", "Высокое" }, new[] { "Low", "Medium", "High" }, 1, ПрименитьОсвещение);
+        ДобавитьНастройку("Растительность", "Плотность растительности", "Vegetation density", 1,
+            new[] { "0%", "25%", "50%", "75%", "100%" }, new[] { "0%", "25%", "50%", "75%", "100%" }, 4, ПрименитьРастительность);
+
+        ДобавитьНастройку("ОграничениеFPS", "Ограничение FPS", "Frame rate limit", 2,
+            new[] { "30", "60", "90", "120", "144", "Без ограничений" },
+            new[] { "30", "60", "90", "120", "144", "Unlimited" }, 1, ПрименитьFPS);
+        ДобавитьНастройку("ВертикальнаяСинхронизация", "Вертикальная синхронизация", "VSync", 2,
+            new[] { "Выключена", "Включена" }, new[] { "Off", "On" }, 0, ПрименитьVSync);
+        ДобавитьНастройку("ДальностьПрорисовки", "Дальность прорисовки", "View distance", 2,
+            new[] { "Близкая", "Средняя", "Дальняя", "Максимальная" },
+            new[] { "Near", "Medium", "Far", "Maximum" }, 2, ПрименитьДальность);
+
+        ДобавитьНастройку("МасштабРендеринга", "Масштаб рендеринга", "Render scale", 3,
+            new[] { "50%", "75%", "100%", "125%" }, new[] { "50%", "75%", "100%", "125%" }, 2, ПрименитьМасштабРендеринга);
+        ДобавитьНастройку("Постобработка", "Постобработка", "Post-processing", 3,
+            new[] { "Выключена", "Включена" }, new[] { "Off", "On" }, 1, ПрименитьПостобработку);
+        ДобавитьНастройку("РазмытиеДвижения", "Размытие в движении", "Motion blur", 3,
+            new[] { "Выключено", "Включено" }, new[] { "Off", "On" }, 0, ПрименитьРазмытиеДвижения);
+
+        for (int i = 0; i < настройки.Count; i++)
+        {
+            Настройка настройка = настройки[i];
+            int колонка = i % 2;
+            int строка = (настройки.FindAll(x => x.вкладка == настройка.вкладка).IndexOf(настройка)) / 2;
+            if (настройка.dropdown == null)
+                настройка.dropdown = Instantiate(шаблонDropdown, панель, false);
+            настройка.dropdown.gameObject.name = "Настройка_" + настройка.ключ;
+            настройка.dropdown.transform.SetParent(панель, false);
+            настройка.dropdown.transform.localScale = Vector3.one;
+            RectTransform rect = настройка.dropdown.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(190, 38);
+            rect.anchoredPosition = new Vector2((колонка == 0 ? -150f : 150f), 21f - строка * 91f);
+            настройка.dropdown.ClearOptions();
+            настройка.dropdown.AddOptions(new List<string>(настройка.вариантыРус));
+            int сохранено = PlayerPrefs.GetInt(настройка.ключ, настройка.значениеПоУмолчанию);
+            настройка.dropdown.SetValueWithoutNotify(Mathf.Clamp(сохранено, 0, настройка.вариантыРус.Length - 1));
+            настройка.dropdown.RefreshShownValue();
+            настройка.dropdown.onValueChanged.AddListener(значение =>
+            {
+                PlayerPrefs.SetInt(настройка.ключ, значение);
+                PlayerPrefs.Save();
+                настройка.применить?.Invoke(значение);
+            });
+
+            TMP_Text подпись = СоздатьПодпись(настройка.русский, new Vector2(колонка == 0 ? -150f : 150f, 48f - строка * 91f));
+            элементы.Add(подпись.gameObject);
+            настройка.dropdown.gameObject.SetActive(false);
+            настройки[i] = настройка;
+        }
+
+        // Для существующих списков сохраняем старые скрипты и их обработчики.
+        foreach (Настройка настройка in настройки)
+        {
+            if (настройка.dropdown == качествоDropdown || настройка.dropdown == режимОкнаDropdown)
+                настройка.dropdown.gameObject.SetActive(true);
+        }
+    }
+
+    private void ДобавитьНастройкуСуществующую(TMP_Dropdown dropdown, int вкладка, string ru, string en, string[] вариантыRu, string[] вариантыEn)
+    {
+        Настройка item = new Настройка
+        {
+            ключ = dropdown == качествоDropdown ? "Графика" : "Окна",
+            русский = ru, english = en, вариантыРус = вариантыRu, вариантыEng = вариантыEn,
+            вкладка = вкладка, dropdown = dropdown, значениеПоУмолчанию = 0
+        };
+        настройки.Add(item);
+    }
+
+    private void ДобавитьНастройку(string key, string ru, string en, int tab, string[] ruOptions, string[] enOptions, int defaultValue, Action<int> apply)
+    {
+        настройки.Add(new Настройка
+        {
+            ключ = key, русский = ru, english = en, вариантыРус = ruOptions, вариантыEng = enOptions,
+            вкладка = tab, значениеПоУмолчанию = defaultValue, применить = apply
+        });
+    }
+
+    private TMP_Text СоздатьПодпись(string текст, Vector2 позиция)
+    {
+        GameObject go = new GameObject("Подпись_" + текст, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.transform.SetParent(панель, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(250, 24);
+        rect.anchoredPosition = позиция;
+        TMP_Text label = go.GetComponent<TMP_Text>();
+        label.font = шаблонDropdown.captionText != null ? шаблонDropdown.captionText.font : TMP_Settings.defaultFontAsset;
+        label.fontSize = 16;
+        label.color = Color.white;
+        label.alignment = TextAlignmentOptions.Center;
+        label.text = текст;
+        return label;
+    }
+
+    private void ОбновитьЛокализацию()
+    {
+        bool english = ЯзыкСистемы.инстанс != null && ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.English;
+        if (заголовок != null) заголовок.text = english ? "Video" : "Видео";
+        for (int i = 0; i < подписиВкладок.Count; i++)
+            подписиВкладок[i].text = НазванияВкладок[i][english ? 1 : 0];
+
+        for (int i = 0; i < настройки.Count; i++)
+        {
+            Настройка item = настройки[i];
+            if (item.dropdown == null) continue;
+            item.dropdown.ClearOptions();
+            item.dropdown.AddOptions(new List<string>(english ? item.вариантыEng : item.вариантыРус));
+            int value = Mathf.Clamp(item.dropdown.value, 0, item.вариантыРус.Length - 1);
+            item.dropdown.SetValueWithoutNotify(value);
+            item.dropdown.RefreshShownValue();
+            TMP_Text label = панель.Find("Подпись_" + item.русский)?.GetComponent<TMP_Text>();
+            if (label != null) label.text = english ? item.english : item.русский;
+        }
+    }
+
+    private void ПоказатьВкладку(int индекс)
+    {
+        активнаяВкладка = индекс;
+        for (int i = 0; i < настройки.Count; i++)
+            if (настройки[i].dropdown != null)
+                настройки[i].dropdown.gameObject.SetActive(настройки[i].вкладка == индекс);
+        foreach (Transform child in панель)
+        {
+            if (child.name.StartsWith("Подпись_"))
+            {
+                Настройка item = настройки.Find(x => child.name == "Подпись_" + x.русский);
+                if (item != null) child.gameObject.SetActive(item.вкладка == индекс);
+            }
+        }
+        for (int i = 0; i < кнопкиВкладок.Count; i++)
+        {
+            Image image = кнопкиВкладок[i].GetComponent<Image>();
+            image.color = i == индекс ? new Color(0.20f, 0.43f, 0.45f, 1f) : new Color(0.12f, 0.25f, 0.29f, 0.95f);
+        }
+    }
+
+    public static void ПрименитьСохранённыеНастройки()
+    {
+        if (инстанс == null) return;
+        foreach (Настройка item in инстанс.настройки)
+        {
+            if (item.dropdown != null && item.применить != null)
+                item.применить(PlayerPrefs.GetInt(item.ключ, item.значениеПоУмолчанию));
+        }
+    }
+
+    private static void ПрименитьТени(int value)
+    {
+        QualitySettings.shadows = value == 0 ? ShadowQuality.Disable : value == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;
+    }
+
+    private static void ПрименитьОсвещение(int value)
+    {
+        QualitySettings.pixelLightCount = value == 0 ? 1 : value == 1 ? 2 : 4;
+    }
+
+    private static void ПрименитьРастительность(int value)
+    {
+        float density = new[] { 0f, 0.25f, 0.5f, 0.75f, 1f }[Mathf.Clamp(value, 0, 4)];
+        foreach (Terrain terrain in Terrain.activeTerrains)
+        {
+            terrain.detailObjectDensity = density;
+            terrain.detailObjectDistance = Mathf.Lerp(20f, 120f, density);
+        }
+    }
+
+    private static void ПрименитьFPS(int value)
+    {
+        int[] fps = { 30, 60, 90, 120, 144, -1 };
+        if (PlayerPrefs.GetInt("ВертикальнаяСинхронизация", 0) == 0)
+            Application.targetFrameRate = fps[Mathf.Clamp(value, 0, fps.Length - 1)];
+    }
+
+    private static void ПрименитьVSync(int value)
+    {
+        QualitySettings.vSyncCount = value == 0 ? 0 : 1;
+        if (value == 0) ПрименитьFPS(PlayerPrefs.GetInt("ОграничениеFPS", 1));
+        else Application.targetFrameRate = -1;
+    }
+
+    private static void ПрименитьДальность(int value)
+    {
+        float[] distances = { 500f, 1000f, 1500f, 2000f };
+        Camera camera = Camera.main;
+        if (camera != null) camera.farClipPlane = distances[Mathf.Clamp(value, 0, distances.Length - 1)];
+    }
+
+    private static void ПрименитьМасштабРендеринга(int value)
+    {
+        float[] scales = { 0.5f, 0.75f, 1f, 1.25f };
+        try
+        {
+            PropertyInfo pipelineProperty = typeof(GraphicsSettings).GetProperty("currentRenderPipeline", BindingFlags.Public | BindingFlags.Static);
+            object pipeline = pipelineProperty?.GetValue(null);
+            PropertyInfo scaleProperty = pipeline?.GetType().GetProperty("renderScale");
+            if (scaleProperty != null && scaleProperty.CanWrite)
+                scaleProperty.SetValue(pipeline, scales[Mathf.Clamp(value, 0, scales.Length - 1)]);
+        }
+        catch (Exception e) { Debug.LogWarning("Не удалось изменить масштаб рендеринга: " + e.Message); }
+    }
+
+    private static void ПрименитьПостобработку(int value)
+    {
+        foreach (MonoBehaviour behaviour in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
+        {
+            if (behaviour == null || !behaviour.GetType().Name.Contains("Volume")) continue;
+            if (behaviour.gameObject.scene.IsValid())
+                behaviour.enabled = value == 1;
+        }
+    }
+
+    private static void ПрименитьРазмытиеДвижения(int value)
+    {
+        bool enabled = value == 1 && PlayerPrefs.GetInt("Постобработка", 1) == 1;
+        foreach (MonoBehaviour behaviour in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
+        {
+            if (behaviour == null || !behaviour.GetType().Name.Contains("Volume") || !behaviour.gameObject.scene.IsValid()) continue;
+            object profile = behaviour.GetType().GetProperty("profile")?.GetValue(behaviour);
+            if (profile == null) continue;
+            object components = profile.GetType().GetProperty("components")?.GetValue(profile);
+            if (!(components is System.Collections.IEnumerable list)) continue;
+            foreach (object component in list)
+            {
+                if (component == null || !component.GetType().Name.Contains("MotionBlur")) continue;
+                PropertyInfo active = component.GetType().GetProperty("active");
+                if (active != null && active.CanWrite) active.SetValue(component, enabled);
+            }
+        }
+    }
+
+}
