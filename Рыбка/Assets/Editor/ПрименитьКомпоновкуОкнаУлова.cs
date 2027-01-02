@@ -7,8 +7,52 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
+[InitializeOnLoad]
 public static class ПрименитьКомпоновкуОкнаУлова
 {
+    private static bool автоматическоеПрименениеЗапланировано;
+    private const string КлючАвтоприменения = "Fish.CatchWindowLayout.Applied.";
+
+    static ПрименитьКомпоновкуОкнаУлова()
+    {
+        EditorSceneManager.sceneOpened += ПриОткрытииСцены;
+        EditorApplication.delayCall += ПрименитьКАктивнойСцене;
+    }
+
+    private static void ПриОткрытииСцены(Scene scene, OpenSceneMode mode)
+    {
+        if (автоматическоеПрименениеЗапланировано || !ПодходящаяСцена(scene))
+            return;
+
+        автоматическоеПрименениеЗапланировано = true;
+        EditorApplication.delayCall += () =>
+        {
+            автоматическоеПрименениеЗапланировано = false;
+            ПрименитьАвтоматическиОдинРаз(scene);
+        };
+    }
+
+    private static void ПрименитьКАктивнойСцене()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (ПодходящаяСцена(scene))
+            ПрименитьАвтоматическиОдинРаз(scene);
+    }
+
+    private static void ПрименитьАвтоматическиОдинРаз(Scene scene)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !ПодходящаяСцена(scene))
+            return;
+
+        string key = КлючАвтоприменения + scene.path;
+        if (EditorPrefs.GetBool(key, false))
+            return;
+
+        Применить(scene);
+        EditorPrefs.SetBool(key, true);
+        Debug.Log("Компоновка окна «Ваш улов» автоматически применена и сохранена в сцене в Edit Mode.");
+    }
+
     [MenuItem("Fish/Применить компоновку окна улова")]
     private static void ПрименитьИзМеню()
     {
