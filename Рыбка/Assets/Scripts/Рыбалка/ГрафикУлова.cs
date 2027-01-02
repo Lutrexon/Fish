@@ -15,6 +15,24 @@ public sealed class ГрафикУлова : MonoBehaviour
     public Color золотой;
     public Color зелёный;
 
+    [Header("Подписи минимального и максимального значений")]
+    [SerializeField] private string текстМаксимумаСлева = "MAX";
+    [SerializeField] private string текстМинимумаСлева = "0";
+    [SerializeField] private string текстМаксимумаСправа = "MAX";
+    [SerializeField, Min(1f)] private float размерШрифтаПодписей = 14f;
+    [SerializeField] private Vector2 позицияМаксимумаСлева = new Vector2(34f, 380f);
+    [SerializeField] private Vector2 позицияМинимумаСлева = new Vector2(30f, 14f);
+    [SerializeField] private Vector2 позицияМаксимумаСправа = new Vector2(475f, 18f);
+    [SerializeField] private Vector2 размерОбластиПодписей = new Vector2(76f, 28f);
+
+    [Header("Жёлтая линейка и оси")]
+    [SerializeField] private Vector2 позицияВертикальнойОси = new Vector2(0f, 204f);
+    [SerializeField, Min(1f)] private float длинаВертикальнойОси = 412f;
+    [SerializeField, Min(0.1f)] private float толщинаВертикальнойОси = 3f;
+    [SerializeField] private Vector2 позицияГоризонтальнойОси = new Vector2(255f, 0f);
+    [SerializeField, Min(1f)] private float длинаГоризонтальнойОси = 510f;
+    [SerializeField, Min(0.1f)] private float толщинаГоризонтальнойОси = 3f;
+
     [Header("Шрифт подписей")]
     public TMP_Text названиеUI;
 
@@ -94,10 +112,11 @@ private void НарисоватьСеткуГрафика()
         }
 
         Color оси = new Color(0.91f, 0.73f, 0.35f, 0.95f);
-        СоздатьПолосу(new Vector2(255f, 0f), new Vector2(510f, 3f), 0f, оси);
-        // Вертикальная шкала немного выходит за границы рабочей области графика,
-        // чтобы визуально доходить почти до внутреннего края рамки.
-        СоздатьПолосу(new Vector2(0f, 204f), new Vector2(3f, 412f), 0f, оси);
+        СоздатьПолосу(позицияГоризонтальнойОси,
+            new Vector2(длинаГоризонтальнойОси, толщинаГоризонтальнойОси), 0f, оси);
+        // Длина и положение вертикальной линейки настраиваются отдельно в Inspector.
+        СоздатьПолосу(позицияВертикальнойОси,
+            new Vector2(толщинаВертикальнойОси, длинаВертикальнойОси), 0f, оси);
 
         for (int i = 1; i <= 5; i++)
         {
@@ -110,10 +129,10 @@ private void НарисоватьСеткуГрафика()
             СоздатьПолосу(new Vector2(5f, y), new Vector2(10f, 2f), 0f, оси);
         }
 
-        // Подписи держим внутри графика, чтобы их не обрезала маска родителя.
-        СоздатьПодписьГрафика("MAX", new Vector2(34f, 380f), TextAlignmentOptions.Left);
-        СоздатьПодписьГрафика("0", new Vector2(30f, 14f), TextAlignmentOptions.Left);
-        СоздатьПодписьГрафика("MAX", new Vector2(475f, 18f), TextAlignmentOptions.Right);
+        // Тексты и позиции подписей настраиваются независимо друг от друга.
+        СоздатьПодписьГрафика(текстМаксимумаСлева, позицияМаксимумаСлева, TextAlignmentOptions.Left);
+        СоздатьПодписьГрафика(текстМинимумаСлева, позицияМинимумаСлева, TextAlignmentOptions.Left);
+        СоздатьПодписьГрафика(текстМаксимумаСправа, позицияМаксимумаСправа, TextAlignmentOptions.Right);
     }
 
 private void СоздатьПолосу(Vector2 позиция, Vector2 размер, float угол, Color цвет)
@@ -145,12 +164,12 @@ private void СоздатьПодписьГрафика(string текст, Vecto
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = позиция;
-        rect.sizeDelta = new Vector2(76f, 28f);
+        rect.sizeDelta = размерОбластиПодписей;
 
         TMP_Text label = объект.GetComponent<TMP_Text>();
         label.font = названиеUI != null ? названиеUI.font : null;
         label.text = текст;
-        label.fontSize = 14f;
+        label.fontSize = размерШрифтаПодписей;
         label.enableWordWrapping = false;
         label.overflowMode = TextOverflowModes.Overflow;
         label.color = new Color(0.91f, 0.77f, 0.48f, 1f);
