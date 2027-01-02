@@ -222,6 +222,9 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
     {
         if (root == null || frame == null) return;
 
+        ИсключитьИзАвторазметки(frame);
+        if (panel != null) ИсключитьИзАвторазметки(panel);
+
         visibleSize.x = Mathf.Max(1f, visibleSize.x);
         visibleSize.y = Mathf.Max(1f, visibleSize.y);
         root.sizeDelta = visibleSize;
@@ -285,6 +288,8 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
         if (контейнерОписания != null)
             контейнерОписания.sizeDelta = size;
 
+        ИсключитьИзАвторазметки(рамкаОписания);
+        ИсключитьИзАвторазметки(панельОписания);
         ПодогнатьСлой(рамкаОписания, size, true);
         ПодогнатьСлой(панельОписания,
             new Vector2(Mathf.Max(1f, width - внутренниеОтступыОписания),
@@ -343,6 +348,15 @@ public sealed class НастройкиИнтерфейсаУлова : MonoBehav
         if (!float.IsNegativeInfinity(nearestButtonTop))
             limit = Mathf.Min(limit, topY - nearestButtonTop - отступДоКнопкиОК);
         return Mathf.Max(минимальнаяВысотаОписания, limit);
+    }
+
+    private static void ИсключитьИзАвторазметки(RectTransform layer)
+    {
+        if (layer == null) return;
+        LayoutElement element = layer.GetComponent<LayoutElement>();
+        if (element == null)
+            element = layer.gameObject.AddComponent<LayoutElement>();
+        element.ignoreLayout = true;
     }
 
     private static void ПодогнатьСлой(RectTransform layer, Vector2 visibleSize, bool frame)
