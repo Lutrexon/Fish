@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v2";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v3";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -99,9 +99,9 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Undo.RecordObject(main, "Компоновка центральной колонки улова");
         НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 261f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
         НастроитьПозицию(title as RectTransform, new Vector2(0f, -29f));
-        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -105f));
-        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -177f));
-        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -237f));
+        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -112f));
+        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -190f));
+        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -262f));
         НастроитьЦентрирование(titlePanel as RectTransform);
         НастроитьЦентрирование(descriptionPanel as RectTransform);
         if (descriptionContainer != null)
@@ -112,11 +112,11 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьРазмер(iconBackground as RectTransform, new Vector2(72f, 72f));
         НастроитьРамку(iconFrame as RectTransform, new Vector2(78f, 78f));
         НастроитьРазмер(iconImage as RectTransform, new Vector2(64f, 64f));
-        НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 56f));
-        НастроитьРамку(weightFrame as RectTransform, new Vector2(148f, 48f));
+        НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 54f));
+        НастроитьРамку(weightFrame as RectTransform, new Vector2(152f, 46f));
 
         // РТС: горизонтальная строка с фиксированными ширинами детей.
-        НастроитьРазмер(rts as RectTransform, new Vector2(360f, 50f));
+        НастроитьРазмер(rts as RectTransform, new Vector2(360f, 48f));
         GridLayoutGroup grid = rts.GetComponent<GridLayoutGroup>();
         if (grid != null)
         {
@@ -128,21 +128,21 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             horizontal = Undo.AddComponent<HorizontalLayoutGroup>(rts.gameObject);
         Undo.RecordObject(horizontal, "Настроить горизонтальную строку РТС");
         horizontal.padding = new RectOffset(16, 16, 6, 6);
-        horizontal.spacing = 24f;
+        horizontal.spacing = 20f;
         horizontal.childAlignment = TextAnchor.MiddleCenter;
-        horizontal.childControlWidth = false;
-        horizontal.childControlHeight = false;
+        horizontal.childControlWidth = true;
+        horizontal.childControlHeight = true;
         horizontal.childForceExpandWidth = false;
         horizontal.childForceExpandHeight = false;
 
-        НастроитьРазмер(Найти(rts, "Редкость") as RectTransform, new Vector2(100f, 38f));
-        НастроитьРазмер(Найти(rts, "Стоимость") as RectTransform, new Vector2(70f, 38f));
-        НастроитьРазмер(Найти(rts, "Тип") as RectTransform, new Vector2(90f, 38f));
+        НастроитьЭлементРТС(Найти(rts, "Редкость"), 100f);
+        НастроитьЭлементРТС(Найти(rts, "Стоимость"), 70f);
+        НастроитьЭлементРТС(Найти(rts, "Тип"), 100f);
 
         // Вес: компактная плашка, а не растянутая полоса.
-        НастроитьРазмер(weight as RectTransform, new Vector2(148f, 48f));
-        НастроитьРазмер(weightPanel as RectTransform, new Vector2(142f, 42f));
-        НастроитьРазмер(weightText as RectTransform, new Vector2(126f, 30f));
+        НастроитьРазмер(weight as RectTransform, new Vector2(152f, 46f));
+        НастроитьРазмер(weightPanel as RectTransform, new Vector2(146f, 40f));
+        НастроитьРазмер(weightText as RectTransform, new Vector2(132f, 32f));
 
         // Внутренние отступы title/description. Размеры самих окон меняет только компонент на Данные предмета.
         НастроитьОтступы(titlePanel, new RectOffset(16, 16, 6, 6));
@@ -153,7 +153,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         titleSize.minHeight = 52f;
         titleSize.preferredHeight = 52f;
         titleSize.flexibleHeight = 0f;
-        НастроитьОтступы(descriptionPanel, new RectOffset(13, 13, 10, 10));
+        НастроитьОтступы(descriptionPanel, new RectOffset(12, 12, 10, 10));
         LayoutElement descriptionSize = descriptionPanel.GetComponent<LayoutElement>();
         if (descriptionSize == null)
             descriptionSize = Undo.AddComponent<LayoutElement>(descriptionPanel.gameObject);
@@ -162,12 +162,12 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         descriptionSize.preferredHeight = -1f;
         descriptionSize.flexibleHeight = 0f;
 
-        НастроитьTMP(НайтиTMP(titlePanel), 26f, true, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(rts, "Редкость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(rts, "Стоимость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(rts, "Тип"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(weight), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(descriptionPanel), 19f, false, true, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(titlePanel), 24f, true, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(rts, "Редкость"), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(rts, "Стоимость"), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(rts, "Тип"), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(weight), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(descriptionPanel), 17f, false, true, TextAlignmentOptions.Center, Vector4.zero);
 
         Image iconComponent = iconImage != null ? iconImage.GetComponent<Image>() : null;
         if (iconComponent != null)
@@ -189,6 +189,11 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(serialized, "описание", description);
         Назначить(serialized, "описаниеПанель", descriptionPanel);
         Назначить(serialized, "описаниеРамка", descriptionFrame);
+        Назначить(serialized, "размерНазвание", new Vector2(360f, 48f));
+        Назначить(serialized, "минимальнаяШиринаНазвания", 240f);
+        Назначить(serialized, "максимальнаяШиринаНазвания", 420f);
+        Назначить(serialized, "размерОписание", new Vector2(360f, 70f));
+        Назначить(serialized, "выступРамки", 3f);
         serialized.ApplyModifiedPropertiesWithoutUndo();
         ПодготовитьРамку(titleFrame);
         ПодготовитьРамку(descriptionFrame);
@@ -226,6 +231,34 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         SerializedProperty property = so.FindProperty(propertyName);
         if (property != null)
             property.objectReferenceValue = value;
+    }
+
+    private static void Назначить(SerializedObject so, string propertyName, Vector2 value)
+    {
+        SerializedProperty property = so.FindProperty(propertyName);
+        if (property != null) property.vector2Value = value;
+    }
+
+    private static void Назначить(SerializedObject so, string propertyName, float value)
+    {
+        SerializedProperty property = so.FindProperty(propertyName);
+        if (property != null) property.floatValue = value;
+    }
+
+    private static void НастроитьЭлементРТС(Transform target, float width)
+    {
+        if (target == null) return;
+        RectTransform rect = target as RectTransform;
+        if (rect != null) НастроитьРазмер(rect, new Vector2(width, 44f));
+        LayoutElement element = target.GetComponent<LayoutElement>();
+        if (element == null) element = Undo.AddComponent<LayoutElement>(target.gameObject);
+        Undo.RecordObject(element, "Задать размер элемента РТС");
+        element.minWidth = width;
+        element.preferredWidth = width;
+        element.flexibleWidth = 0f;
+        element.minHeight = 44f;
+        element.preferredHeight = 44f;
+        element.flexibleHeight = 0f;
     }
 
     private static void НастроитьКонтейнер(RectTransform rect, Vector2 size, Vector2 position, Vector2 pivot)
