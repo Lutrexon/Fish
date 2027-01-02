@@ -582,6 +582,7 @@ public class ИнвентарьУлова : MonoBehaviour
             значокВеса = значок.GetComponent<TextMeshProUGUI>();
         }
         значокВеса.text = "⚖";
+        значокВеса.transform.SetAsFirstSibling();
         значокВеса.font = вес.font;
         значокВеса.fontSize = 24f;
         значокВеса.color = new Color(0.91f, 0.75f, 0.39f, 1f);
@@ -863,6 +864,17 @@ public class ИнвентарьУлова : MonoBehaviour
             LayoutRebuilder.ForceRebuildLayoutImmediate(содержимоеВеса);
         if (фонОписания != null)
             LayoutRebuilder.ForceRebuildLayoutImmediate(фонОписания);
+
+        if (рамкаНазвания != null && кореньНазвания != null)
+        {
+            рамкаНазвания.anchoredPosition = кореньНазвания.anchoredPosition;
+            рамкаНазвания.sizeDelta = кореньНазвания.sizeDelta;
+        }
+        if (рамкаРТС != null && кореньРТС != null)
+        {
+            рамкаРТС.anchoredPosition = кореньРТС.anchoredPosition;
+            рамкаРТС.sizeDelta = кореньРТС.sizeDelta;
+        }
 
         Canvas.ForceUpdateCanvases();
     }
