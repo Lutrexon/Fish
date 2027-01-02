@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 public class НастройкиВидео : MonoBehaviour
 {
@@ -43,7 +44,17 @@ public class НастройкиВидео : MonoBehaviour
         new[] { "Эффекты", "Effects" }
     };
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void ПодписатьсяНаЗагрузкуСцен()
+    {
+        SceneManager.sceneLoaded += ПриЗагрузкеСцены;
+    }
+
+    private static void ПриЗагрузкеСцены(Scene scene, LoadSceneMode mode)
+    {
+        АвтоматическиПодключитьКРазделуВидео();
+    }
+
     private static void АвтоматическиПодключитьКРазделуВидео()
     {
         foreach (GameObject объект in Resources.FindObjectsOfTypeAll<GameObject>())
