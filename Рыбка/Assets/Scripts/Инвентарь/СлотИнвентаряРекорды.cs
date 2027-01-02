@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class СлотИнвентаряРекорды : MonoBehaviour
 {
     public Image иконка;
+    public Sprite иконкаНеизвестности;
     public TMP_Text название;
     public TMP_Text весText;
     public TMP_Text ценаText;
@@ -39,6 +40,7 @@ public class СлотИнвентаряРекорды : MonoBehaviour
     private bool текущийНовыйРекорд;
     public bool показатьНовуюРыбуПриОбновлении = false;
     public bool показатьНовыйРекордПриОбновлении = false;
+    
 
     private void OnEnable()
     {
@@ -327,8 +329,8 @@ public class СлотИнвентаряРекорды : MonoBehaviour
 
         if (иконка != null)
         {
-            иконка.sprite = ПиксельныеИконкиЖурнала.Получить("unknownFish");
-            иконка.color = new Color32(5, 12, 14, 255);
+            иконка.sprite = иконкаНеизвестности;
+           
             иконка.rectTransform.localRotation = Quaternion.identity;
             иконка.gameObject.SetActive(true);
         }
