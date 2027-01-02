@@ -71,6 +71,13 @@ public class НастройкиВидео : MonoBehaviour
             return;
         }
 
+        // Старый контейнер использовал LayoutGroup для двух прежних пунктов.
+        // Новая сетка вкладок позиционирует элементы самостоятельно.
+        foreach (LayoutGroup layout in панель.GetComponents<LayoutGroup>())
+            layout.enabled = false;
+        ContentSizeFitter fitter = панель.GetComponent<ContentSizeFitter>();
+        if (fitter != null) fitter.enabled = false;
+
         if (качествоDropdown == null)
         {
             foreach (ПунктикиГрафики менеджер in Resources.FindObjectsOfTypeAll<ПунктикиГрафики>())
