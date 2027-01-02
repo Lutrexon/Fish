@@ -787,11 +787,6 @@ using TMPro;
             return;
 
         НастроитьTMP(поле, 20f, 15f, 22f, false, TextAlignmentOptions.Center);
-        LayoutElement element = ПолучитьИлиДобавить<LayoutElement>(поле.gameObject);
-        element.minWidth = 110f;
-        element.preferredWidth = Mathf.Max(120f, поле.GetPreferredValues(поле.text).x + 24f);
-        element.flexibleWidth = 1f;
-        element.flexibleHeight = 0f;
     }
 
     private void НастроитьTMP(TMP_Text текст, float размер, float минимум, float максимум,
@@ -866,14 +861,6 @@ using TMPro;
             return child;
         }
         return null;
-    }
-
-    private T ПолучитьИлиДобавить<T>(GameObject объект) where T : Component
-    {
-        T компонент = объект.GetComponent<T>();
-        if (компонент == null)
-            компонент = объект.AddComponent<T>();
-        return компонент;
     }
 
     private void НарисоватьСеткуГрафика()
