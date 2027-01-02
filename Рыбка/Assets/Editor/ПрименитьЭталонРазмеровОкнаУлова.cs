@@ -97,25 +97,25 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             return false;
 
         Undo.RecordObject(main, "Компоновка центральной колонки улова");
-        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 261f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
+        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 340f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
         НастроитьПозицию(title as RectTransform, new Vector2(0f, -29f));
-        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -112f));
+        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -110f));
         НастроитьПозицию(rts as RectTransform, new Vector2(0f, -190f));
-        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -262f));
+        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -254f));
         НастроитьЦентрирование(titlePanel as RectTransform);
         НастроитьЦентрирование(descriptionPanel as RectTransform);
         if (descriptionContainer != null)
-            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 77f));
+            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 59f));
 
         // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
-        НастроитьРазмер(icon as RectTransform, new Vector2(72f, 72f));
+        НастроитьРазмер(icon as RectTransform, new Vector2(80f, 80f));
         НастроитьСлотИконки(icon as RectTransform, iconFrame as RectTransform,
             iconBackground as RectTransform, iconImage as RectTransform);
-        НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 54f));
+        НастроитьРамку(rtsFrame as RectTransform, new Vector2(406f, 58f));
         // Рамка веса становится внешним слоем, тёмная панель и текст размещаются внутри.
 
         // РТС: горизонтальная строка с фиксированными ширинами детей.
-        НастроитьРазмер(rts as RectTransform, new Vector2(360f, 48f));
+        НастроитьРазмер(rts as RectTransform, new Vector2(400f, 52f));
         GridLayoutGroup grid = rts.GetComponent<GridLayoutGroup>();
         if (grid != null)
         {
@@ -139,7 +139,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         НастроитьЭлементРТС(Найти(rts, "Тип"), 100f);
 
         // Вес: компактная плашка, а не растянутая полоса.
-        НастроитьРазмер(weight as RectTransform, new Vector2(152f, 46f));
+        НастроитьРазмер(weight as RectTransform, new Vector2(160f, 48f));
         НастроитьРазмер(weightPanel as RectTransform, new Vector2(146f, 40f));
         НастроитьРазмер(weightText as RectTransform, new Vector2(132f, 32f));
         НастроитьВнешнююПлашку(weight as RectTransform, weightFrame as RectTransform,
@@ -163,12 +163,12 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         descriptionSize.preferredHeight = -1f;
         descriptionSize.flexibleHeight = 0f;
 
-        НастроитьTMP(НайтиTMP(titlePanel), 24f, true, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(titlePanel), 26f, true, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Редкость"), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Стоимость"), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
         НастроитьTMP(НайтиTMP(rts, "Тип"), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(weight), 20f, false, false, TextAlignmentOptions.Center, Vector4.zero);
-        НастроитьTMP(НайтиTMP(descriptionPanel), 17f, false, true, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(weight), 21f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(descriptionPanel), 18f, false, true, TextAlignmentOptions.Center, Vector4.zero);
 
         Image iconComponent = iconImage != null ? iconImage.GetComponent<Image>() : null;
         if (iconComponent != null)
@@ -190,10 +190,10 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(serialized, "описание", description);
         Назначить(serialized, "описаниеПанель", descriptionPanel);
         Назначить(serialized, "описаниеРамка", descriptionFrame);
-        Назначить(serialized, "размерНазвание", new Vector2(360f, 48f));
+        Назначить(serialized, "размерНазвание", new Vector2(360f, 54f));
         Назначить(serialized, "минимальнаяШиринаНазвания", 240f);
         Назначить(serialized, "максимальнаяШиринаНазвания", 420f);
-        Назначить(serialized, "размерОписание", new Vector2(360f, 70f));
+        Назначить(serialized, "размерОписание", new Vector2(400f, 80f));
         Назначить(serialized, "выступРамки", 3f);
         serialized.ApplyModifiedPropertiesWithoutUndo();
         ПодготовитьРамку(titleFrame);
