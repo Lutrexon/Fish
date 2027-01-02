@@ -71,6 +71,24 @@ public class НастройкиВидео : MonoBehaviour
             return;
         }
 
+        if (качествоDropdown == null)
+        {
+            foreach (ПунктикиГрафики менеджер in Resources.FindObjectsOfTypeAll<ПунктикиГрафики>())
+                if (менеджер != null && менеджер.gameObject.scene.IsValid() && менеджер.dropdown != null)
+                {
+                    качествоDropdown = менеджер.dropdown;
+                    break;
+                }
+        }
+        if (режимОкнаDropdown == null)
+        {
+            foreach (ПунктикиОкна менеджер in Resources.FindObjectsOfTypeAll<ПунктикиОкна>())
+                if (менеджер != null && менеджер.gameObject.scene.IsValid() && менеджер.dropdown != null)
+                {
+                    режимОкнаDropdown = менеджер.dropdown;
+                    break;
+                }
+        }
         if (качествоDropdown == null || режимОкнаDropdown == null)
         {
             TMP_Dropdown[] найденные = панель.GetComponentsInChildren<TMP_Dropdown>(true);
