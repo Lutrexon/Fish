@@ -93,8 +93,7 @@ public sealed class НастройкиРазмеровОконУлова : MonoB
         bool titleChanged = текстНазвания != null && текстНазвания.text != последнийТекстНазвания;
         if (titleChanged)
         {
-            if (!Application.isPlaying || предпросмотрНазвания)
-                ОбновитьРазмерНазвания(Application.isPlaying && предпросмотрНазвания);
+            ОбновитьРазмерНазвания(Application.isPlaying && предпросмотрНазвания);
             последнийТекстНазвания = текстНазвания.text;
         }
 
