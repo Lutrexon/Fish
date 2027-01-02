@@ -41,6 +41,20 @@ public class ИнвентарьУлова : MonoBehaviour
     private bool камераМоглаДвигатьсяДоОкна;
     private bool окноЗакрывается;
     private Coroutine корутинаПаузы;
+    private ДанныеКарточкиУлова данныеКарточки;
+    private ГрафикУлова графикУлова;
+
+    private void Awake() => СоздатьПодсистемы();
+
+    private void СоздатьПодсистемы()
+    {
+        if (данныеКарточки == null)
+            данныеКарточки = new ДанныеКарточкиУлова(иконкаUI, названиеUI, описаниеUI,
+                редкость, вид, стоимость, вес, весобъект, цвет, описание, весомость);
+        if (графикУлова == null)
+            графикУлова = new ГрафикУлова(графикParent, префабТочки, количествоТочек,
+                красный, золотой, зелёный, названиеUI);
+    }
 
     [Header("График")]
     public Transform графикParent; // пустой объект на панели для линий
@@ -158,29 +172,8 @@ public class ИнвентарьУлова : MonoBehaviour
     private void ОбновитьТекущийЯзык()
     {
         if (пойманныеПредметы == null || пойманныеПредметы.Count == 0) return;
-
-        Предмет item = пойманныеПредметы[текущийИндекс];
-
-        // Название и описание
-        if (ЯзыкСистемы.инстанс.текущийЯзык == ЯзыкСистемы.Язык.Русский)
-        {
-            названиеUI.text = item.названиеРУ;
-            описаниеUI.text = item.описаниеРУ;
-
-            // ЛОКАЛИЗАЦИЯ РЕДКОСТИ И ВИДА
-            редкость.text = item.редкость.ToString();
-            вид.text = item.вид.ToString();
-        }
-        else
-        {
-            названиеUI.text = item.названиеEN;
-            описаниеUI.text = item.описаниеEN;
-
-            // ЛОКАЛИЗАЦИЯ РЕДКОСТИ И ВИДА
-            редкость.text = item.редкостьen.ToString();
-            вид.text = item.видEn.ToString();
-        }
-
+        СоздатьПодсистемы();
+        данныеКарточки.ОбновитьЯзык(пойманныеПредметы[текущийИндекс]);
     }
     public void ЦенаИВес(List<float> веса, List<float> цены)
     {
@@ -207,68 +200,13 @@ public class ИнвентарьУлова : MonoBehaviour
     private void ОбновитьUI()
     {
         визуал.ОбновитьКнопки(текущийИндекс);
-
         if (пойманныеПредметы == null || пойманныеПредметы.Count == 0) return;
-
+        СоздатьПодсистемы();
         Предмет item = пойманныеПредметы[текущийИндекс];
-
-        // Обновляем UI
-        иконкаUI.sprite = item.иконка;
-
-        ОбновитьТекущийЯзык();
-
-
-
-
-       
-
-        float весПредмета = 0f;
-        float ценаПредмета = 0f;
-
-        if (item.вид == Вид.Рыба || item.Рыба)
-        {
-            if (текущийИндекс < полученныеВесы.Count)
-                весПредмета = полученныеВесы[текущийИндекс];
-
-            string единица = ВесЛокализация.GetLocalized(item.Вес, ЯзыкСистемы.инстанс.текущийЯзык);
-            вес.text = $"{весПредмета:F2} {единица}";
-            весобъект.SetActive(true);
-        }
-        else
-        {
-            вес.text = " ";
-            весобъект.SetActive(false);
-        }
-
-        if (текущийИндекс < полученныеЦены.Count)
-            ценаПредмета = полученныеЦены[текущийИндекс];
-
-        стоимость.text = $"{ценаПредмета:F2} $";
-
-        // Цвета
-        цвет.ПрименитьЦвета();
-        описание.ПрименитьЦвета();
-        весомость.ПрименитьЦветЕслиЕстьСлово();
-
-        // ЧИСТИМ старый график
-        foreach (Transform child in графикParent)
-            Destroy(child.gameObject);
-
-        НарисоватьСеткуГрафика();
-
-        // РИСУЕМ новый
-        if (item.вид == Вид.Рыба || item.Рыба)
-        {
-            НарисоватьЛиниюМинСтоимость();
-            НарисоватьЛиниюМаксСтоимость();
-            if (текущийИндекс < полученныеЦены.Count)
-                НарисоватьЛиниюЦенаПредмета(полученныеЦены[текущийИндекс], item);
-            график.SetActive(true);
-        }
-        else
-        {
-            график.SetActive(false);
-        }
+        float цена = данныеКарточки.Обновить(item, текущийИндекс, полученныеВесы, полученныеЦены);
+        bool этоРыба = item.вид == Вид.Рыба || item.Рыба;
+        графикУлова.Обновить(item, цена);
+        if (график != null) график.SetActive(этоРыба);
     }
 
 
@@ -304,43 +242,13 @@ public class ИнвентарьУлова : MonoBehaviour
         }
     }
 
-    private void НарисоватьЛиниюМинСтоимость()
-    {
-        НарисоватьОтрезок(Vector2.zero, new Vector2(510f, 0f), золотой, 3.5f, false);
-    }
+    
 
-    private void НарисоватьЛиниюМаксСтоимость()
-    {
-        Color верхняяГраница = красный;
-        верхняяГраница.a = 0.32f;
-        НарисоватьЛоманую(400f, верхняяГраница, 2f, false);
-    }
+    
 
-    private void НарисоватьЛиниюЦенаПредмета(float цена, Предмет item)
-    {
-        float tЦена = Mathf.InverseLerp(item.МинСтоимость, item.МаксСтоимость, цена);
-        float высота = Mathf.Lerp(2f, 400f, tЦена);
-        НарисоватьЛоманую(высота, зелёный, 3.5f, true);
-    }
+    
 
-    private void СоздатьТочку(float x, float y, Color color)
-    {
-        GameObject точка = Instantiate(префабТочки, графикParent);
-        точка.name = "Узел графика";
-        RectTransform rt = точка.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x, y);
-        rt.sizeDelta = new Vector2(8f, 8f);
-        rt.localScale = Vector3.one;
-
-        Image img = точка.GetComponent<Image>();
-        if (img != null)
-        {
-            img.color = color;
-            img.raycastTarget = false;
-        }
-    }
+    
 
     public void ПоказатьСледующий()
     {
@@ -367,8 +275,8 @@ public class ИнвентарьУлова : MonoBehaviour
 
     private void ОчиститьГрафик()
     {
-        foreach (Transform child in графикParent)
-            Destroy(child.gameObject);
+        СоздатьПодсистемы();
+        графикУлова.Очистить();
     }
 
     private IEnumerator ЗакрытьСАнимацией()
@@ -448,122 +356,15 @@ public class ИнвентарьУлова : MonoBehaviour
         окноЗакрывается = false;
     }
 
-    private void НарисоватьСеткуГрафика()
-    {
-        if (графикParent == null || префабТочки == null)
-            return;
+    
 
-        Color сетка = new Color(0.18f, 0.39f, 0.37f, 0.32f);
-        for (int i = 1; i < 5; i++)
-        {
-            float y = i * 80f;
-            СоздатьПолосу(new Vector2(255f, y), new Vector2(510f, 2f), 0f, сетка);
-        }
-        for (int i = 1; i < 6; i++)
-        {
-            float x = i * 85f;
-            СоздатьПолосу(new Vector2(x, 200f), new Vector2(2f, 400f), 0f, сетка);
-        }
+    
 
-        Color оси = new Color(0.91f, 0.73f, 0.35f, 0.95f);
-        СоздатьПолосу(new Vector2(255f, 0f), new Vector2(510f, 3f), 0f, оси);
-        СоздатьПолосу(new Vector2(0f, 200f), new Vector2(3f, 400f), 0f, оси);
+    
 
-        for (int i = 1; i <= 5; i++)
-        {
-            float x = i * 85f;
-            СоздатьПолосу(new Vector2(x, 5f), new Vector2(2f, 10f), 0f, оси);
-        }
-        for (int i = 1; i <= 4; i++)
-        {
-            float y = i * 80f;
-            СоздатьПолосу(new Vector2(5f, y), new Vector2(10f, 2f), 0f, оси);
-        }
+    
 
-        СоздатьПодписьГрафика("MAX", new Vector2(10f, 382f), TextAlignmentOptions.Left);
-        СоздатьПодписьГрафика("0", new Vector2(10f, 12f), TextAlignmentOptions.Left);
-        СоздатьПодписьГрафика("MAX", new Vector2(475f, -18f), TextAlignmentOptions.Right);
-    }
-
-    private void СоздатьПолосу(Vector2 позиция, Vector2 размер, float угол, Color цвет)
-    {
-        GameObject объект = Instantiate(префабТочки, графикParent);
-        объект.name = "Декор графика";
-        RectTransform rect = объект.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = позиция;
-        rect.sizeDelta = размер;
-        rect.localScale = Vector3.one;
-        rect.localRotation = Quaternion.Euler(0f, 0f, угол);
-
-        Image image = объект.GetComponent<Image>();
-        if (image != null)
-        {
-            image.color = цвет;
-            image.raycastTarget = false;
-        }
-    }
-
-    private void СоздатьПодписьГрафика(string текст, Vector2 позиция, TextAlignmentOptions выравнивание)
-    {
-        GameObject объект = new GameObject("Подпись шкалы", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        объект.transform.SetParent(графикParent, false);
-
-        RectTransform rect = объект.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = позиция;
-        rect.sizeDelta = new Vector2(60f, 24f);
-
-        TMP_Text label = объект.GetComponent<TMP_Text>();
-        label.font = названиеUI != null ? названиеUI.font : null;
-        label.text = текст;
-        label.fontSize = 12f;
-        label.color = new Color(0.91f, 0.77f, 0.48f, 0.85f);
-        label.alignment = выравнивание;
-        label.raycastTarget = false;
-    }
-
-    private void НарисоватьОтрезок(Vector2 начало, Vector2 конец, Color цвет, float толщина, bool свечение)
-    {
-        Vector2 направление = конец - начало;
-        float длина = направление.magnitude;
-        if (длина <= 0.01f)
-            return;
-
-        float угол = Mathf.Atan2(направление.y, направление.x) * Mathf.Rad2Deg;
-        Vector2 центр = (начало + конец) * 0.5f;
-
-        if (свечение)
-        {
-            Color glow = цвет;
-            glow.a = 0.18f;
-            СоздатьПолосу(центр, new Vector2(длина, толщина * 2.8f), угол, glow);
-        }
-
-        СоздатьПолосу(центр, new Vector2(длина, толщина), угол, цвет);
-    }
-
-    private void НарисоватьЛоманую(float конечнаяВысота, Color цвет, float толщина, bool узлы)
-    {
-        int count = Mathf.Max(2, количествоТочек);
-        Vector2 предыдущая = Vector2.zero;
-
-        for (int i = 0; i <= count; i++)
-        {
-            float t = (float)i / count;
-            Vector2 текущая = new Vector2(Mathf.Lerp(0f, 510f, t), Mathf.Lerp(0f, конечнаяВысота, t));
-
-            if (i > 0)
-                НарисоватьОтрезок(предыдущая, текущая, цвет, толщина, узлы);
-
-            if (узлы && (i % 4 == 0 || i == count))
-                СоздатьТочку(текущая.x, текущая.y, цвет);
-
-            предыдущая = текущая;
-        }
-    }
+    
 
 
 }

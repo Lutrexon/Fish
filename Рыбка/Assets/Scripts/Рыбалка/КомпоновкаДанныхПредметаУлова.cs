@@ -28,6 +28,8 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private Vector2 размерОписание = new Vector2(400f, 72f);
     [SerializeField, Min(1f)] private float минимальнаяВысотаОписания = 72f;
     [SerializeField, Min(0f)] private float внутренниеОтступыОписания = 26f;
+    [SerializeField, Min(1f)] private float максимальнаяВысотаОписания = 150f;
+    [SerializeField, Min(0f)] private float отступДоКнопкиОК = 18f;
     [SerializeField, Min(1f)] private float минимальнаяШиринаОписания = 400f;
     [SerializeField, Min(1f)] private float максимальнаяШиринаОписания = 680f;
     [SerializeField, Min(0f)] private float безопасныйОтступДоКраёв = 48f;
@@ -81,29 +83,76 @@ public sealed class КомпоновкаДанныхПредметаУлова :
 
     private void ОбновитьРазмерОписания()
     {
-        if (описание == null)
-            return;
-
+        if (описание == null) return;
         float availableWidth = ПолучитьДоступнуюШиринуОписания();
         float width = Mathf.Clamp(размерОписание.x, минимальнаяШиринаОписания,
             Mathf.Min(максимальнаяШиринаОписания, availableWidth));
         float height = Mathf.Max(размерОписание.y, минимальнаяВысотаОписания);
 
-        if (текстОписания != null && !string.IsNullOrEmpty(текстОписания.text))
+        if (текстОписания != null)
         {
-            float naturalWidth = текстОписания.GetPreferredValues(текстОписания.text, 0f, 0f).x
-                + внутренниеОтступыОписания + выступРамки * 2f;
-            width = Mathf.Clamp(naturalWidth, минимальнаяШиринаОписания,
-                Mathf.Min(максимальнаяШиринаОписания, availableWidth));
-
-            float textWidth = Mathf.Max(1f, width - внутренниеОтступыОписания - выступРамки * 2f);
-            float preferredHeight = текстОписания.GetPreferredValues(текстОписания.text, textWidth, 0f).y;
-            height = Mathf.Max(минимальнаяВысотаОписания,
-                preferredHeight + внутренниеОтступыОписания + выступРамки * 2f);
+            текстОписания.enableWordWrapping = true;
+            текстОписания.overflowMode = TextOverflowModes.Ellipsis;
+            if (!string.IsNullOrEmpty(текстОписания.text))
+            {
+                float naturalWidth = текстОписания.GetPreferredValues(текстОписания.text, 0f, 0f).x
+                    + внутренниеОтступыОписания + выступРамки * 2f;
+                width = Mathf.Clamp(naturalWidth, минимальнаяШиринаОписания,
+                    Mathf.Min(максимальнаяШиринаОписания, availableWidth));
+                float textWidth = Mathf.Max(1f, width - внутренниеОтступыОписания - выступРамки * 2f);
+                float preferredHeight = текстОписания.GetPreferredValues(текстОписания.text, textWidth, 0f).y;
+                height = Mathf.Max(минимальнаяВысотаОписания,
+                    preferredHeight + внутренниеОтступыОписания + выступРамки * 2f);
+            }
         }
 
+        height = Mathf.Clamp(height, минимальнаяВысотаОписания, ПолучитьОграничениеВысотыОписания());
         описание.sizeDelta = new Vector2(width, height);
         последнийТекстОписания = текстОписания != null ? текстОписания.text : null;
+    }
+
+    private float ПолучитьОграничениеВысотыОписания()
+    {
+        float maxHeight = Mathf.Max(минимальнаяВысотаОписания, максимальнаяВысотаОписания);
+        RectTransform родитель = описание != null ? описание.parent as RectTransform : null;
+        if (родитель == null) return maxHeight;
+
+        Vector3 pivotLocal = родитель.InverseTransformPoint(описание.position);
+        float масштабY = Mathf.Max(0.0001f, описание.lossyScale.y);
+        float нижняяГраница = родитель.rect.yMin + отступДоКнопкиОК / масштабY;
+        float доступноПоРодителю = (pivotLocal.y - нижняяГраница) / Mathf.Max(0.01f, описание.pivot.y);
+        maxHeight = Mathf.Min(maxHeight, доступноПоРодителю);
+
+        float лучшийВерхКнопки = float.NegativeInfinity;
+        Vector3[] углыОписания = new Vector3[4];
+        описание.GetWorldCorners(углыОписания);
+        Button[] кнопки = transform.root.GetComponentsInChildren<Button>(true);
+        foreach (Button кнопка in кнопки)
+        {
+            if (кнопка == null) continue;
+            string имя = кнопка.name.ToLowerInvariant();
+            TMP_Text подпись = кнопка.GetComponentInChildren<TMP_Text>(true);
+            string текст = подпись != null ? подпись.text.Trim().ToLowerInvariant() : string.Empty;
+            if (!(имя.Contains("ок") || имя.Contains("ok") || текст == "ок" || текст == "ok"))
+                continue;
+            RectTransform rect = кнопка.transform as RectTransform;
+            if (rect == null) continue;
+            Vector3[] углыКнопки = new Vector3[4];
+            rect.GetWorldCorners(углыКнопки);
+            bool пересекаютсяПоX = углыКнопки[2].x > углыОписания[0].x &&
+                углыКнопки[0].x < углыОписания[2].x;
+            if (!пересекаютсяПоX) continue;
+            float верхКнопки = родитель.InverseTransformPoint(углыКнопки[1]).y;
+            if (верхКнопки < pivotLocal.y && верхКнопки > лучшийВерхКнопки)
+                лучшийВерхКнопки = верхКнопки;
+        }
+        if (!float.IsNegativeInfinity(лучшийВерхКнопки))
+        {
+            float доступноДоКнопки = (pivotLocal.y - лучшийВерхКнопки - отступДоКнопкиОК / масштабY)
+                / Mathf.Max(0.01f, описание.pivot.y);
+            maxHeight = Mathf.Min(maxHeight, доступноДоКнопки);
+        }
+        return Mathf.Max(минимальнаяВысотаОписания, maxHeight);
     }
 
     private float ПолучитьДоступнуюШиринуОписания()
@@ -120,33 +169,24 @@ public sealed class КомпоновкаДанныхПредметаУлова :
 
     private void НастроитьСлои(RectTransform окно, RectTransform рамка, RectTransform панель)
     {
-        if (окно == null || рамка == null || панель == null)
-            return;
-
-        if (рамка.parent != окно)
-            рамка.SetParent(окно, false);
-        if (панель.parent != окно)
-            панель.SetParent(окно, false);
-
-        // Панель и рамка — декоративные слои одного окна. Родительский
-        // HorizontalLayoutGroup не должен раскладывать их как обычных детей.
+        if (окно == null || рамка == null || панель == null) return;
+        if (рамка.parent != окно) рамка.SetParent(окно, false);
+        if (панель.parent != окно) панель.SetParent(окно, false);
         ИсключитьИзАвторазметки(панель);
         ИсключитьИзАвторазметки(рамка);
 
-        // Масштаб рамки определяет её фактический размер. Панели задаём тот же
-        // масштаб, чтобы края совпадали и при scale рамки, отличном от единицы.
+        // Панель подгоняется под реальные размеры рамки. Саму рамку не меняем.
+        Vector3 центрРамки = окно.InverseTransformPoint(рамка.TransformPoint(рамка.rect.center));
         панель.localScale = рамка.localScale;
         панель.localRotation = рамка.localRotation;
-
-        // Центрируем оба слоя в одной системе координат; панель немного меньше,
-        // чтобы золотой контур оставался видимым со всех сторон.
-        НастроитьЦентрированныйСлой(рамка, окно.rect.size);
-        НастроитьЦентрированныйСлой(панель,
-            new Vector2(Mathf.Max(0f, окно.rect.width - выступРамки * 2f),
-                        Mathf.Max(0f, окно.rect.height - выступРамки * 2f)));
+        панель.anchorMin = панель.anchorMax = new Vector2(0.5f, 0.5f);
+        панель.pivot = new Vector2(0.5f, 0.5f);
+        панель.anchoredPosition3D = центрРамки;
+        панель.sizeDelta = new Vector2(
+            Mathf.Max(0f, рамка.rect.width - выступРамки * 2f),
+            Mathf.Max(0f, рамка.rect.height - выступРамки * 2f));
 
         рамка.SetAsLastSibling();
-
         Image image = рамка.GetComponent<Image>();
         if (image != null && image.sprite != null)
         {
@@ -156,9 +196,7 @@ public sealed class КомпоновкаДанныхПредметаУлова :
                 image.pixelsPerUnitMultiplier = 1f;
             }
             else
-            {
                 Debug.LogWarning($"У рамки {рамка.name} спрайт не содержит 9-slice Borders. Проверьте Sprite Editor.", рамка);
-            }
         }
     }
 
