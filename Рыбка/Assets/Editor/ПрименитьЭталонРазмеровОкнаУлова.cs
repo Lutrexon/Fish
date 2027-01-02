@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v4";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v5";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -167,7 +167,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         if (descriptionSize == null)
             descriptionSize = Undo.AddComponent<LayoutElement>(descriptionPanel.gameObject);
         Undo.RecordObject(descriptionSize, "Задать минимальную высоту описания");
-        descriptionSize.minHeight = 76f;
+        descriptionSize.minHeight = 72f;
         descriptionSize.preferredHeight = -1f;
         descriptionSize.flexibleHeight = 0f;
 
@@ -198,10 +198,13 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         Назначить(serialized, "описание", description);
         Назначить(serialized, "описаниеПанель", descriptionPanel);
         Назначить(serialized, "описаниеРамка", descriptionFrame);
+        Назначить(serialized, "текстОписания", НайтиTMP(descriptionPanel));
         Назначить(serialized, "размерНазвание", new Vector2(360f, 54f));
         Назначить(serialized, "минимальнаяШиринаНазвания", 240f);
         Назначить(serialized, "максимальнаяШиринаНазвания", 420f);
-        Назначить(serialized, "размерОписание", new Vector2(400f, 80f));
+        Назначить(serialized, "размерОписание", new Vector2(400f, 72f));
+        Назначить(serialized, "минимальнаяВысотаОписания", 72f);
+        Назначить(serialized, "внутренниеОтступыОписания", 26f);
         Назначить(serialized, "выступРамки", 3f);
         serialized.ApplyModifiedPropertiesWithoutUndo();
         ПодготовитьРамку(titleFrame);
