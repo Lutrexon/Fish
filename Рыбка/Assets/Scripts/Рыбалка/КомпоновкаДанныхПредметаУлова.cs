@@ -13,13 +13,13 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private RectTransform название;
     [SerializeField] private RectTransform названиеПанель;
     [SerializeField] private RectTransform названиеРамка;
-    [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 56f);
+    [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 58f);
 
     [Header("Окно описания")]
     [SerializeField] private RectTransform описание;
     [SerializeField] private RectTransform описаниеПанель;
     [SerializeField] private RectTransform описаниеРамка;
-    [SerializeField] private Vector2 размерОписание = new Vector2(382f, 76f);
+    [SerializeField] private Vector2 размерОписание = new Vector2(382f, 82f);
 
     [Header("Рамки")]
     [SerializeField, Min(0f)] private float выступРамки = 3f;
