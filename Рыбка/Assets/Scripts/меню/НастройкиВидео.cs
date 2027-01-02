@@ -412,11 +412,31 @@ public class НастройкиВидео : MonoBehaviour
         if (value <= 0)
         {
             QualitySettings.shadows = ShadowQuality.Disable;
+            УстановитьСвойствоPipeline("supportsMainLightShadows", false);
+            УстановитьСвойствоPipeline("supportsAdditionalLightShadows", false);
             return;
         }
 
         QualitySettings.shadows = value == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;
         QualitySettings.shadowResolution = value == 1 ? ShadowResolution.Low : value == 2 ? ShadowResolution.Medium : ShadowResolution.VeryHigh;
+
+        int resolution = value == 1 ? 512 : value == 2 ? 1024 : 2048;
+        УстановитьСвойствоPipeline("supportsMainLightShadows", true);
+        УстановитьСвойствоPipeline("supportsAdditionalLightShadows", value >= 2);
+        УстановитьСвойствоPipeline("mainLightShadowmapResolution", resolution);
+        УстановитьСвойствоPipeline("additionalLightsShadowmapResolution", resolution);
+    }
+
+    private static void УстановитьСвойствоPipeline(string name, object value)
+    {
+        object pipeline = ПолучитьАктивныйRenderPipeline();
+        if (pipeline == null) return;
+        PropertyInfo property = pipeline.GetType().GetProperty(name);
+        if (property == null || !property.CanWrite) return;
+        object converted = property.PropertyType.IsEnum
+            ? Enum.ToObject(property.PropertyType, value)
+            : Convert.ChangeType(value, property.PropertyType);
+        property.SetValue(pipeline, converted);
     }
 
     private static void ПрименитьОсвещение(int value)
