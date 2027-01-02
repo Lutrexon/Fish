@@ -90,6 +90,10 @@ using TMPro;
         {
             адаптивнаяВерсткаНастроена = false;
             НастроитьАдаптивнуюВерстку();
+#if UNITY_EDITOR
+            if (gameObject.scene.IsValid())
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
         }
     }
 
