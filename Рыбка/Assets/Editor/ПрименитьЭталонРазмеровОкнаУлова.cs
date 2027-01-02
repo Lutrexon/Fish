@@ -16,7 +16,7 @@ using TMPro;
 [InitializeOnLoad]
 public static class ПрименитьЭталонРазмеровОкнаУлова
 {
-    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v6";
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v7";
 
     static ПрименитьЭталонРазмеровОкнаУлова()
     {
@@ -132,7 +132,19 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         }
         HorizontalLayoutGroup horizontal = rts.GetComponent<HorizontalLayoutGroup>();
         if (horizontal == null)
+        {
             horizontal = Undo.AddComponent<HorizontalLayoutGroup>(rts.gameObject);
+            // Undo.AddComponent может вернуть null при ошибке редакторного добавления.
+            if (horizontal == null)
+                horizontal = rts.GetComponent<HorizontalLayoutGroup>();
+        }
+
+        if (horizontal == null)
+        {
+            Debug.LogError($"Не удалось создать HorizontalLayoutGroup на объекте «{rts.name}». Проверьте объект панели РТС и повторите миграцию.", rts);
+            return false;
+        }
+
         Undo.RecordObject(horizontal, "Настроить горизонтальную строку РТС");
         horizontal.padding = new RectOffset(16, 16, 6, 6);
         horizontal.spacing = 20f;
@@ -327,7 +339,18 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         RectTransform rect = target as RectTransform;
         if (rect != null) НастроитьРазмер(rect, new Vector2(width, 40f));
         LayoutElement element = target.GetComponent<LayoutElement>();
-        if (element == null) element = Undo.AddComponent<LayoutElement>(target.gameObject);
+        if (element == null)
+        {
+            element = Undo.AddComponent<LayoutElement>(target.gameObject);
+            if (element == null)
+                element = target.GetComponent<LayoutElement>();
+        }
+        if (element == null)
+        {
+            Debug.LogError($"Не удалось создать LayoutElement на объекте «{target.name}».", target);
+            return;
+        }
+
         Undo.RecordObject(element, "Задать размер элемента РТС");
         element.minWidth = width;
         element.preferredWidth = width;
