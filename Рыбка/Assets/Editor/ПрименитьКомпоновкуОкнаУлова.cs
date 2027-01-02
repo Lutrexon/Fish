@@ -60,24 +60,24 @@ public static class ПрименитьКомпоновкуОкнаУлова
             return false;
 
         GameObject[] roots = scene.GetRootGameObjects();
-        КомпоновкаДанныхПредметаУлова layout = null;
+        НастройкиИнтерфейсаУлова settings = null;
 
         foreach (GameObject root in roots)
         {
-            layout = root.GetComponentInChildren<КомпоновкаДанныхПредметаУлова>(true);
-            if (layout != null)
+            settings = root.GetComponentInChildren<НастройкиИнтерфейсаУлова>(true);
+            if (settings != null)
                 break;
         }
 
-        if (layout == null)
+        if (settings == null)
         {
-            Debug.LogWarning("Не найден компонент КомпоновкаДанныхПредметаУлова на объекте «Данные предмета».");
+            Debug.LogWarning("Не найден компонент НастройкиИнтерфейсаУлова на объекте «Данные предмета».");
             return false;
         }
 
-        Undo.RecordObject(layout, "Изменить размеры окон названия и описания");
-        layout.ПрименитьРазмерыОкон();
-        EditorUtility.SetDirty(layout);
+        Undo.RecordObject(settings, "Изменить размеры окон названия и описания");
+        settings.ПрименитьНастройки();
+        EditorUtility.SetDirty(settings);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         return true;
