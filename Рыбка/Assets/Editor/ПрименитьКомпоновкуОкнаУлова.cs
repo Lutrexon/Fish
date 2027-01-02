@@ -24,6 +24,13 @@ public static class ПрименитьКомпоновкуОкнаУлова
             EditorApplication.delayCall += () => Применить(scene);
     }
 
+    [MenuItem("Fish/Применить компоновку окна улова")]
+    private static void ПрименитьИзМеню()
+    {
+        примененоВЭтойСессии = false;
+        Применить(SceneManager.GetActiveScene());
+    }
+
     private static void ПрименитьКАктивнойСцене()
     {
         Scene scene = SceneManager.GetActiveScene();
@@ -115,7 +122,8 @@ public static class ПрименитьКомпоновкуОкнаУлова
         НастроитьИзображение(titlePanel);
         НастроитьИзображение(descriptionPanel);
         НастроитьИзображение(rts);
-        НастроитьИзображение(weight);
+        НастроитьИзображение(НайтиДочерний(weight, "Panel"));
+        НастроитьИзображение(НайтиДочерний(weight, "Рамка (5)"));
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
