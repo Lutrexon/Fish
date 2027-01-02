@@ -1,0 +1,292 @@
+#if UNITY_EDITOR
+using System;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
+
+/// <summary>
+/// Одноразовая настройка размеров центральной карточки и читаемости TMP.
+/// Не меняет цвета, внешний вид графика или глобальные Canvas Scaler.
+/// Размеры окон названия и описания принадлежат компоненту
+/// КомпоновкаДанныхПредметаУлова на объекте «Данные предмета».
+/// </summary>
+[InitializeOnLoad]
+public static class ПрименитьЭталонРазмеровОкнаУлова
+{
+    private const string Ключ = "Fish.CatchWindow.ReferenceLayout.v1";
+
+    static ПрименитьЭталонРазмеровОкнаУлова()
+    {
+        EditorSceneManager.sceneOpened += ПриОткрытииСцены;
+        EditorApplication.delayCall += ПрименитьКАктивнойСцене;
+    }
+
+    private static void ПриОткрытииСцены(Scene scene, OpenSceneMode mode)
+    {
+        EditorApplication.delayCall += () => ПрименитьОдинРаз(scene);
+    }
+
+    private static void ПрименитьКАктивнойСцене()
+    {
+        ПрименитьОдинРаз(SceneManager.GetActiveScene());
+    }
+
+    private static void ПрименитьОдинРаз(Scene scene)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !ПодходящаяСцена(scene))
+            return;
+
+        string key = Ключ + scene.path;
+        if (EditorPrefs.GetBool(key, false))
+            return;
+
+        if (Применить(scene))
+        {
+            EditorPrefs.SetBool(key, true);
+            Debug.Log("Эталонные размеры центральной карточки улова применены и сохранены в Edit Mode.");
+        }
+    }
+
+    [MenuItem("Fish/Применить эталонные размеры карточки улова")]
+    private static void ПрименитьИзМеню()
+    {
+        Применить(SceneManager.GetActiveScene());
+    }
+
+    private static bool ПодходящаяСцена(Scene scene)
+    {
+        return scene.IsValid() && scene.isLoaded &&
+            scene.path.EndsWith("/SampleScene.unity", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool Применить(Scene scene)
+    {
+        if (!ПодходящаяСцена(scene))
+            return false;
+
+        Transform fishing = Найти(scene, "Рыбалка");
+        if (fishing == null)
+            return false;
+
+        Transform dataRoot = Найти(fishing, "Данные предмета");
+        Transform main = Найти(dataRoot, "Основная группа");
+        Transform descriptionContainer = Найти(dataRoot, "Контейнер описания");
+        Transform title = Найти(fishing, "Название улова");
+        Transform titlePanel = Найти(title, "Panel");
+        Transform titleFrame = НайтиПоНачалу(title, "Рамка (Название");
+        Transform icon = Найти(main, "Контейнер иконки");
+        Transform iconBackground = НайтиПоНачалу(icon, "Фон иконки");
+        Transform iconFrame = НайтиПоНачалу(icon, "Рамка (Фон иконки");
+        Transform iconImage = НайтиПоНачалу(icon, "Иконка предмета");
+        Transform rts = НайтиПоНачалу(fishing, "Панель редкости");
+        Transform rtsFrame = НайтиПоНачалу(rts, "Рамка (Панель редкости");
+        Transform weight = Найти(fishing, "Вес улова");
+        Transform weightPanel = Найти(weight, "Panel");
+        Transform weightText = Найти(weight, "Вес");
+        Transform weightFrame = Найти(weight, "Рамка (5)");
+        Transform description = Найти(fishing, "Описание улова");
+        Transform descriptionPanel = Найти(description, "Panel");
+        Transform descriptionFrame = Найти(description, "Золотая рамка описания");
+
+        if (dataRoot == null || main == null || title == null || titlePanel == null ||
+            icon == null || rts == null || weight == null || description == null ||
+            descriptionPanel == null)
+            return false;
+
+        Undo.RecordObject(main, "Компоновка центральной колонки улова");
+        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 260f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
+        НастроитьПозицию(title as RectTransform, new Vector2(0f, -28f));
+        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -103f));
+        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -175f));
+        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -235f));
+        if (descriptionContainer != null)
+            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 78f));
+
+        // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
+        НастроитьРазмер(icon as RectTransform, new Vector2(72f, 72f));
+        НастроитьРазмер(iconBackground as RectTransform, new Vector2(68f, 68f));
+        НастроитьРазмер(iconImage as RectTransform, new Vector2(60f, 60f));
+        НастроитьРамку(rtsFrame as RectTransform, new Vector2(366f, 56f));
+        НастроитьРамку(weightFrame as RectTransform, new Vector2(154f, 54f));
+
+        // РТС: горизонтальная строка с фиксированными ширинами детей.
+        НастроитьРазмер(rts as RectTransform, new Vector2(360f, 50f));
+        GridLayoutGroup grid = rts.GetComponent<GridLayoutGroup>();
+        if (grid != null)
+        {
+            Undo.RecordObject(grid, "Отключить сетку РТС");
+            grid.enabled = false;
+        }
+        HorizontalLayoutGroup horizontal = rts.GetComponent<HorizontalLayoutGroup>();
+        if (horizontal == null)
+            horizontal = Undo.AddComponent<HorizontalLayoutGroup>(rts.gameObject);
+        Undo.RecordObject(horizontal, "Настроить горизонтальную строку РТС");
+        horizontal.padding = new RectOffset(16, 16, 6, 6);
+        horizontal.spacing = 24f;
+        horizontal.childAlignment = TextAnchor.MiddleCenter;
+        horizontal.childControlWidth = false;
+        horizontal.childControlHeight = false;
+        horizontal.childForceExpandWidth = false;
+        horizontal.childForceExpandHeight = false;
+
+        НастроитьРазмер(Найти(rts, "Редкость") as RectTransform, new Vector2(100f, 38f));
+        НастроитьРазмер(Найти(rts, "Стоимость") as RectTransform, new Vector2(70f, 38f));
+        НастроитьРазмер(Найти(rts, "Тип") as RectTransform, new Vector2(90f, 38f));
+
+        // Вес: компактная плашка, а не растянутая полоса.
+        НастроитьРазмер(weight as RectTransform, new Vector2(148f, 48f));
+        НастроитьРазмер(weightPanel as RectTransform, new Vector2(142f, 42f));
+        НастроитьРазмер(weightText as RectTransform, new Vector2(132f, 36f));
+
+        // Внутренние отступы title/description. Размеры самих окон меняет только компонент на Данные предмета.
+        НастроитьОтступы(titlePanel, new RectOffset(16, 16, 6, 6));
+        НастроитьОтступы(descriptionPanel, new RectOffset(13, 13, 10, 10));
+
+        НастроитьTMP(НайтиTMP(titlePanel), 26f, true, false, TextAlignmentOptions.Center, new Vector4(16f, 6f, 16f, 6f));
+        НастроитьTMP(НайтиTMP(rts, "Редкость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(rts, "Стоимость"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(rts, "Тип"), 22f, false, false, TextAlignmentOptions.Center, Vector4.zero);
+        НастроитьTMP(НайтиTMP(weight), 22f, false, false, TextAlignmentOptions.Center, new Vector4(8f, 6f, 8f, 6f));
+        НастроитьTMP(НайтиTMP(descriptionPanel), 19f, false, true, TextAlignmentOptions.Center, new Vector4(13f, 10f, 13f, 10f));
+
+        Image iconComponent = iconImage != null ? iconImage.GetComponent<Image>() : null;
+        if (iconComponent != null)
+        {
+            Undo.RecordObject(iconComponent, "Сохранить пропорции иконки предмета");
+            iconComponent.preserveAspect = true;
+        }
+
+        // Связываем только два окна с компонентом, который отвечает исключительно за их размеры и рамки.
+        КомпоновкаДанныхПредметаУлова sizeComponent = dataRoot.GetComponent<КомпоновкаДанныхПредметаУлова>();
+        if (sizeComponent == null)
+            sizeComponent = Undo.AddComponent<КомпоновкаДанныхПредметаУлова>(dataRoot.gameObject);
+
+        SerializedObject serialized = new SerializedObject(sizeComponent);
+        Назначить(serialized, "название", title);
+        Назначить(serialized, "названиеПанель", titlePanel);
+        Назначить(serialized, "названиеРамка", titleFrame);
+        Назначить(serialized, "описание", description);
+        Назначить(serialized, "описаниеПанель", descriptionPanel);
+        Назначить(serialized, "описаниеРамка", descriptionFrame);
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        sizeComponent.ПрименитьРазмерыОкон();
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        return true;
+    }
+
+    private static void Назначить(SerializedObject so, string propertyName, Transform value)
+    {
+        SerializedProperty property = so.FindProperty(propertyName);
+        if (property != null)
+            property.objectReferenceValue = value;
+    }
+
+    private static void НастроитьКонтейнер(RectTransform rect, Vector2 size, Vector2 position, Vector2 pivot)
+    {
+        if (rect == null) return;
+        Undo.RecordObject(rect, "Настроить центральную колонку");
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = pivot;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+    }
+
+    private static void НастроитьПозицию(RectTransform rect, Vector2 position)
+    {
+        if (rect == null) return;
+        Undo.RecordObject(rect, "Расположить элемент центральной колонки");
+        rect.anchoredPosition = position;
+    }
+
+    private static void НастроитьРазмер(RectTransform rect, Vector2 size)
+    {
+        if (rect == null) return;
+        Undo.RecordObject(rect, "Настроить размер элемента улова");
+        rect.sizeDelta = size;
+        rect.localScale = Vector3.one;
+    }
+
+    private static void НастроитьРамку(RectTransform frame, Vector2 visibleSize)
+    {
+        if (frame == null) return;
+        Undo.RecordObject(frame, "Подогнать рамку РТС/веса");
+        frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
+        frame.pivot = new Vector2(0.5f, 0.5f);
+        frame.anchoredPosition = Vector2.zero;
+        float scale = Mathf.Max(0.001f, Mathf.Abs(frame.localScale.x));
+        frame.sizeDelta = visibleSize / scale;
+    }
+
+    private static void НастроитьОтступы(Transform target, RectOffset padding)
+    {
+        if (target == null) return;
+        HorizontalLayoutGroup group = target.GetComponent<HorizontalLayoutGroup>();
+        if (group == null) return;
+        Undo.RecordObject(group, "Настроить внутренние отступы панели");
+        group.padding = padding;
+        group.childAlignment = TextAnchor.MiddleCenter;
+        group.childForceExpandWidth = true;
+        group.childForceExpandHeight = true;
+    }
+
+    private static void НастроитьTMP(TMP_Text text, float size, bool bold, bool wrapping,
+        TextAlignmentOptions alignment, Vector4 margin)
+    {
+        if (text == null) return;
+        Undo.RecordObject(text, "Настроить читаемость TMP");
+        text.fontSize = size;
+        text.enableAutoSizing = false;
+        text.fontWeight = bold ? FontWeight.Bold : FontWeight.Regular;
+        text.textWrappingMode = wrapping ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        text.alignment = alignment;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.margin = margin;
+    }
+
+    private static TMP_Text НайтиTMP(Transform parent, string childName = null)
+    {
+        Transform target = string.IsNullOrEmpty(childName) ? parent : Найти(parent, childName);
+        return target != null ? target.GetComponentInChildren<TMP_Text>(true) : null;
+    }
+
+    private static Transform Найти(Scene scene, string name)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            Transform found = Найти(root.transform, name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static Transform Найти(Transform parent, string name)
+    {
+        if (parent == null) return null;
+        if (parent.name == name) return parent;
+        foreach (Transform child in parent)
+        {
+            Transform found = Найти(child, name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static Transform НайтиПоНачалу(Transform parent, string prefix)
+    {
+        if (parent == null) return null;
+        foreach (Transform child in parent)
+        {
+            if (child.name.StartsWith(prefix, StringComparison.Ordinal))
+                return child;
+            Transform found = НайтиПоНачалу(child, prefix);
+            if (found != null) return found;
+        }
+        return null;
+    }
+}
+#endif
