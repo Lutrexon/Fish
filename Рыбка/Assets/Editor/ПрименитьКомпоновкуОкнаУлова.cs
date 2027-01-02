@@ -46,13 +46,17 @@ public static class ПрименитьКомпоновкуОкнаУлова
         Transform iconBackground = НайтиДочернийПоНачалу(fishing, "Фон иконки");
         Transform iconFrame = НайтиДочернийПоНачалу(fishing, "Рамка (Фон иконки");
         Transform icon = НайтиДочернийПоНачалу(fishing, "Иконка предмета");
-        Transform iconContainer = НайтиДочерний(dataRoot, "Контейнер иконки");
-        if (iconContainer == null)
-            iconContainer = СоздатьКонтейнер("Контейнер иконки", dataRoot);
+        Transform mainContainer = НайтиДочерний(dataRoot, "Основная группа");
+        if (mainContainer == null)
+            mainContainer = СоздатьКонтейнер("Основная группа", dataRoot);
 
-        Transform infoContainer = НайтиДочерний(fishing, "Контейнер информации");
-        if (infoContainer == null)
-            infoContainer = СоздатьКонтейнер("Контейнер информации", dataRoot);
+        Transform descriptionContainer = НайтиДочерний(dataRoot, "Контейнер описания");
+        if (descriptionContainer == null)
+            descriptionContainer = СоздатьКонтейнер("Контейнер описания", dataRoot);
+
+        Transform iconContainer = НайтиДочерний(mainContainer, "Контейнер иконки");
+        if (iconContainer == null)
+            iconContainer = СоздатьКонтейнер("Контейнер иконки", mainContainer);
 
         Transform rts = НайтиДочернийПоНачалу(fishing, "Панель редкости");
         Transform rtsFrame = НайтиДочернийПоНачалу(fishing, "Рамка (Панель редкости");
@@ -62,20 +66,21 @@ public static class ПрименитьКомпоновкуОкнаУлова
         Transform descriptionPanel = НайтиДочерний(description, "Panel");
         Transform chart = НайтиДочерний(fishing, "График улова");
 
-        // Все элементы, относящиеся к карточке предмета, становятся потомками одного root.
-        ПереместитьВКонтейнер(title, dataRoot);
+        // Основная группа и описание — два независимых контейнера внутри Данные предмета.
+        ПереместитьВКонтейнер(mainContainer, dataRoot);
+        ПереместитьВКонтейнер(descriptionContainer, dataRoot);
+        ПереместитьВКонтейнер(title, mainContainer);
         ПереместитьВКонтейнер(titleFrame, title);
-        ПереместитьВКонтейнер(iconContainer, dataRoot);
-        ПереместитьВКонтейнер(infoContainer, dataRoot);
-        ПереместитьВКонтейнер(description, dataRoot);
+        ПереместитьВКонтейнер(iconContainer, mainContainer);
+        ПереместитьВКонтейнер(rts, mainContainer);
+        ПереместитьВКонтейнер(weight, mainContainer);
+        ПереместитьВКонтейнер(description, descriptionContainer);
 
         ПереместитьВКонтейнер(iconBackground, iconContainer);
         ПереместитьВКонтейнер(iconFrame, iconContainer);
         ПереместитьВКонтейнер(icon, iconContainer);
 
         // РТС и её декоративная рамка находятся в одном Grid-контейнере.
-        ПереместитьВКонтейнер(rts, infoContainer);
-        ПереместитьВКонтейнер(weight, infoContainer);
         ПереместитьВКонтейнер(rtsFrame, rts);
         if (rtsFrame != null)
         {
@@ -100,17 +105,16 @@ public static class ПрименитьКомпоновкуОкнаУлова
             grid.childAlignment = TextAnchor.MiddleCenter;
         }
 
-        // Название: вверху карточки, ниже — иконка, характеристики и описание.
-        НастроитьRect(title as RectTransform, new Vector2(0f, 310f), new Vector2(560f, 96f));
+        // Размеры фиксируются в сцене; расстояния рассчитывает компонент на Данные предмета.
+        НастроитьRect(title as RectTransform, Vector2.zero, new Vector2(560f, 96f));
         НастроитьRect(titlePanel as RectTransform, Vector2.zero, new Vector2(560f, 96f));
         НастроитьRect(НайтиTMPRect(titlePanel), Vector2.zero, new Vector2(520f, 64f));
-        НастроитьРамкуПоКонтуру(titleFrame as RectTransform);
+        НастроитьРамкуПоПанели(titleFrame as RectTransform, titlePanel as RectTransform);
         if (titleFrame != null) titleFrame.SetAsLastSibling();
         Отключить<ContentSizeFitter>(title);
         Отключить<HorizontalLayoutGroup>(title);
-        if (titleFrame != null) titleFrame.SetAsFirstSibling();
 
-        НастроитьRect(iconContainer as RectTransform, new Vector2(0f, 120f), new Vector2(150f, 150f));
+        НастроитьRect(iconContainer as RectTransform, Vector2.zero, new Vector2(150f, 150f));
         НастроитьRect(iconBackground as RectTransform, Vector2.zero, new Vector2(140f, 140f));
         НастроитьRect(iconFrame as RectTransform, Vector2.zero, new Vector2(148f, 148f));
         НастроитьRect(icon as RectTransform, Vector2.zero, new Vector2(112f, 112f));
@@ -118,23 +122,39 @@ public static class ПрименитьКомпоновкуОкнаУлова
         if (iconFrame != null) iconFrame.SetAsLastSibling();
         if (icon != null) icon.SetAsLastSibling();
 
-        НастроитьRect(infoContainer as RectTransform, new Vector2(0f, -60f), new Vector2(780f, 190f));
-        НастроитьRect(rts as RectTransform, new Vector2(0f, 48f), new Vector2(720f, 72f));
-        НастроитьРамкуПоКонтуру(rtsFrame as RectTransform);
+        НастроитьRect(rts as RectTransform, Vector2.zero, new Vector2(720f, 72f));
+        НастроитьРамкуПоПанели(rtsFrame as RectTransform, rts as RectTransform);
         if (rtsFrame != null) rtsFrame.SetAsLastSibling();
-        НастроитьRect(weight as RectTransform, new Vector2(0f, -48f), new Vector2(360f, 72f));
-        НастроитьRect(НайтиДочерний(weight, "Panel") as RectTransform,
-            Vector2.zero, new Vector2(360f, 72f));
-        НастроитьРамкуПоКонтуру(НайтиДочерний(weight, "Рамка (5)") as RectTransform);
+
+        НастроитьRect(weight as RectTransform, Vector2.zero, new Vector2(360f, 72f));
+        Transform weightPanel = НайтиДочерний(weight, "Panel");
         Transform weightFrame = НайтиДочерний(weight, "Рамка (5)");
+        НастроитьRect(weightPanel as RectTransform, Vector2.zero, new Vector2(360f, 72f));
+        НастроитьРамкуПоПанели(weightFrame as RectTransform, weightPanel as RectTransform);
         if (weightFrame != null) weightFrame.SetAsLastSibling();
         НастроитьRect(НайтиДочерний(weight, "Вес") as RectTransform,
             new Vector2(12f, 0f), new Vector2(270f, 52f));
 
-        НастроитьRect(description as RectTransform, new Vector2(0f, -300f), new Vector2(760f, 200f));
+        НастроитьRect(description as RectTransform, Vector2.zero, new Vector2(760f, 200f));
         НастроитьRect(descriptionPanel as RectTransform, Vector2.zero, new Vector2(760f, 200f));
         НастроитьRect(НайтиTMPRect(descriptionPanel), new Vector2(0f, -8f), new Vector2(700f, 150f));
         Отключить<HorizontalLayoutGroup>(descriptionPanel);
+
+        КомпоновкаДанныхПредметаУлова layout = ПолучитьИлиДобавить<КомпоновкаДанныхПредметаУлова>(dataRoot.gameObject);
+        if (layout != null)
+        {
+            SerializedObject so = new SerializedObject(layout);
+            so.FindProperty("основнойКонтейнер").objectReferenceValue = mainContainer as RectTransform;
+            so.FindProperty("контейнерОписания").objectReferenceValue = descriptionContainer as RectTransform;
+            so.FindProperty("название").objectReferenceValue = title as RectTransform;
+            so.FindProperty("иконка").objectReferenceValue = iconContainer as RectTransform;
+            so.FindProperty("панельХарактеристик").objectReferenceValue = rts as RectTransform;
+            so.FindProperty("вес").objectReferenceValue = weight as RectTransform;
+            so.FindProperty("описание").objectReferenceValue = description as RectTransform;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            layout.ПрименитьКомпоновку();
+            EditorUtility.SetDirty(layout);
+        }
 
         // График остаётся отдельным элементом и не входит в карточку данных предмета.
         НастроитьRect(chart as RectTransform, new Vector2(998.1639f, 463.15018f), new Vector2(600f, 500f));
@@ -234,16 +254,15 @@ public static class ПрименитьКомпоновкуОкнаУлова
         child.SetParent(parent, false);
     }
 
-    private static void НастроитьРамкуПоКонтуру(RectTransform frame)
+    private static void НастроитьРамкуПоПанели(RectTransform frame, RectTransform panel)
     {
-        if (frame == null) return;
+        if (frame == null || panel == null) return;
         Undo.RecordObject(frame, "Совместить рамку с панелью");
-        frame.anchorMin = Vector2.zero;
-        frame.anchorMax = Vector2.one;
-        frame.pivot = new Vector2(0.5f, 0.5f);
-        frame.offsetMin = Vector2.zero;
-        frame.offsetMax = Vector2.zero;
-        frame.localScale = Vector3.one;
+        frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
+        frame.pivot = panel.pivot;
+        frame.anchoredPosition = panel.anchoredPosition;
+        frame.sizeDelta = panel.sizeDelta;
+        frame.localScale = Vector3.one * 0.59f;
         frame.localRotation = Quaternion.identity;
     }
 
