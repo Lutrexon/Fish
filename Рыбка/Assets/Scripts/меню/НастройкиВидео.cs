@@ -73,7 +73,7 @@ public class НастройкиВидео : MonoBehaviour
             }
 
             foreach (TMP_Text текст in сосед.GetComponentsInChildren<TMP_Text>(true))
-                текст.text = english ? "Video" : "Видео\\n";
+                текст.text = english ? "Video" : "Видео\n";
         }
     }
 
