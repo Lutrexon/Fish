@@ -17,8 +17,8 @@ public sealed class КомпоновкаДанныхПредметаУлова :
     [SerializeField] private RectTransform названиеРамка;
     [SerializeField] private TMP_Text текстНазвания;
     [SerializeField] private Vector2 размерНазвание = new Vector2(360f, 54f);
-    [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 240f;
-    [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 420f;
+    [SerializeField, Min(1f)] private float минимальнаяШиринаНазвания = 270f;
+    [SerializeField, Min(1f)] private float максимальнаяШиринаНазвания = 472f;
     [SerializeField, Min(0f)] private float горизонтальныеОтступыНазвания = 38f;
 
     [Header("Окно описания")]
