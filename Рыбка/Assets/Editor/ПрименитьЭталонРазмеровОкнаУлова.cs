@@ -97,15 +97,15 @@ public static class ПрименитьЭталонРазмеровОкнаУло
             return false;
 
         Undo.RecordObject(main, "Компоновка центральной колонки улова");
-        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 256f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
-        НастроитьПозицию(title as RectTransform, new Vector2(0f, -25f));
-        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -100f));
-        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -172f));
-        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -232f));
+        НастроитьКонтейнер(main as RectTransform, new Vector2(820f, 261f), new Vector2(0f, 350f), new Vector2(0.5f, 1f));
+        НастроитьПозицию(title as RectTransform, new Vector2(0f, -29f));
+        НастроитьПозицию(icon as RectTransform, new Vector2(0f, -105f));
+        НастроитьПозицию(rts as RectTransform, new Vector2(0f, -177f));
+        НастроитьПозицию(weight as RectTransform, new Vector2(0f, -237f));
         НастроитьЦентрирование(titlePanel as RectTransform);
         НастроитьЦентрирование(descriptionPanel as RectTransform);
         if (descriptionContainer != null)
-            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 82f));
+            НастроитьПозицию(descriptionContainer as RectTransform, new Vector2(0f, 77f));
 
         // Слот предмета: 64 px на экране с учётом масштаба Canvas и родительских объектов.
         НастроитьРазмер(icon as RectTransform, new Vector2(72f, 72f));
@@ -151,7 +151,7 @@ public static class ПрименитьЭталонРазмеровОкнаУло
         if (descriptionSize == null)
             descriptionSize = Undo.AddComponent<LayoutElement>(descriptionPanel.gameObject);
         Undo.RecordObject(descriptionSize, "Задать минимальную высоту описания");
-        descriptionSize.minHeight = 70f;
+        descriptionSize.minHeight = 76f;
         descriptionSize.preferredHeight = -1f;
         descriptionSize.flexibleHeight = 0f;
 
